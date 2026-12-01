@@ -63,8 +63,13 @@
 
   // Both of core's two shapes, addressed together: whichever one arrives fills
   // the frame and brings no margin of its own into it.
-  img,
-  .userinitials {
+  //
+  // `:is()` and not a plain list: `.frame img` weighs the same as the theme's
+  // `img.userpicture { margin-right }`, and the theme's rule comes later in the
+  // bundle, so a tie would hand the avatar the theme's margin. `:is()` takes the
+  // weight of its heaviest argument, a class, which settles it without naming
+  // core's classes here.
+  :is(img, .userinitials) {
     width: 100%;
     height: 100%;
     margin: 0;

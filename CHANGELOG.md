@@ -16,6 +16,39 @@ Nothing yet.
 
 ---
 
+## [3.0.6] — 2026-12-01
+
+The stylesheet is loaded once, through the theme. Released together with `local_moodeskpro`
+3.0.6. No schema, setting or upgrade step changes.
+
+### Changed
+
+- The mooDesk pages no longer load the plugin's stylesheet a second time. Moodle already includes
+  it in the theme's stylesheet on every page; the extra copy was downloaded and parsed again on
+  every screen, and it made the browser request an invalid font address that ended in an error.
+
+### Fixed
+
+- The first rule of the stylesheet was ignored inside the theme's stylesheet, because the build
+  started the file with an invisible byte-order mark. That rule declares the breakpoint values
+  the scripts read; the scripts fell back to the same values, so nothing looked different. The
+  stylesheet is now built without the mark.
+- With the stylesheet loaded only once, the theme's own rules would have changed three details:
+  the saved-view tabs of the ticket list drawn as boxed Bootstrap tabs, a small gap beside the
+  avatar in the top bar, and the SLA meter of the ticket detail. Those rules are now specific
+  enough that the pages look as before.
+- The SLA meter of the ticket detail keeps its shape when this version runs with
+  `local_moodeskpro` 3.0.5 or earlier. That add-on's Reports page styles a bar of the same name,
+  and without the second copy of the stylesheet it would have rounded the meter, given it a
+  minimum width and changed its animation.
+
+### Upgrade notes
+
+- Version 2026120100. The upgrade only records the new version: no table, field or setting
+  changes.
+
+---
+
 ## [3.0.5] — 2026-11-24
 
 Fixes for three findings of the Moodle Marketplace review of 3.0.4, and for the sidebar state on

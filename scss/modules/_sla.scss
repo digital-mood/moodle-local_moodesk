@@ -53,8 +53,15 @@
     overflow: hidden;
 }
 
-.mhd-sla-bar {
+// Scoped to its own track, and every property the meter cares about stated,
+// min-width included. `local_moodeskpro` up to 3.0.5 ships an unscoped
+// `.mhd-sla-bar` for its Reports page (radius 20px, min-width 2px, 0.15s), and
+// a site can run this base with that add-on: in the theme bundle the add-on
+// comes after the base, so on a tie its rule would restyle this meter. The
+// base does not rely on the add-on's own scoping to keep its shape.
+.mhd-sla-progress .mhd-sla-bar {
     height: 100%;
+    min-width: 0;
     border-radius: 3px;
     transition: width 0.3s ease;
 

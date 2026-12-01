@@ -61,7 +61,11 @@ class app_page {
      * Apply the embedded layout and the shell's required assets.
      */
     protected function configure(): void {
-        $this->page->requires->css('/local/moodesk/styles.css');
+        // No stylesheet is required here. Moodle aggregates every plugin's
+        // styles.css into the theme bundle on every page, and loading it a
+        // second time by hand put a raw copy after the theme: the copy carries
+        // `[[font:…]]` placeholders only the theme pipeline resolves, and it hid
+        // cascade conflicts that the bundle alone exposes.
 
         // Clean full-canvas layout: no navbar, footer, drawers or blocks, but
         // Moodle's <head> (AMD/RequireJS, sesskey, theme CSS) is kept.

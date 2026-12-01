@@ -7,7 +7,12 @@
 @use '../abstracts/colors'    as c;
 @use '../abstracts/variables' as v;
 
-.mhd-workspace-tabs {
+// Compound with `.nav-tabs` on purpose. The bar is Bootstrap's `.nav-tabs`
+// restyled, and Bootstrap's `.nav-tabs .nav-link` weighs exactly what
+// `.mhd-workspace-tabs .nav-link` does; the theme comes after the plugin in the
+// stylesheet bundle, so every tie went to Bootstrap's boxed tabs. One more
+// class, and only the one the markup already carries.
+.mhd-workspace-tabs.nav-tabs {
   border-bottom: 2px solid #dee2e6;
   margin-bottom: v.$mhd-space-md;
 

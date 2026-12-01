@@ -60,4 +60,20 @@ final class app_page_test extends \advanced_testcase {
         $apppage = new app_page($page, 'dashboard');
         $this->assertSame('dashboard', $apppage->get_page_key());
     }
+
+    /**
+     * The plugin's stylesheet reaches the page through the theme bundle only.
+     *
+     * A second, raw copy required by hand came after the theme in the head: its
+     * `[[font:…]]` placeholders stayed unresolved, it was downloaded twice, and
+     * it hid every cascade tie the bundle alone would expose.
+     */
+    public function test_does_not_require_the_stylesheet_by_hand(): void {
+        $page = $this->fresh_page();
+        new app_page($page, 'dashboard');
+
+        $property = new \ReflectionProperty($page->requires, 'cssurls');
+        $urls = array_keys($property->getValue($page->requires));
+        $this->assertSame([], array_filter($urls, fn(string $url): bool => str_contains($url, '/local/moodesk/')));
+    }
 }
