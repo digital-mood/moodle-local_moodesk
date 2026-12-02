@@ -50,7 +50,7 @@ The minimum supported Moodle is **4.5 LTS** (4.1–4.4 are end-of-life). CI vali
 - File attachments on tickets and replies (configurable size and count).
 - Knowledge base: article authoring (draft / published / archived, everyone or agents-only), a reader with browse-by-category and search, and *Suggested articles* on the New Ticket form that offers an answer before the ticket is sent.
 - Privacy API provider for data export and erasure, covering every table that holds personal data.
-- English language pack. Translations are distributed through Moodle's AMOS.
+- English, Spanish, French and Portuguese language packs; other languages through Moodle's AMOS.
 
 ---
 
@@ -145,7 +145,11 @@ moodesk integrates with the Moodle Privacy API. Personal data export and erasure
 
 ## Languages
 
-This package ships the English (`en`) language pack only. Translations are contributed through AMOS (<https://lang.moodle.org>) and installed with Moodle's language pack tool. All plugin strings flow through Moodle's standard string API, so adding a new locale is a translation task with no code change required.
+This package ships four language packs: English (`en`), Spanish (`es`), French (`fr`) and Portuguese (`pt`). Moodle also shows them on sites using a regional variant whose language pack declares one of them as its parent, such as Spanish (Argentina) (`es_ar`), Spanish (Colombia) (`es_co`) or French (Canada) (`fr_ca`).
+
+A site whose language is Spanish (Mexico) (`es_mx`) or Portuguese (Brazil) (`pt_br`) shows this plugin in English: those Moodle language packs do not inherit from `es` or `pt`.
+
+Other languages are translated through AMOS (<https://lang.moodle.org>) and installed with Moodle's language pack tool. A language pack installed on the site takes precedence over the strings in this package, one string at a time.
 
 ---
 

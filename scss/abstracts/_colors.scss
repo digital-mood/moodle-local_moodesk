@@ -1,9 +1,55 @@
 // =============================================================================
 // abstracts/_colors.scss
-// All colour tokens. No other file defines raw hex values.
+// All colour tokens. No other file defines raw hex values
+// (dev_scripts/check-scss-hex.php holds every other partial to zero).
+//
+// Two layers (UI redesign plan, Phase 0.2):
+//   1. Primitives: the 33 colours of the Figma Primitives collection, as SCSS
+//      variables only. Components never use them directly.
+//   2. Roles: what components use. A role whose value is a primitive points at
+//      it; a role still on its pre-redesign value (Bootstrap 5) keeps that value
+//      here until Phase 1 moves it, so Phase 1 is a change to this file only.
 // =============================================================================
 
 @use 'sass:color';
+
+// =============================================================================
+// Primitives (Figma collection "Primitives", read 2026-12-01).
+// =============================================================================
+
+$mhd-prim-white:      #ffffff;
+$mhd-prim-blue-50:    #e8f0fe;
+$mhd-prim-blue-600:   #2563eb;
+$mhd-prim-blue-800:   #1e40af;
+$mhd-prim-gray-50:    #f5f6fb;
+$mhd-prim-gray-100:   #f1f3f9;
+$mhd-prim-gray-200:   #e5e7eb;
+$mhd-prim-gray-300:   #d1d5db;
+$mhd-prim-gray-400:   #9ca3af;
+$mhd-prim-gray-500:   #6b7280;
+$mhd-prim-gray-600:   #4b5563;
+$mhd-prim-gray-800:   #1f2937;
+$mhd-prim-gray-900:   #111827;
+$mhd-prim-green-100:  #dcfce7;
+$mhd-prim-green-700:  #15803d;
+$mhd-prim-green-800:  #166534;
+$mhd-prim-amber-100:  #fef3c7;
+$mhd-prim-amber-600:  #d97706;
+$mhd-prim-amber-700:  #b45309;
+$mhd-prim-amber-800:  #92400e;
+$mhd-prim-red-100:    #fee2e2;
+$mhd-prim-red-300:    #fca5a5;
+$mhd-prim-red-600:    #dc2626;
+$mhd-prim-red-700:    #b91c1c;
+$mhd-prim-red-800:    #991b1b;
+$mhd-prim-cyan-100:   #cffafe;
+$mhd-prim-cyan-700:   #0e7490;
+$mhd-prim-cyan-800:   #155e75;
+$mhd-prim-violet-100: #ede9fe;
+$mhd-prim-violet-600: #7c3aed;
+$mhd-prim-violet-800: #5b21b6;
+$mhd-prim-orange-600: #ea580c;
+$mhd-prim-orange-700: #c2410c;
 
 // Status colours.
 $mhd-status-new:        #6c757d;  // grey
@@ -43,23 +89,23 @@ $mhd-tab-active-color: #0d6efd;
 // =============================================================================
 
 // Brand / primary.
-$mhd-color-primary:        #2563eb;  // royal blue — primary actions, active nav
-$mhd-color-primary-strong: #1e40af;  // navy — logo/wordmark, hover/pressed
-$mhd-color-primary-soft:   #e8f0fe;  // light blue — active item fill, soft accents
+$mhd-color-primary:        $mhd-prim-blue-600;  // royal blue — primary actions, active nav
+$mhd-color-primary-strong: $mhd-prim-blue-800;  // navy — logo/wordmark, hover/pressed
+$mhd-color-primary-soft:   $mhd-prim-blue-50;  // light blue — active item fill, soft accents
 
 // Surfaces.
-$mhd-color-canvas:         #f5f6fb;  // app content background (lavender-grey)
-$mhd-color-surface:        #ffffff;  // sidebar, topbar, cards
-$mhd-color-surface-muted:  #f1f3f9;  // search field, subtle fills
+$mhd-color-canvas:         $mhd-prim-gray-50;  // app content background (lavender-grey)
+$mhd-color-surface:        $mhd-prim-white;  // sidebar, topbar, cards
+$mhd-color-surface-muted:  $mhd-prim-gray-100;  // search field, subtle fills
 
 // Text.
-$mhd-color-text:           #1f2937;  // primary text (slate-800)
-$mhd-color-text-muted:     #6b7280;  // secondary text (slate-500)
-$mhd-color-text-inverse:   #ffffff;
+$mhd-color-text:           $mhd-prim-gray-800;  // primary text (slate-800)
+$mhd-color-text-muted:     $mhd-prim-gray-500;  // secondary text (slate-500)
+$mhd-color-text-inverse:   $mhd-prim-white;
 
 // Borders / dividers.
-$mhd-color-border:         #e5e7eb;
-$mhd-color-border-strong:  #d1d5db;
+$mhd-color-border:         $mhd-prim-gray-200;
+$mhd-color-border-strong:  $mhd-prim-gray-300;
 
 // Feedback (aligned with the existing status palette above).
 $mhd-color-success: $mhd-status-resolved;  // green
@@ -71,7 +117,7 @@ $mhd-color-danger:  $mhd-priority-urgent;   // red
 // 1.63:1 and 2.57:1 on white they are nowhere near the 4.5:1 that body copy
 // needs, and a warning nobody can read is worse than no warning. This is the
 // same hue family, darkened until it passes (5.18:1) — the fills are unchanged.
-$mhd-color-warning-text: #c2410c;
+$mhd-color-warning-text: $mhd-prim-orange-700;
 
 // Focus ring.
 $mhd-color-focus: rgba(37, 99, 235, 0.4);
@@ -121,3 +167,74 @@ $mhd-color-danger-strong:     color.adjust($mhd-color-danger, $lightness: -10%);
 // The faint lift the reference design gives a card that holds still while
 // others scroll under it (the SLA card at the top of the ticket rail).
 $mhd-color-shadow-soft: rgba(0, 0, 0, 0.06);
+
+// The ink of every shadow; each shadow sets its own alpha.
+$mhd-color-shadow-ink: #000000;
+
+// =============================================================================
+// Component roles (Phase 0.2).
+//
+// Every colour a component used to write as a literal now comes from here, with
+// the same value it had. The values that are not yet primitives are the
+// pre-redesign palette (mostly Bootstrap 5 greys and accents); Phase 1 moves
+// each role to its primitive, and nothing outside this file has to change.
+// =============================================================================
+
+// Text.
+$mhd-color-text-strong:    #212529;  // headings and values on legacy panels
+$mhd-color-text-secondary: #495057;  // labels a step below the body text
+$mhd-color-text-subtle:    #6c757d;  // captions and secondary metadata
+$mhd-color-text-faint:     #adb5bd;  // icons and placeholders at rest
+$mhd-color-text-disabled:  $mhd-prim-gray-300;
+
+// Surfaces.
+$mhd-color-surface-subtle:  #f8f9fa;  // card headers, disabled fields, hover fills
+$mhd-color-surface-inverse: $mhd-prim-gray-800;  // dark tooltips and toasts
+$mhd-color-fill-neutral:    #e9ecef;  // neutral chips and counters
+$mhd-color-track:           #f0f2f4;  // progress tracks, skeletons
+$mhd-color-track-shine:     #e4e8ec;  // the moving highlight of a skeleton
+$mhd-color-row-hover-soft:  #f8f9fb;  // list row under the pointer
+$mhd-color-card-hover:      #fafbff;  // card row under the pointer
+$mhd-color-scrim:           rgba(15, 23, 42, 0.45);  // drawer backdrop
+
+// Lines.
+$mhd-color-divider:        #dee2e6;  // borders of legacy panels and tabs
+$mhd-color-divider-soft:   #e9ecef;  // lighter separators inside panels
+$mhd-color-divider-faint:  #f0f2f4;  // row separators in dense lists
+$mhd-color-separator:      #f0f0f0;  // menu separators
+$mhd-color-border-hover:   #adb5bd;  // a control border under the pointer
+$mhd-color-neutral:        #6c757d;  // neutral fills and borders
+
+// Accent and focus.
+$mhd-color-accent:       #0d6efd;  // links, bars and outlines not yet on the primary
+$mhd-color-focus-border: #86b7fe;  // a focused field's border
+$mhd-color-focus-glow:   rgba($mhd-color-accent, 0.15);  // a focused field's halo
+
+// Selection (bulk actions toolbar).
+$mhd-color-selection-bg:     #f0f4ff;
+$mhd-color-selection-border: #c7d7fb;
+$mhd-color-selection-text:   #0d3d9e;
+
+// Feedback, beyond the four roles above.
+$mhd-color-warning-strong:   #d39e00;  // warning text on white
+$mhd-color-success-soft:     #d1fae5;
+$mhd-color-success-strong:   #059669;
+$mhd-color-success-on-dark:  #4ade80;  // success icon on a dark toast
+$mhd-color-info-soft:        #f0f9ff;
+$mhd-color-info-border:      #bae6fd;
+$mhd-color-rating:           #f59e0b;  // CSAT stars
+
+// Brand wordmark in the sidebar.
+$mhd-color-brand-moo:  #0b2f63;
+$mhd-color-brand-desk: #4d86d6;
+
+// Elevation.
+$mhd-color-shadow-drawer: rgba(15, 23, 42, 0.12);
+
+// SLA meter and pills (decision Q4 maps them onto the semantic roles).
+$mhd-sla-ok:      $mhd-status-resolved;
+$mhd-sla-warning: $mhd-status-pending;
+$mhd-sla-danger:  $mhd-priority-high;
+$mhd-sla-breach:  $mhd-priority-urgent;
+$mhd-sla-none:    $mhd-color-divider;
+$mhd-sla-paused:  $mhd-color-neutral;

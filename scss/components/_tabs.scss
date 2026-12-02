@@ -13,13 +13,13 @@
 // stylesheet bundle, so every tie went to Bootstrap's boxed tabs. One more
 // class, and only the one the markup already carries.
 .mhd-workspace-tabs.nav-tabs {
-  border-bottom: 2px solid #dee2e6;
+  border-bottom: 2px solid c.$mhd-color-divider;
   margin-bottom: v.$mhd-space-md;
 
   .nav-link {
     font-size: v.$mhd-font-size-sm;
     font-weight: 500;
-    color: #6c757d;
+    color: c.$mhd-color-text-subtle;
     border: none;
     border-bottom: 2px solid transparent;
     margin-bottom: -2px;
@@ -29,7 +29,7 @@
 
     &:hover {
       color: c.$mhd-tab-active-color;
-      border-bottom-color: #adb5bd;
+      border-bottom-color: c.$mhd-color-border-hover;
     }
 
     &.active {

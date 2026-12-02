@@ -11,6 +11,7 @@
 
 @use '../abstracts/variables' as v;
 @use '../abstracts/zindex' as z;
+@use '../abstracts/colors' as c;
 
 .mhd-toast-region {
   position: fixed;
@@ -34,9 +35,9 @@
   max-width: min(90vw, 420px);
   padding: 12px var(--mhd-space-md, 16px);
   border-radius: var(--mhd-radius-lg, 10px);
-  background: #1f2937;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  background: c.$mhd-color-surface-inverse;
+  color: c.$mhd-color-text-inverse;
+  box-shadow: 0 4px 12px rgba(c.$mhd-color-shadow-ink, 0.18);
   font-size: var(--mhd-font-size-sm, 0.8125rem);
   font-weight: var(--mhd-font-weight-medium, 500);
   pointer-events: auto;
@@ -46,7 +47,7 @@
     flex: 0 0 auto;
     width: 18px;
     height: 18px;
-    color: #4ade80;
+    color: c.$mhd-color-success-on-dark;
   }
 
   &__message {
@@ -54,12 +55,12 @@
   }
 
   &--error {
-    background: var(--mhd-color-danger, #dc3545);
+    background: var(--mhd-color-danger, #{c.$mhd-color-danger});
   }
 
   &--warning {
-    background: var(--mhd-sla-warning, #ffc107);
-    color: #212529;
+    background: var(--mhd-sla-warning, #{c.$mhd-color-warning});
+    color: c.$mhd-color-text-strong;
   }
 
   &.is-leaving {

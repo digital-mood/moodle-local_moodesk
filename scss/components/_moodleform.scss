@@ -68,6 +68,8 @@
 /// @param {Length} $padding [0] Inner padding for the `.mform` itself. A card
 ///   carries its own padding here so the action bar can bleed back out to the
 ///   card's edges; a drawer pads its scroll body instead and passes 0.
+@use '../abstracts/colors' as c;
+
 @mixin mhd-moodleform-reset($padding: 0) {
   .mform {
     max-width: none;
@@ -114,7 +116,7 @@
     text-align: left;
     font-size: $label-size;
     font-weight: var(--mhd-font-weight-medium, 500);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   .fitem > .col-form-label label,

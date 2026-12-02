@@ -5,6 +5,8 @@
 // =============================================================================
 
 // Generic disabled container — dims and blocks interaction.
+@use '../abstracts/colors' as c;
+
 .mhd-disabled {
   opacity: 0.5;
   pointer-events: none;
@@ -15,8 +17,8 @@
 // Disabled form control override — used when Bootstrap's :disabled
 // pseudo-class does not apply (e.g. read-only Mustache-rendered selects).
 .mhd-control-disabled {
-  background-color: #f8f9fa;
-  color: #6c757d;
-  border-color: #dee2e6;
+  background-color: c.$mhd-color-surface-subtle;
+  color: c.$mhd-color-text-subtle;
+  border-color: c.$mhd-color-divider;
   pointer-events: none;
 }

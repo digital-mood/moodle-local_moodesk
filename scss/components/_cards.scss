@@ -7,10 +7,11 @@
 // =============================================================================
 
 @use '../abstracts/variables' as v;
+@use '../abstracts/colors' as c;
 
 .mhd-card-shell {
-  background: #fff;
-  border: 1px solid #e9ecef;
+  background: c.$mhd-color-surface;
+  border: 1px solid c.$mhd-color-divider-soft;
   border-radius: v.$mhd-radius-md;
   box-shadow: v.$mhd-shadow-card;
   transition: box-shadow v.$mhd-transition-fast, background-color v.$mhd-transition-fast;

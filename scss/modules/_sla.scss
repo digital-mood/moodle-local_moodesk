@@ -16,13 +16,15 @@
 // CSS custom properties — SLA color palette.
 // Override these in a theme if needed.
 // -----------------------------------------------------------------------------
+@use '../abstracts/colors' as c;
+
 :root {
-    --mhd-sla-ok:      #198754; // Bootstrap success green
-    --mhd-sla-warning: #ffc107; // Bootstrap warning yellow
-    --mhd-sla-danger:  #fd7e14; // Bootstrap orange
-    --mhd-sla-breach:  #dc3545; // Bootstrap danger red
-    --mhd-sla-none:    #dee2e6; // Bootstrap border grey
-    --mhd-sla-paused:  #6c757d; // Bootstrap secondary grey — the clock is stopped
+    --mhd-sla-ok:      #{c.$mhd-sla-ok}; // Bootstrap success green
+    --mhd-sla-warning: #{c.$mhd-sla-warning}; // Bootstrap warning yellow
+    --mhd-sla-danger:  #{c.$mhd-sla-danger}; // Bootstrap orange
+    --mhd-sla-breach:  #{c.$mhd-sla-breach}; // Bootstrap danger red
+    --mhd-sla-none:    #{c.$mhd-sla-none}; // Bootstrap border grey
+    --mhd-sla-paused:  #{c.$mhd-sla-paused}; // Bootstrap secondary grey — the clock is stopped
 }
 
 // -----------------------------------------------------------------------------
@@ -39,7 +41,7 @@
 
 .mhd-sla-label {
     font-size: 0.8rem;
-    color: var(--mhd-color-text-muted, #6c757d);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-subtle});
     font-weight: 500;
 }
 
@@ -86,10 +88,10 @@
     white-space: nowrap;
 
     &.sla-ok      { color: var(--mhd-sla-ok); }
-    &.sla-warning { color: #d39e00; } // Darker yellow for readability on white bg.
+    &.sla-warning { color: c.$mhd-color-warning-strong; } // Darker yellow for readability on white bg.
     &.sla-danger  { color: var(--mhd-sla-danger); }
     &.sla-breach  { color: var(--mhd-sla-breach); }
-    &.sla-none    { color: var(--mhd-color-text-muted, #6c757d); }
+    &.sla-none    { color: var(--mhd-color-text-muted, #{c.$mhd-color-text-subtle}); }
 
     // Longer than the countdowns it replaces, so it is allowed to wrap rather
     // than push the label out of the card.
@@ -106,7 +108,7 @@
 // -----------------------------------------------------------------------------
 .mhd-sla-sort-link {
     font-size: 0.78rem;
-    color: var(--mhd-color-text-muted, #6c757d);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-subtle});
     text-decoration: none;
     display: inline-flex;
     align-items: center;

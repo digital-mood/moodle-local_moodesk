@@ -115,11 +115,11 @@
 
 // Semantic accents on the icon tile, aligned with what the KPI means.
 .mhd-kpi-blue   .mhd-kpi-icon { background: var(--mhd-color-primary-soft);   color: var(--mhd-color-primary); }
-.mhd-kpi-amber  .mhd-kpi-icon { background: rgba(255, 193, 7, 0.15);         color: var(--mhd-color-warning); }
-.mhd-kpi-red    .mhd-kpi-icon { background: rgba(220, 53, 69, 0.12);         color: var(--mhd-color-danger); }
-.mhd-kpi-green  .mhd-kpi-icon { background: rgba(25, 135, 84, 0.12);         color: var(--mhd-color-success); }
-.mhd-kpi-purple .mhd-kpi-icon { background: rgba(111, 66, 193, 0.12);        color: c.$mhd-status-on-hold; }
-.mhd-kpi-teal   .mhd-kpi-icon { background: rgba(13, 202, 240, 0.14);        color: c.$mhd-status-inprogress; }
-.mhd-kpi-indigo .mhd-kpi-icon { background: rgba(13, 110, 253, 0.10);        color: var(--mhd-color-primary-strong); }
-.mhd-kpi-gold   .mhd-kpi-icon { background: rgba(253, 126, 20, 0.14);        color: c.$mhd-priority-high; }
+.mhd-kpi-amber  .mhd-kpi-icon { background: rgba(c.$mhd-status-pending, 0.15);         color: var(--mhd-color-warning); }
+.mhd-kpi-red    .mhd-kpi-icon { background: rgba(c.$mhd-priority-urgent, 0.12);         color: var(--mhd-color-danger); }
+.mhd-kpi-green  .mhd-kpi-icon { background: rgba(c.$mhd-status-resolved, 0.12);         color: var(--mhd-color-success); }
+.mhd-kpi-purple .mhd-kpi-icon { background: rgba(c.$mhd-status-on-hold, 0.12);        color: c.$mhd-status-on-hold; }
+.mhd-kpi-teal   .mhd-kpi-icon { background: rgba(c.$mhd-status-inprogress, 0.14);        color: c.$mhd-status-inprogress; }
+.mhd-kpi-indigo .mhd-kpi-icon { background: rgba(c.$mhd-status-open, 0.10);        color: var(--mhd-color-primary-strong); }
+.mhd-kpi-gold   .mhd-kpi-icon { background: rgba(c.$mhd-priority-high, 0.14);        color: c.$mhd-priority-high; }
 

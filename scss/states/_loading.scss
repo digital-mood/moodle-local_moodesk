@@ -4,6 +4,8 @@
 // =============================================================================
 
 // Loading overlay — applied to a container while async content loads.
+@use '../abstracts/colors' as c;
+
 .mhd-loading {
   position: relative;
   pointer-events: none;
@@ -14,7 +16,7 @@
 .mhd-skeleton-line {
   display: block;
   height: 14px;
-  background: linear-gradient(90deg, #f0f2f4 25%, #e4e8ec 50%, #f0f2f4 75%);
+  background: linear-gradient(90deg, c.$mhd-color-track 25%, c.$mhd-color-track-shine 50%, c.$mhd-color-track 75%);
   background-size: 200% 100%;
   border-radius: 4px;
   animation: mhd-pulse 1.4s ease-in-out infinite;

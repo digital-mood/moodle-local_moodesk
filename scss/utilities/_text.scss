@@ -4,11 +4,12 @@
 // =============================================================================
 
 @use '../abstracts/variables' as v;
+@use '../abstracts/colors' as c;
 
 // Muted text — secondary information, metadata, placeholder values.
 // Used across multiple modules; defined here as a shared utility.
 .mhd-text-muted {
-  color: #adb5bd;
+  color: c.$mhd-color-text-faint;
 }
 
 // Small text — captions, labels, helper text.

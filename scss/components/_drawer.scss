@@ -20,6 +20,7 @@
 @use '../abstracts/breakpoints' as bp;
 @use 'drawer-base' as drawer;
 @use 'moodleform' as mf;
+@use '../abstracts/colors' as c;
 
 // Height reserved for the pinned action bar (see "Action bar" below): the
 // buttons inside 16px of vertical padding, measured in the browser. The body's
@@ -55,7 +56,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .mhd-ticket-drawer {
   @include drawer.mhd-drawer-panel(
     var(--mhd-drawer-width, 520px),
-    var(--mhd-color-surface, #fff)
+    var(--mhd-color-surface, #{c.$mhd-color-surface})
   );
 }
 
@@ -77,7 +78,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   align-items: flex-start;
   gap: var(--mhd-space-md, 16px);
   padding: var(--mhd-space-md, 16px) var(--mhd-space-lg, 24px);
-  border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+  border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
 }
 
 .mhd-ticket-drawer__heading {
@@ -90,13 +91,13 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   font-size: var(--mhd-font-size-lg, 1.125rem);
   font-weight: var(--mhd-font-weight-bold, 700);
   line-height: var(--mhd-line-height-tight, 1.25);
-  color: var(--mhd-color-text, #1f2937);
+  color: var(--mhd-color-text, #{c.$mhd-color-text});
 }
 
 .mhd-ticket-drawer__subtitle {
   margin: 0;
   font-size: var(--mhd-font-size-sm, 0.8125rem);
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
 }
 
 .mhd-ticket-drawer__close {
@@ -140,13 +141,13 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .mform > fieldset.collapsible {
     margin-top: var(--mhd-space-md, 16px);
     padding-top: var(--mhd-space-md, 16px);
-    border-top: 1px solid var(--mhd-color-border, #e5e7eb);
+    border-top: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   .mform > fieldset h3 {
     font-size: var(--mhd-font-size-md, 0.9375rem);
     font-weight: var(--mhd-font-weight-semibold, 600);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   // ── Vertical rhythm: label on top, control full width ──
@@ -162,7 +163,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
   .form-label-addon .text-danger::after {
     content: "*";
-    color: var(--mhd-color-danger, #dc3545);
+    color: var(--mhd-color-danger, #{c.$mhd-color-danger});
     font-weight: var(--mhd-font-weight-semibold, 600);
   }
 
@@ -178,10 +179,10 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     height: 40px;
     padding: 0 var(--mhd-space-sm, 8px) 0 12px;
     font-size: var(--mhd-font-size-md, 0.9375rem);
-    border: 1px solid var(--mhd-color-border-strong, #d1d5db);
+    border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
     border-radius: var(--mhd-radius-md, 6px);
-    background: var(--mhd-color-surface, #fff);
-    color: var(--mhd-color-text, #1f2937);
+    background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   // Height stays with the field: only the description gets the design's tall
@@ -206,8 +207,8 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   select:focus,
   textarea:focus,
   .form-control:focus {
-    border-color: var(--mhd-color-primary, #2563eb);
-    outline: 2px solid var(--mhd-color-focus, rgba(37, 99, 235, 0.4));
+    border-color: var(--mhd-color-primary, #{c.$mhd-color-primary});
+    outline: 2px solid var(--mhd-color-focus, #{c.$mhd-color-focus});
     outline-offset: 1px;
   }
 
@@ -219,14 +220,14 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .form-control.is-invalid,
   .is-invalid:focus,
   .form-control.is-invalid:focus {
-    border-color: var(--mhd-color-danger, #dc3545);
+    border-color: var(--mhd-color-danger, #{c.$mhd-color-danger});
   }
 
   .form-control-feedback,
   .invalid-feedback {
     margin-top: var(--mhd-space-xs, 4px);
     font-size: var(--mhd-font-size-xs, 0.75rem);
-    color: var(--mhd-color-danger, #dc3545);
+    color: var(--mhd-color-danger, #{c.$mhd-color-danger});
   }
 
   // ── Category + Department side by side ──
@@ -282,15 +283,15 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // toolbar and the writing area read as one control.
   [data-fieldtype="editor"] .editor_atto_wrap,
   [data-fieldtype="editor"] .tox-tinymce {
-    border: 1px solid var(--mhd-color-border-strong, #d1d5db);
+    border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
     border-radius: var(--mhd-radius-md, 6px);
     overflow: hidden;
   }
 
   [data-fieldtype="editor"] .editor_atto_toolbar,
   [data-fieldtype="editor"] .tox-editor-header {
-    background: var(--mhd-color-surface-muted, #f1f3f9);
-    border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+    border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   // Covers Atto, TinyMCE and the plain-textarea editor alike.
@@ -305,9 +306,9 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // the frame is pulled towards the design's dropzone.
   [data-fieldtype="filemanager"] .filemanager {
     padding: var(--mhd-space-sm, 8px);
-    border: 1px dashed var(--mhd-color-border-strong, #d1d5db);
+    border: 1px dashed var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
     border-radius: var(--mhd-radius-md, 6px);
-    background: var(--mhd-color-surface-muted, #f1f3f9);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
   }
 
   // Moodle already states the size and file-count limits up front, which is the
@@ -316,7 +317,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   [data-fieldtype="filemanager"] .fp-restrictions {
     padding-bottom: var(--mhd-space-xs, 4px);
     font-size: var(--mhd-font-size-xs, 0.75rem);
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     text-align: left;
   }
 
@@ -335,8 +336,8 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     margin: 0 !important; // .mb-3 would push the bar 16px off the bottom edge.
     min-height: #{$drawer-footer-height};
     padding: var(--mhd-space-md, 16px) var(--mhd-space-lg, 24px);
-    background: var(--mhd-color-surface-muted, #f1f3f9);
-    border-top: 1px solid var(--mhd-color-border, #e5e7eb);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+    border-top: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   #fgroup_id_buttonar > .col-form-label,

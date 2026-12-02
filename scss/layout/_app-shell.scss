@@ -7,6 +7,7 @@
 // =============================================================================
 
 @use '../abstracts/breakpoints' as bp;
+@use '../abstracts/colors' as c;
 
 .moodesk-app {
   display: flex;
@@ -95,7 +96,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(15, 23, 42, 0.45);
+  background: c.$mhd-color-scrim;
 }
 
 .moodesk-app--drawer-open .moodesk-app__backdrop {

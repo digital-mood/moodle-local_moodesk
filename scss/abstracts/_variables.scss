@@ -40,7 +40,7 @@ $mhd-line-height:       1.5;
 $mhd-line-height-tight: 1.25;
 
 // Sidebar control card.
-$mhd-control-card-header-bg: #f8f9fa;
+$mhd-control-card-header-bg: c.$mhd-color-surface-subtle;
 
 // Row dimensions.
 $mhd-row-min-height:      56px;
@@ -108,15 +108,15 @@ $mhd-form-field-min: 340px;
 $mhd-form-control-narrow: 120px;
 
 // Elevation / shadows.
-$mhd-shadow-card:       0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-$mhd-shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
-$mhd-shadow-drawer:     -8px 0 24px rgba(15, 23, 42, 0.12);
+$mhd-shadow-card:       0 1px 3px rgba(c.$mhd-color-shadow-ink, 0.08), 0 1px 2px rgba(c.$mhd-color-shadow-ink, 0.04);
+$mhd-shadow-card-hover: 0 4px 12px rgba(c.$mhd-color-shadow-ink, 0.10), 0 2px 4px rgba(c.$mhd-color-shadow-ink, 0.06);
+$mhd-shadow-drawer:     -8px 0 24px c.$mhd-color-shadow-drawer;
 // A card that stays put while others scroll beneath it.
 $mhd-shadow-pinned:     0 1px 3px c.$mhd-color-shadow-soft;
 
 // Overlay drawer (new ticket).
 $mhd-drawer-width:      520px;
-$mhd-drawer-backdrop:   rgba(15, 23, 42, 0.45);
+$mhd-drawer-backdrop:   c.$mhd-color-scrim;
 
 // Ticket detail: a working surface, not a form — wider panel, and a management
 // rail narrow enough to leave the conversation the room it needs.

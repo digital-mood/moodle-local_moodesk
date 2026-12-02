@@ -68,8 +68,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   align-items: flex-start;
   gap: var(--mhd-space-md, 16px);
   padding: var(--mhd-space-md, 16px) var(--mhd-space-lg, 24px);
-  background: var(--mhd-color-surface, #fff);
-  border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+  border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
 }
 
 .mhd-detail__heading {
@@ -90,14 +90,14 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   font-size: var(--mhd-font-size-lg, 1.125rem);
   font-weight: var(--mhd-font-weight-bold, 700);
   line-height: 1.3;
-  color: var(--mhd-color-text, #1f2937);
+  color: var(--mhd-color-text, #{c.$mhd-color-text});
   overflow-wrap: anywhere;
 }
 
 .mhd-detail__meta {
   margin: 0;
   font-size: var(--mhd-font-size-xs, 0.75rem);
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
 
   // The separators are decoration; the parts stay legible when they wrap.
   .mhd-detail__meta-sep {
@@ -144,13 +144,13 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   display: flex;
   align-items: center;
   padding: var(--mhd-space-sm, 8px) var(--mhd-space-lg, 24px);
-  background: var(--mhd-color-surface, #fff);
-  border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+  border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   font-size: var(--mhd-font-size-xs, 0.75rem);
 }
 
 .mhd-detail__back {
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
 }
 
 // ── Section switch ───────────────────────────────────────────────────────────
@@ -232,7 +232,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // The conversation carries tabindex so a keyboard-only user can scroll it;
   // a tab stop that shows nothing when it is reached is a trap in practice.
   &:focus-visible {
-    outline: 2px solid var(--mhd-color-primary, #2563eb);
+    outline: 2px solid var(--mhd-color-primary, #{c.$mhd-color-primary});
     outline-offset: -2px;
   }
 }
@@ -258,7 +258,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .mhd-thread-entry {
   border: 1px solid c.$mhd-color-border;
   border-radius: var(--mhd-radius-md, 6px);
-  background: var(--mhd-color-surface, #fff);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
   overflow: hidden;
 
   &__head {
@@ -267,7 +267,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     justify-content: space-between;
     gap: var(--mhd-space-sm, 8px);
     padding: 10px var(--mhd-space-md, 16px);
-    border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+    border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   &__author {
@@ -277,20 +277,20 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     gap: var(--mhd-space-sm, 8px);
     min-width: 0;
     font-size: var(--mhd-font-size-sm, 0.8125rem);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   &__time {
     flex: 0 0 auto;
     font-size: var(--mhd-font-size-xs, 0.75rem);
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     white-space: nowrap;
   }
 
   &__body {
     padding: 12px var(--mhd-space-md, 16px);
     font-size: var(--mhd-font-size-md, 0.9375rem);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
     overflow-wrap: anywhere;
 
     > :last-child {
@@ -311,7 +311,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   }
 
   &.mhd-thread-system {
-    background: var(--mhd-color-surface-muted, #f1f3f9);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
   }
 
   // Reached across a merge link: the reply belongs to a ticket that was merged
@@ -329,11 +329,11 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .mhd-thread-terminal {
   margin: 0;
   padding: var(--mhd-space-sm, 8px) var(--mhd-space-md, 16px);
-  border: 1px dashed var(--mhd-color-border-strong, #d1d5db);
+  border: 1px dashed var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
   border-radius: var(--mhd-radius-md, 6px);
-  background: var(--mhd-color-surface-muted, #f1f3f9);
+  background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
   font-size: var(--mhd-font-size-sm, 0.8125rem);
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   text-align: center;
 }
 
@@ -349,9 +349,9 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 }
 
 .mhd-rail-card {
-  border: 1px solid var(--mhd-color-border, #e5e7eb);
+  border: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   border-radius: var(--mhd-radius-lg, 10px);
-  background: var(--mhd-color-surface, #fff);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
   overflow: hidden;
 
   // The SLA card is the one that stays put: first in the rail, and in the
@@ -369,13 +369,13 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     gap: var(--mhd-space-sm, 8px);
     padding: var(--mhd-space-sm, 8px) 12px;
     background: v.$mhd-control-card-header-bg;
-    border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+    border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   &__title {
     font-size: var(--mhd-font-size-sm, 0.8125rem);
     font-weight: var(--mhd-font-weight-semibold, 600);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   &__body {
@@ -388,7 +388,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   &__desc {
     margin: 0;
     font-size: var(--mhd-font-size-xs, 0.75rem);
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     overflow-wrap: anywhere;
   }
 }
@@ -420,7 +420,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     margin: 0;
     font-size: var(--mhd-font-size-xs, 0.75rem);
     font-weight: var(--mhd-font-weight-medium, 500);
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   }
 
   // Inline confirmation that the value is committed. Paired with a toast, not
@@ -428,7 +428,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   &__saved {
     font-size: 0.6875rem;
     font-weight: var(--mhd-font-weight-semibold, 600);
-    color: var(--mhd-color-success, #198754);
+    color: var(--mhd-color-success, #{c.$mhd-color-success});
 
     &[hidden] {
       display: none;
@@ -440,18 +440,18 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     height: 34px;
     padding: 0 28px 0 10px;
     font-size: var(--mhd-font-size-sm, 0.8125rem);
-    border: 1px solid var(--mhd-color-border-strong, #d1d5db);
+    border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
     border-radius: var(--mhd-radius-md, 6px);
-    background-color: var(--mhd-color-surface, #fff);
+    background-color: var(--mhd-color-surface, #{c.$mhd-color-surface});
     background-image: $detail-select-chevron;
     background-repeat: no-repeat;
     background-position: right 10px center;
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
     appearance: none;
     cursor: pointer;
 
     &:focus {
-      border-color: var(--mhd-color-primary, #2563eb);
+      border-color: var(--mhd-color-primary, #{c.$mhd-color-primary});
       outline: 2px solid var(--mhd-color-focus);
       outline-offset: 1px;
     }
@@ -460,7 +460,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   &__hint {
     margin: 0;
     font-size: 0.6875rem;
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   }
 
   // The save button is the Button component, outlined at xsmall. All that is
@@ -490,8 +490,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .mhd-detail__composer {
   flex: 0 0 auto;
   padding: var(--mhd-space-md, 16px) var(--mhd-space-lg, 24px);
-  background: var(--mhd-color-surface, #fff);
-  border-top: 1px solid var(--mhd-color-border, #e5e7eb);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+  border-top: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
 }
 
 // The composer, top to bottom: mode tabs, the attachments panel while it is
@@ -541,10 +541,10 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     "panel  panel  panel  panel"
     "attach kb     input  send"
     ".      .      error  .";
-  border: 1px solid var(--mhd-color-border-strong, #d1d5db);
-  border-left: 3px solid var(--mhd-color-border-strong, #d1d5db);
+  border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
+  border-left: 3px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
   border-radius: var(--mhd-radius-md, 6px);
-  background: var(--mhd-color-surface, #fff);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
   overflow: hidden;
 
   // The chain that lets the form's own fields be placed on the grid above.
@@ -575,38 +575,38 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     grid-area: head;
     display: flex;
     align-items: stretch;
-    border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+    border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   }
 
   &__tab {
     padding: var(--mhd-space-sm, 8px) 14px;
     border: 0;
     background: transparent;
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     font-size: var(--mhd-font-size-sm, 0.8125rem);
     font-weight: var(--mhd-font-weight-medium, 500);
     cursor: pointer;
 
     &.active {
       background: v.$mhd-control-card-header-bg;
-      color: var(--mhd-color-text, #1f2937);
+      color: var(--mhd-color-text, #{c.$mhd-color-text});
       font-weight: var(--mhd-font-weight-semibold, 600);
     }
   }
 
   &.is-note &__tab[data-replytype="1"].active {
     background: c.$mhd-note-border;
-    color: #212529;
+    color: c.$mhd-color-text-strong;
   }
 
   &__heading {
     grid-area: head;
     padding: var(--mhd-space-sm, 8px) 14px;
     background: v.$mhd-control-card-header-bg;
-    border-bottom: 1px solid var(--mhd-color-border, #e5e7eb);
+    border-bottom: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
     font-size: var(--mhd-font-size-sm, 0.8125rem);
     font-weight: var(--mhd-font-weight-semibold, 600);
-    color: var(--mhd-color-text, #1f2937);
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 
   // The two attachment controls are ours, not the form's, and they sit at
@@ -669,19 +669,19 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     gap: var(--mhd-space-xs, 4px);
     height: 34px;
     padding: 0 10px;
-    border: 1px solid var(--mhd-color-border-strong, #d1d5db);
+    border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
     border-radius: var(--mhd-radius-md, 6px);
-    background: var(--mhd-color-surface, #fff);
-    color: var(--mhd-color-text-muted, #6b7280);
+    background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     cursor: pointer;
 
     &:hover {
-      border-color: var(--mhd-color-text-muted, #6b7280);
-      color: var(--mhd-color-text, #1f2937);
+      border-color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
+      color: var(--mhd-color-text, #{c.$mhd-color-text});
     }
 
     &:focus-visible {
-      outline: 2px solid var(--mhd-color-primary, #2563eb);
+      outline: 2px solid var(--mhd-color-primary, #{c.$mhd-color-primary});
       outline-offset: 1px;
     }
   }
@@ -722,8 +722,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     max-height: $composer-panel-max;
     padding: 12px;
     overflow-y: auto;
-    background: var(--mhd-color-surface-muted, #f1f3f9);
-    border-top: 1px dashed var(--mhd-color-border-strong, #d1d5db);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+    border-top: 1px dashed var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
 
     &[hidden] {
       display: none;
@@ -746,7 +746,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
   &__panel-note {
     margin: 0;
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     font-size: var(--mhd-font-size-xs, 0.75rem);
   }
 
@@ -943,7 +943,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     text-align: left;
     font-size: var(--mhd-font-size-xs, 0.75rem);
     font-weight: var(--mhd-font-weight-medium, 500);
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   }
 
   .fitem > .felement,
@@ -1002,13 +1002,13 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     padding: $composer-input-pad-y 12px;
     border: 0;
     border-radius: 0;
-    background: var(--mhd-color-surface, #fff);
-    color: var(--mhd-color-text, #1f2937);
+    background: var(--mhd-color-surface, #{c.$mhd-color-surface});
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
     font-family: inherit;
     font-size: var(--mhd-font-size-md, 0.9375rem);
 
     &::placeholder {
-      color: var(--mhd-color-text-muted, #6b7280);
+      color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     }
 
     // Drawn inside the box rather than around it: the textarea sits flush
@@ -1025,13 +1025,13 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     }
 
     &:focus-visible {
-      outline: 2px solid var(--mhd-color-primary, #2563eb);
+      outline: 2px solid var(--mhd-color-primary, #{c.$mhd-color-primary});
       outline-offset: -2px;
     }
 
     &:disabled {
-      background: var(--mhd-color-surface-muted, #f1f3f9);
-      color: var(--mhd-color-text-muted, #6b7280);
+      background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+      color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
       cursor: not-allowed;
     }
 
@@ -1042,7 +1042,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     // take the red line with it.
     &.is-invalid,
     &.is-invalid:focus {
-      box-shadow: inset 0 0 0 1px var(--mhd-color-danger, #dc3545);
+      box-shadow: inset 0 0 0 1px var(--mhd-color-danger, #{c.$mhd-color-danger});
     }
   }
 
@@ -1065,7 +1065,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   .invalid-feedback {
     padding: var(--mhd-space-sm, 8px) 12px;
     font-size: var(--mhd-font-size-xs, 0.75rem);
-    color: var(--mhd-color-danger, #dc3545);
+    color: var(--mhd-color-danger, #{c.$mhd-color-danger});
   }
 
 }
@@ -1075,7 +1075,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .moodesk-app .mhd-composer.is-note {
   .mhd-composer__send {
     background: c.$mhd-note-border;
-    color: #212529;
+    color: c.$mhd-color-text-strong;
 
     // The note amber, taken down a step rather than given a token of its own:
     // one hover state is not a palette entry.
@@ -1098,12 +1098,12 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .moodesk-app__content > .mhd-detail {
   .mhd-detail__header {
     border-radius: var(--mhd-radius-lg, 10px) var(--mhd-radius-lg, 10px) 0 0;
-    border: 1px solid var(--mhd-color-border, #e5e7eb);
+    border: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
     border-bottom: 0;
   }
 
   .mhd-detail__subbar {
-    border: 1px solid var(--mhd-color-border, #e5e7eb);
+    border: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
     border-top: 0;
     border-radius: 0 0 var(--mhd-radius-lg, 10px) var(--mhd-radius-lg, 10px);
   }
@@ -1177,8 +1177,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     // opaque background reaches the edge of the scrollport and cards passing
     // under it are covered rather than showing through a transparent gap.
     padding: 0 var(--mhd-detail-drawer-pad, 20px) var(--mhd-detail-drawer-pad, 20px);
-    background: var(--mhd-color-canvas, #f5f6fb);
-    border-left: 1px solid var(--mhd-color-border, #e5e7eb);
+    background: var(--mhd-color-canvas, #{c.$mhd-color-canvas});
+    border-left: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
 
     // Without SLA (Starter, or a ticket with no policy attached) there is no
     // band to supply it, and Properties would hug the sub-bar.
@@ -1234,7 +1234,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   z-index: z.$mhd-z-rail-band;
   margin: 0 calc(var(--mhd-detail-drawer-pad, 20px) * -1) -12px;
   padding: var(--mhd-detail-drawer-pad, 20px) var(--mhd-detail-drawer-pad, 20px) 12px;
-  background: var(--mhd-color-canvas, #f5f6fb);
+  background: var(--mhd-color-canvas, #{c.$mhd-color-canvas});
 }
 
 // Short viewports: the band is taller than the room it would leave, so it stops

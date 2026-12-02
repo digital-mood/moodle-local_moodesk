@@ -16,6 +16,43 @@ Nothing yet.
 
 ---
 
+## [3.0.7] — 2026-12-02
+
+Spanish, French and Portuguese in the package. Released together with `local_moodeskpro` 3.0.7.
+No schema, setting or upgrade step changes.
+
+### Added
+
+- The package includes the Spanish (`es`), French (`fr`) and Portuguese (`pt`) language packs
+  next to English. Sites in a regional variant whose Moodle language pack inherits from one of
+  them, such as Spanish (Argentina) or French (Canada), show it too. Sites in Spanish (Mexico)
+  (`es_mx`) or Portuguese (Brazil) (`pt_br`) still show English: those Moodle language packs do
+  not inherit from `es` or `pt`. A language pack installed from AMOS takes precedence over these
+  strings, one string at a time.
+  The Spanish pack uses neutral Spanish with the informal *tú* throughout, and the Spanish and
+  Portuguese packs keep `endpoint`, `payload`, `scope` and `poller` in English, as API, OAuth and
+  webhook documentation writes them.
+
+### Changed
+
+- Every colour of the stylesheet now comes from one file, `scss/abstracts/_colors.scss`, which
+  also holds the primitive palette of the redesign. No colour changes on screen: the compiled
+  stylesheet resolves to the same values (checked on every shell view at three widths).
+
+### Fixed
+
+- Since 3.0.6, recorded here because the 3.0.6 entry did not say it plainly: with
+  `local_moodeskpro` 3.0.5 or earlier, the SLA meter of the ticket detail really did take the
+  add-on's 2px minimum width (measured again on 2026-12-01, base 3.0.5 with add-on 3.0.5, Moodle
+  4.5), so an SLA with no time used showed a sliver instead of an empty track. 3.0.6 fixed it.
+
+### Upgrade notes
+
+- Version 2026120200. The upgrade only records the new version: no table, field or setting
+  changes.
+
+---
+
 ## [3.0.6] — 2026-12-01
 
 The stylesheet is loaded once, through the theme. Released together with `local_moodeskpro`

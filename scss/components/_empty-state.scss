@@ -5,6 +5,7 @@
 // =============================================================================
 
 @use '../abstracts/variables' as v;
+@use '../abstracts/colors' as c;
 
 .mhd-empty-state {
   display: flex;
@@ -27,13 +28,13 @@
 .mhd-empty-state-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #495057;
+  color: c.$mhd-color-text-secondary;
   margin: 0 0 v.$mhd-space-xs;
 }
 
 .mhd-empty-state-desc {
   font-size: v.$mhd-font-size-sm;
-  color: #6c757d;
+  color: c.$mhd-color-text-subtle;
   margin: 0 0 v.$mhd-space-md;
   max-width: 320px;
   line-height: 1.5;

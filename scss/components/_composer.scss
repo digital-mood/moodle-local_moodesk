@@ -32,6 +32,7 @@
 // =============================================================================
 
 @use '../abstracts/variables' as v;
+@use '../abstracts/colors' as c;
 
 // ── The message box ──────────────────────────────────────────────────────────
 // A ceiling and nothing else. The box opens at the element's `rows` and
@@ -86,8 +87,8 @@
     height: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--mhd-color-primary, #2563eb);
-    color: #fff;
+    background: var(--mhd-color-primary, #{c.$mhd-color-primary});
+    color: c.$mhd-color-text-inverse;
     font-size: var(--mhd-font-size-xs, 0.75rem);
     font-weight: var(--mhd-font-weight-semibold, 600);
     line-height: 1;
@@ -110,7 +111,7 @@
 
   &__note {
     margin: var(--mhd-space-xs, 4px) 0 0;
-    color: var(--mhd-color-text-muted, #6b7280);
+    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
     font-size: var(--mhd-font-size-xs, 0.75rem);
   }
 }
@@ -135,35 +136,35 @@
   align-items: center;
   gap: var(--mhd-space-sm, 8px);
   padding: 6px 10px;
-  border: 1px solid var(--mhd-color-border, #e5e7eb);
+  border: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
   border-radius: var(--mhd-radius-md, 6px);
-  background: var(--mhd-color-surface, #fff);
+  background: var(--mhd-color-surface, #{c.$mhd-color-surface});
 }
 
 .mhd-composer__file-icon {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
 }
 
 .mhd-composer__file-name {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--mhd-color-text, #1f2937);
+  color: var(--mhd-color-text, #{c.$mhd-color-text});
   font-size: var(--mhd-font-size-xs, 0.75rem);
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &:hover {
-    color: var(--mhd-color-primary, #2563eb);
+    color: var(--mhd-color-primary, #{c.$mhd-color-primary});
   }
 }
 
 .mhd-composer__file-size {
   flex: 0 0 auto;
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   font-size: var(--mhd-font-size-xs, 0.75rem);
   white-space: nowrap;
 }
@@ -179,18 +180,18 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   font-size: var(--mhd-font-size-sm, 0.8125rem);
   line-height: 1;
   cursor: pointer;
 
   &:hover {
-    background: var(--mhd-color-surface-muted, #f1f3f9);
-    color: var(--mhd-color-danger, #dc3545);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+    color: var(--mhd-color-danger, #{c.$mhd-color-danger});
   }
 
   &:focus-visible {
-    outline: 2px solid var(--mhd-color-primary, #2563eb);
+    outline: 2px solid var(--mhd-color-primary, #{c.$mhd-color-primary});
     outline-offset: 1px;
   }
 }

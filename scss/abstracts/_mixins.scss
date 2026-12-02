@@ -5,6 +5,8 @@
 // =============================================================================
 
 /// Truncate text to a single line with an ellipsis.
+@use 'colors' as c;
+
 @mixin mhd-truncate {
   white-space: nowrap;
   overflow: hidden;
@@ -26,7 +28,7 @@
 
 /// Focus ring — consistent keyboard focus indicator.
 /// @param {color} $color [$mhd-focus-color] Ring colour.
-@mixin mhd-focus-ring($color: #86b7fe) {
+@mixin mhd-focus-ring($color: c.$mhd-color-focus-border) {
   outline: 2px solid $color;
   outline-offset: 2px;
 }

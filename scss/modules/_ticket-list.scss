@@ -47,11 +47,11 @@
 // =============================================================================
 
 .mhd-ticket-rows {
-  border: 1px solid #e9ecef;
+  border: 1px solid c.$mhd-color-divider-soft;
   border-radius: v.$mhd-radius-md;
   overflow-x: auto;
   overflow-y: hidden;
-  background: #fff;
+  background: c.$mhd-color-surface;
 
   @include bp.mhd-respond-to('below-desktop') {
     border: none;
@@ -117,7 +117,7 @@
   column-gap: v.$mhd-space-md;
   padding: v.$mhd-space-sm v.$mhd-space-md;
   min-height: v.$mhd-row-min-height;
-  border-bottom: 1px solid #f0f2f4;
+  border-bottom: 1px solid c.$mhd-color-divider-faint;
   cursor: pointer;
   transition: background-color v.$mhd-transition-fast;
   position: relative;
@@ -127,7 +127,7 @@
   }
 
   &:hover {
-    background-color: #f8f9fb;
+    background-color: c.$mhd-color-row-hover-soft;
 
     .mhd-row-quick-actions {
       opacity: 1;
@@ -141,12 +141,12 @@
 
   // SLA state row tints — very subtle left border accent.
   &.mhd-row-breach {
-    border-left: 3px solid #dc3545;
+    border-left: 3px solid c.$mhd-color-danger;
     padding-left: calc(#{v.$mhd-space-md} - 3px);
   }
 
   &.mhd-row-warning {
-    border-left: 3px solid #ffc107;
+    border-left: 3px solid c.$mhd-color-warning;
     padding-left: calc(#{v.$mhd-space-md} - 3px);
   }
 
@@ -162,20 +162,20 @@
     align-items: flex-start;
     padding: v.$mhd-space-md;
     margin-bottom: v.$mhd-space-sm;
-    border: 1px solid #e9ecef;
-    border-bottom: 1px solid #e9ecef;
+    border: 1px solid c.$mhd-color-divider-soft;
+    border-bottom: 1px solid c.$mhd-color-divider-soft;
     border-radius: v.$mhd-radius-md;
-    background: #fff;
+    background: c.$mhd-color-surface;
     box-shadow: v.$mhd-shadow-card;
     gap: v.$mhd-space-xs v.$mhd-space-sm;
     min-height: 0;
 
     &:last-child {
-      border-bottom: 1px solid #e9ecef;
+      border-bottom: 1px solid c.$mhd-color-divider-soft;
     }
 
     &:hover {
-      background-color: #fafbff;
+      background-color: c.$mhd-color-card-hover;
       box-shadow: v.$mhd-shadow-card-hover;
 
       .mhd-row-quick-actions {
@@ -191,7 +191,7 @@
     // Remove SLA accent border on cards (cleaner look).
     &.mhd-row-breach,
     &.mhd-row-warning {
-      border-left: 1px solid #e9ecef;
+      border-left: 1px solid c.$mhd-color-divider-soft;
       padding-left: v.$mhd-space-md;
     }
   }
@@ -210,7 +210,7 @@
   border-radius: inherit;
 
   &:focus-visible {
-    outline: 2px solid #0d6efd;
+    outline: 2px solid c.$mhd-color-accent;
     outline-offset: -2px;
     border-radius: v.$mhd-radius-sm;
   }
@@ -290,7 +290,7 @@
 .mhd-ticket-subject {
   font-size: 0.9375rem; // 15px
   font-weight: 500;
-  color: #212529;
+  color: c.$mhd-color-text-strong;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -305,7 +305,7 @@
 
 .mhd-ticket-id {
   font-size: v.$mhd-font-size-xs;
-  color: #adb5bd;
+  color: c.$mhd-color-text-faint;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -377,7 +377,7 @@
 
 .mhd-row-updated {
   font-size: v.$mhd-font-size-xs;
-  color: #adb5bd;
+  color: c.$mhd-color-text-faint;
   white-space: nowrap;
 
   // In card mode the timestamp is a full date ("Thursday, 13 August 2026,
@@ -422,10 +422,10 @@
 .mhd-quick-status-select {
   padding: 8px 24px 8px 10px;
   font-size: v.$mhd-font-size-xs;
-  border: 1px solid #dee2e6;
+  border: 1px solid c.$mhd-color-divider;
   border-radius: v.$mhd-radius-sm;
-  background-color: #fff;
-  color: #495057;
+  background-color: c.$mhd-color-surface;
+  color: c.$mhd-color-text-secondary;
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23adb5bd' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
@@ -434,8 +434,8 @@
 
   &:focus {
     outline: none;
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    border-color: c.$mhd-color-focus-border;
+    box-shadow: 0 0 0 3px c.$mhd-color-focus-glow;
   }
 }
 
@@ -458,8 +458,8 @@
   flex-wrap: wrap;
   gap: v.$mhd-space-sm;
   padding: v.$mhd-space-sm v.$mhd-space-md;
-  background: #f0f4ff;
-  border: 1px solid #c7d7fb;
+  background: c.$mhd-color-selection-bg;
+  border: 1px solid c.$mhd-color-selection-border;
   border-radius: v.$mhd-radius-md;
   margin-bottom: v.$mhd-space-sm;
   animation: mhd-toolbar-in 0.15s ease;
@@ -468,7 +468,7 @@
 .mhd-bulk-count {
   font-size: v.$mhd-font-size-sm;
   font-weight: 600;
-  color: #0d3d9e;
+  color: c.$mhd-color-selection-text;
   white-space: nowrap;
   margin-right: v.$mhd-space-xs;
 }

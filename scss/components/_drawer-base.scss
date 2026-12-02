@@ -15,6 +15,7 @@
 
 @use '../abstracts/variables' as v;
 @use '../abstracts/zindex' as z;
+@use '../abstracts/colors' as c;
 
 // The mount is hidden with visibility, never display:none: Moodle's editor and
 // filemanager initialise on page load and need a container that already has its
@@ -31,7 +32,7 @@
   position: fixed;
   inset: 0;
   z-index: z.$mhd-z-drawer-backdrop;
-  background: var(--mhd-drawer-backdrop, rgba(15, 23, 42, 0.45));
+  background: var(--mhd-drawer-backdrop, #{c.$mhd-color-scrim});
   opacity: 0;
   transition: opacity v.$mhd-transition-fast;
 
@@ -53,8 +54,8 @@
   width: $width;
   max-width: 100vw;
   background: $surface;
-  border-left: 1px solid var(--mhd-color-border, #e5e7eb);
-  box-shadow: var(--mhd-shadow-drawer, -8px 0 24px rgba(15, 23, 42, 0.12));
+  border-left: 1px solid var(--mhd-color-border, #{c.$mhd-color-border});
+  box-shadow: var(--mhd-shadow-drawer, -8px 0 24px c.$mhd-color-shadow-drawer);
   transform: translateX(100%);
   transition: transform 0.18s ease;
 
@@ -74,13 +75,13 @@
   border: 0;
   border-radius: var(--mhd-radius-md, 6px);
   background: transparent;
-  color: var(--mhd-color-text-muted, #6b7280);
+  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
   cursor: pointer;
 
   &:hover,
   &:focus {
-    background: var(--mhd-color-surface-muted, #f1f3f9);
-    color: var(--mhd-color-text, #1f2937);
+    background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
+    color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
 }
 
