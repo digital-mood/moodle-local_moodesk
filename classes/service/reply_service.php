@@ -310,14 +310,16 @@ class reply_service {
      *   message        string  Reply body. Required.
      *   messageformat  int     Moodle FORMAT_* constant. Default: FORMAT_HTML.
      *
-     * @param int       $ticketid
-     * @param \stdClass $data
-     * @param int       $actorid
+     * @param int           $ticketid
+     * @param \stdClass     $data
+     * @param int           $actorid
+     * @param callable|null $onpersisted fn(int $replyid): void, run once the reply is committed and
+     *                                   before any event: see run_on_persisted().
      * @return int  The new reply ID.
      * @throws \required_capability_exception
      * @throws \moodle_exception On closed ticket, missing message, or non-existent ticket.
      */
-    public function add_public_reply(int $ticketid, \stdClass $data, int $actorid): int {
+    public function add_public_reply(int $ticketid, \stdClass $data, int $actorid, ?callable $onpersisted = null): int {
         $context = \context_system::instance();
         $ticket  = $this->get_existing_ticket($ticketid);
 
@@ -390,6 +392,8 @@ class reply_service {
             $transaction->rollback($e);
         }
 
+        $this->run_on_persisted($onpersisted, $replyid);
+
         // Knowledge base articles an agent shared in this reply, read from the
         // body that was just persisted: what was actually sent, not what the
         // Insert button was pressed for.
@@ -422,13 +426,15 @@ class reply_service {
      *   messageformat  int     Moodle FORMAT_* constant. Default: FORMAT_HTML.
      *
      * @param int       $ticketid
-     * @param \stdClass $data
-     * @param int       $actorid
+     * @param \stdClass     $data
+     * @param int           $actorid
+     * @param callable|null $onpersisted fn(int $replyid): void, run once the note is committed and
+     *                                   before any event: see run_on_persisted().
      * @return int  The new reply ID.
      * @throws \required_capability_exception
      * @throws \moodle_exception On missing message or non-existent ticket.
      */
-    public function add_internal_note(int $ticketid, \stdClass $data, int $actorid): int {
+    public function add_internal_note(int $ticketid, \stdClass $data, int $actorid, ?callable $onpersisted = null): int {
         // Loaded before the check, not after: reach is part of the question the
         // policy answers, and it cannot answer it without the record.
         $ticket = $this->get_existing_ticket($ticketid);
@@ -468,6 +474,8 @@ class reply_service {
             $transaction->rollback($e);
         }
 
+        $this->run_on_persisted($onpersisted, $replyid);
+
         // Articles linked in the note, the same way as in a public reply (KB-07).
         $this->trigger_kb_links((string) $record->message, $replyid, $ticketid, true, $actorid);
 
@@ -483,6 +491,26 @@ class reply_service {
         $event->trigger();
 
         return $replyid;
+    }
+
+    /**
+     * Run the caller's step for a reply that is now stored, before anything else happens.
+     *
+     * Everything after the commit (the knowledge base link events, ticket_replied
+     * and the notifications its observers send) runs inside this request, and can
+     * fail or hang after the reply is already saved: a mail server that times out,
+     * an observer that writes output into a JSON response. A caller that has to
+     * know the reply exists, whatever happens next, learns it here. The composer
+     * records its submission key at this point, so a send retried after such a
+     * failure finds the reply instead of saving it twice.
+     *
+     * @param callable|null $onpersisted fn(int $replyid): void.
+     * @param int           $replyid     The reply just committed.
+     */
+    private function run_on_persisted(?callable $onpersisted, int $replyid): void {
+        if ($onpersisted !== null) {
+            $onpersisted($replyid);
+        }
     }
 
     /**

@@ -58,7 +58,6 @@
       * hasmerges / merges[]  - Merges this ticket received, with the undo window
       * haspluginsectionssidebar / pluginsectionssidebar[] - Plugin cards ({html})
       * replyactionurl        - POST target for the no-JS fallback
-      * ajaxurl               - Endpoint used for auto-save
       * ticketid              - Current ticket ID
       * sesskey               - Moodle sesskey for CSRF protection
 
@@ -67,7 +66,6 @@
       "ticketid": 42,
       "sesskey": "abc123",
       "replyactionurl": "/local/moodesk/view.php?id=42",
-      "ajaxurl": "/local/moodesk/ajax.php",
       "statuslabel": "Open",
       "propseditable": true,
       "hasstatustransitions": true,
@@ -166,7 +164,7 @@
         misreports it, and `required` keeps the no-JS Save from posting it. }}
     {{#hasstatustransitions}}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-ajax="{{ajaxurl}}"
+          data-mhd-method="local_moodesk_set_ticket_status"
           data-mhd-autosave="status"
           data-mhd-ticketid="{{ticketid}}">
       <input type="hidden" name="action"   value="status">
@@ -194,7 +192,7 @@
 
     {{! Priority }}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-ajax="{{ajaxurl}}"
+          data-mhd-method="local_moodesk_set_ticket_priority"
           data-mhd-autosave="priority"
           data-mhd-ticketid="{{ticketid}}">
       <input type="hidden" name="action"   value="priority">
@@ -221,7 +219,7 @@
     {{! Category }}
     {{#hascategoryoptions}}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-ajax="{{ajaxurl}}"
+          data-mhd-method="local_moodesk_set_ticket_category"
           data-mhd-autosave="updatecategory"
           data-mhd-ticketid="{{ticketid}}">
       <input type="hidden" name="action"   value="updatecategory">
@@ -249,7 +247,7 @@
     {{! Department (Phase 3) }}
     {{#hasdepartmentoptions}}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-ajax="{{ajaxurl}}"
+          data-mhd-method="local_moodesk_set_ticket_department"
           data-mhd-autosave="department"
           data-mhd-ticketid="{{ticketid}}">
       <input type="hidden" name="action"   value="department">
@@ -280,7 +278,7 @@
     {{! Assignment }}
     {{#hasagents}}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-ajax="{{ajaxurl}}"
+          data-mhd-method="local_moodesk_set_ticket_assignee"
           data-mhd-autosave="assign"
           data-mhd-ticketid="{{ticketid}}">
       <input type="hidden" name="action"   value="assign">

@@ -41,6 +41,8 @@
       * entitlement   - {editionlabel, usage, exceeded, statusvariant, statuslabel,
                         hassourcenote, sourcenote} — live agent count against the enforced capacity;
                         never an incident and never part of `state`
+      * bridgenotice  - Text of the notice that a plugin's drawer action still went through
+                        ajax.php in the last days, or '' (no notice)
       * pageurl       - Where the action forms post back to
       * sesskey       - Session key for the action forms
 
@@ -61,6 +63,7 @@
       "hasincidents": true,
       "canmanage": true,
       "pageurl": "/local/moodesk/health.php",
+      "bridgenotice": "",
       "sesskey": "abc123",
       "entitlement": {
         "editionlabel": "Starter",
@@ -102,6 +105,12 @@
 <div class="mhd-health">
 
   {{#pageheader}}{{> local_moodesk/page_header }}{{/pageheader}}
+
+  {{! Not an incident: nothing failed, and there is nothing to acknowledge. It
+      goes away some days after ajax.php last carried a plugin's drawer action. }}
+  {{#bridgenotice}}
+  <div class="alert alert-warning" role="status" data-region="mhd-health-bridge-notice">{{bridgenotice}}</div>
+  {{/bridgenotice}}
 
   {{! Always every source: "email ingestion is fine" is an answer too. }}
   <ul class="mhd-health-sources">

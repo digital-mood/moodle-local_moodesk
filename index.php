@@ -109,10 +109,7 @@ if ($canbulk) {
 }
 
 if ($isagent) {
-    $ajaxurl = (new moodle_url('/local/moodesk/ajax.php'))->out(false);
     $PAGE->requires->js_call_amd('local_moodesk/filters', 'init', [
-        $ajaxurl,
-        sesskey(),
         get_string('filter_date_range_invalid', 'local_moodesk'),
     ]);
 }
@@ -397,7 +394,7 @@ if ($isagent && $sort === 'sla') {
     ];
 }
 
-// Saved views — stored and shaped by saved_view_service, which ajax.php also
+// Saved views — stored and shaped by saved_view_service, which save_filter_view also
 // writes through, so a view applies exactly the filters it was saved with.
 $savedviews = [];
 if ($isagent) {

@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Ajax from 'core/ajax';
 import Pending from 'core/pending';
 import {upToMobileQuery} from 'local_moodesk/breakpoints';
 
@@ -54,21 +55,23 @@ const hasDaterangeValue = (panel) => Array.from(
     panel.querySelectorAll('input[type="date"], input[type="text"]')
 ).some((node) => node.value.trim() !== '');
 
-const postJson = async (url, sesskey, payload) => {
+/**
+ * Call one of the plugin's web service functions through the session.
+ *
+ * Rejects when the call fails, the network included; the callers then leave the
+ * page as it was. An expired session is core/ajax's to handle: it sends the
+ * browser to the login page.
+ *
+ * @param {string} methodname The function, e.g. local_moodesk_save_filter_view.
+ * @param {Object} args Its arguments.
+ * @returns {Promise<Object>} What the function returns.
+ */
+const callService = async (methodname, args) => {
     // Held for the round trip, so anything waiting for the page to settle
     // (Behat's "page is ready", above all) waits for the save too.
-    const pending = new Pending('local_moodesk/filters:' + payload.action);
+    const pending = new Pending('local_moodesk/filters:' + methodname);
     try {
-        const body = new URLSearchParams({sesskey, ...payload});
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: body.toString()
-        });
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-        return await response.json();
+        return await Ajax.call([{methodname, args}])[0];
     } finally {
         pending.resolve();
     }
@@ -184,7 +187,7 @@ const initDaterangeToggles = () => {
     });
 };
 
-const initSaveView = (ajaxUrl, sesskey) => {
+const initSaveView = () => {
     const openBtn = document.getElementById('mhd-save-view-btn');
     const inline = document.getElementById('mhd-saveview-inline');
     const nameInput = document.getElementById('mhd-saveview-name');
@@ -207,16 +210,11 @@ const initSaveView = (ajaxUrl, sesskey) => {
         }
         confirmBtn.disabled = true;
         try {
-            const result = await postJson(ajaxUrl, sesskey, {
-                action: 'save_filter_view',
+            await callService('local_moodesk_save_filter_view', {
                 name,
                 params: JSON.stringify(collectFilterParams())
             });
-            if (result.success) {
-                window.location.reload();
-            } else {
-                confirmBtn.disabled = false;
-            }
+            window.location.reload();
         } catch {
             confirmBtn.disabled = false;
         }
@@ -239,7 +237,7 @@ const initSaveView = (ajaxUrl, sesskey) => {
     });
 };
 
-const initDeleteView = (ajaxUrl, sesskey) => {
+const initDeleteView = () => {
     document.addEventListener('click', async (event) => {
         const btn = event.target.closest('[data-action="delete-view"]');
         if (!btn) {
@@ -251,15 +249,8 @@ const initDeleteView = (ajaxUrl, sesskey) => {
         }
         btn.disabled = true;
         try {
-            const result = await postJson(ajaxUrl, sesskey, {
-                action: 'delete_filter_view',
-                key
-            });
-            if (result.success) {
-                btn.closest('.mhd-saved-view-item')?.remove();
-            } else {
-                btn.disabled = false;
-            }
+            await callService('local_moodesk_delete_filter_view', {key});
+            btn.closest('.mhd-saved-view-item')?.remove();
         } catch {
             btn.disabled = false;
         }
@@ -325,12 +316,12 @@ const initAutoSubmit = () => {
     });
 };
 
-export const init = (ajaxUrl, sesskey, daterangeInvalidMessage) => {
+export const init = (daterangeInvalidMessage) => {
     initStatusDropdown();
     initDaterangeToggles();
     initDaterangeValidation(daterangeInvalidMessage);
-    initSaveView(ajaxUrl, sesskey);
-    initDeleteView(ajaxUrl, sesskey);
+    initSaveView();
+    initDeleteView();
     initAutoSubmit();
     initMoreFilters();
 };

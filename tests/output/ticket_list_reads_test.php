@@ -164,6 +164,21 @@ final class ticket_list_reads_test extends \advanced_testcase {
     }
 
     /**
+     * The SLA sort walks every active ticket of the view too, and the
+     * prefetch covers that pass as well.
+     */
+    public function test_sla_sort_reads_do_not_grow_with_the_departments(): void {
+        $this->tickets(ticket_service::PAGE_SIZE, $this->departments(2));
+        $few = $this->measure('view=all&sort=sla');
+
+        $this->tickets(ticket_service::PAGE_SIZE, $this->departments(8));
+        $many = $this->measure('view=all&sort=sla');
+
+        $this->assertCount(ticket_service::PAGE_SIZE, $many['context']['tickets']);
+        $this->assertSame($few['reads'], $many['reads']);
+    }
+
+    /**
      * And the overrides still apply per department: a row's SLA label is
      * computed against its own department's threshold, not the global one.
      */

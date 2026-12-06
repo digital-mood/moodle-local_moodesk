@@ -52,6 +52,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Ajax from 'core/ajax';
 import Pending from 'core/pending';
 import * as FilePicker from 'local_moodesk/filepicker_bridge';
 import * as Toast from 'local_moodesk/toast';
@@ -107,39 +108,32 @@ const within = (scope) => Array.from(sessions.values())
 export const hasDraftFiles = (scope) => within(scope).some((session) => session.files.length > 0);
 
 /**
- * Ask the draft endpoint something, and get back what the draft now holds.
+ * Ask the draft functions something, and get back what the draft now holds.
  *
- * Both actions answer with the full listing, so a delete is also the re-sync
- * that follows it — one round trip, and no window in which the list and the
- * draft could disagree.
+ * Both answer with the full listing, so a delete is also the re-sync that
+ * follows it — one round trip, and no window in which the list and the draft
+ * could disagree. They go through core/ajax and the session: an expired session
+ * is core's to handle, and it sends the browser to the login page.
  *
- * @param {object} session The composer asking.
- * @param {string} action  'draft_list' or 'draft_delete'.
- * @param {object} [extra] Extra POST fields.
+ * @param {object} session    The composer asking.
+ * @param {string} methodname local_moodesk_list_draft_files or local_moodesk_delete_draft_file.
+ * @param {object} [extra]    Extra arguments.
  * @return {Promise<Array>} The draft's files.
  */
-const request = async(session, action, extra = {}) => {
+const request = async(session, methodname, extra = {}) => {
     const {config} = session;
-
-    const body = new FormData();
-    body.append('action', action);
-    body.append('sesskey', config.sesskey);
-    body.append('ticketid', config.ticketid);
-    body.append('draftitemid', config.draftitemid);
-    Object.keys(extra).forEach((key) => body.append(key, extra[key]));
+    const args = {
+        draftitemid: Number(config.draftitemid),
+        ticketid: Number(config.ticketid) || 0,
+        ...extra,
+    };
 
     // Held for the round trip, so anything waiting for the page to settle
     // (Behat's "page is ready", above all) waits for the draft too.
-    const pending = new Pending('local_moodesk/composer_attachments:' + action);
+    const pending = new Pending('local_moodesk/composer_attachments:' + methodname);
 
     try {
-        const response = await fetch(config.ajaxurl, {method: 'POST', body});
-        const data = await response.json();
-
-        if (!data.success) {
-            throw new Error(data.error || '');
-        }
-
+        const data = await Ajax.call([{methodname, args}])[0];
         return data.files || [];
     } finally {
         pending.resolve();
@@ -239,7 +233,7 @@ const resync = (session, mine, loud = false) => {
         return Promise.resolve();
     }
 
-    return request(session, 'draft_list')
+    return request(session, 'local_moodesk_list_draft_files')
         .then((files) => render(session, files, mine))
         .catch(() => {
             window.console.warn('local_moodesk: could not read the attachment draft.');
@@ -280,7 +274,7 @@ const remove = (session, filename, filepath) => {
     // the focused element with it.
     const refocus = session.addfile;
 
-    request(session, 'draft_delete', {filename, filepath: filepath || '/'})
+    request(session, 'local_moodesk_delete_draft_file', {filename, filepath: filepath || '/'})
         .then((files) => {
             render(session, files, mine);
             if (refocus && !refocus.disabled) {

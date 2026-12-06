@@ -16,6 +16,101 @@ Nothing yet.
 
 ---
 
+## [3.1.0] — 2026-12-06
+
+### Security
+
+- **A programming error or a database error in a ticket action no longer reaches the browser
+  with its detail.** The message of a programming error carries the hint left for the
+  developer, and on Moodle 4.5 a missing database record names its table. The user now gets the
+  same generic message as for any other unexpected failure, and the detail is recorded in System
+  health (`ajax.<action>.unexpected` or `external.<function>.unexpected`), which did not happen
+  for these errors before. Refusals written for the user (no permission, a ticket out of reach,
+  an invalid value, a rule of the plugin) are shown as before.
+
+### Added
+
+- **System health says when mooDesk Pro needs updating.** When an action of the ticket panel
+  (team, custom fields, undoing a merge) has gone through `ajax.php`'s compatibility path in the
+  last 30 days, which is what mooDesk Pro older than 3.1.0 does, the page opens with a notice that
+  gives the date of the last use and asks to update the plugin that adds those actions to 3.1.0 or
+  later: 3.2.0 removes that path, after which those actions reload the page. The notice names no
+  edition, as nothing in this package does. It is not an incident: it does not alert
+  and does not change the overall state. It goes away 30 days after the last use. The date is one
+  plugin setting, written at most once an hour.
+
+### Fixed
+
+- **A reply or a note sent once is saved once.** When the drawer's send lost its answer (a
+  proxy timeout while the notification went out, output from another plugin breaking the
+  response), the drawer sent the same form again through the ticket's page and the reply was
+  saved twice, and a public one reached the requester twice. A double click on the page's Send
+  could do the same. The composer now carries a key per send, and the server answers a key it has
+  already saved with that reply, without saving or notifying again. The key is recorded as soon
+  as the reply is saved, before any notification, so a failure after the save cannot let the
+  retry save it again. A page left open from before the upgrade saves as before.
+- **Sort by SLA urgency** orders the whole ticket list, not each page of 30. A ticket in breach
+  on page 3 now opens page 1. Tickets in breach come first, then those in warning, then the other
+  active tickets; within each group the newest first. The order follows the live SLA verdict,
+  the same one the row badge shows.
+
+### Changed
+
+- When the list is sorted by SLA urgency, **resolved and closed tickets come after every active
+  ticket**. Before, they were mixed by date with the active tickets of the same page. The SLA no
+  longer runs on them, so they have no urgency to rank.
+- **Saving and deleting saved views, and listing and removing composer attachments, go through
+  Moodle's web service layer** instead of `ajax.php`: `local_moodesk_save_filter_view`,
+  `local_moodesk_delete_filter_view`, `local_moodesk_list_draft_files` and
+  `local_moodesk_delete_draft_file`. They are declared for AJAX only, belong to no service, and
+  refuse a call made with a web service token: they serve the plugin's own pages, not
+  integrations. Same rules as before: saved views need `local/moodesk:viewall`; attachments need
+  attachments enabled, and either the reply composer of a ticket the user can work on or
+  `local/moodesk:submit` for a new ticket. A failure the user is not meant to read is now recorded
+  in System health (`external.<function>.unexpected`) for the draft actions too; before, it was
+  answered as "no permission" and not recorded. With an expired session the browser goes to the
+  login page, which is how Moodle's own AJAX calls behave.
+- **The ticket rail saves status, priority, assignee, department and category through Moodle's
+  web service layer** instead of `ajax.php`: `local_moodesk_set_ticket_status`,
+  `local_moodesk_set_ticket_priority`, `local_moodesk_set_ticket_assignee`,
+  `local_moodesk_set_ticket_department` and `local_moodesk_set_ticket_category`. Same footing as
+  the four above: AJAX only, in no service, refused with a token. Each needs
+  `local/moodesk:manage` and checks that the ticket is within the user's reach before it changes
+  anything. The rules of each change are unchanged. The assignee and the department are required
+  values: "none" is an explicit 0, and a call that leaves them out is refused instead of
+  unassigning. The rail looks and saves as before. A form of an add-on that still posts to
+  `ajax.php` keeps doing so.
+- **A drawer form can be sent whole to its web service function.** A form that declares
+  `data-mhd-formdata` sends the ticket and the whole form, URL-encoded, instead of one argument
+  per field. mooDesk Pro 3.1.0 uses it for custom fields, whose names depend on the fields a site
+  has configured. The hook `ticket_actions` is now documented as the page POST's (`DEVELOPER.md`).
+- **Sending a reply or an internal note from the ticket drawer goes through Moodle's web service
+  layer**: `local_moodesk_submit_reply`, which receives the composer form whole and runs the
+  same code as the ticket's page, so both save and refuse the same things. AJAX only, in no
+  service, refused with a token. It needs the composer on the ticket: the right to reply or to add
+  notes, on a ticket within reach that is not closed or merged away. A refusal is shown in the
+  drawer with the message kept, as before. Attachments are now saved before the reply's
+  notifications and events, so whatever reacts to a reply (the requester's email, rules and
+  webhooks of mooDesk Pro) sees its files.
+
+### Upgrade notes
+
+- Version 2026120403. The upgrade registers the ten web service functions above and a session
+  cache (`reply_submission`); no table or field changes, and the only new setting is the date of
+  the notice above, which nothing sets by hand. A site has to run the upgrade for saved views,
+  composer attachments, the ticket rail and the drawer's composer to work.
+- **mooDesk Pro 3.1.0 is recommended with this version.** An older mooDesk Pro keeps working:
+  `ajax.php` still carries its three drawer actions, and System health shows the notice above
+  once one of them is used.
+  mooDesk 3.2.0 removes `ajax.php`; from then on an older mooDesk Pro's drawer actions reload the
+  page.
+- A ticket left open in the browser across the upgrade still saves a change made from its rail,
+  and a reply or note sent from its composer: the old page falls back to posting the form, and
+  leaves the drawer for the ticket's page, as it does when the network fails. Reloading the page
+  brings the new behaviour.
+
+---
+
 ## [3.0.7] — 2026-12-02
 
 Spanish, French and Portuguese in the package. Released together with `local_moodeskpro` 3.0.7.

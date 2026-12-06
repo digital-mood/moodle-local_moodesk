@@ -19,14 +19,22 @@
  * Every control here is a real <form> that posts to view.php. This module
  * upgrades them, in two shapes:
  *
- *  - **The rail's properties.** The select saves on `change` through ajax.php
- *    and the per-row Save button is hidden, because with auto-save wired it has
- *    nothing left to do.
+ *  - **The rail's properties.** The select saves on `change` and the per-row
+ *    Save button is hidden, because with auto-save wired it has nothing left to
+ *    do.
  *  - **Forms that are submitted as a whole** — the custom field values, undoing
  *    a merge. These keep their button; what changes is that the answer comes
  *    back as JSON instead of as a new page. Only inside the drawer, where a
  *    redirect would take the panel down; on the canonical page they post the
  *    ordinary way, exactly as they always did.
+ *
+ * The markup chooses the transport. A form that declares `data-mhd-method` is
+ * sent through core/ajax to that web service function, with the form's fields
+ * as its arguments; one that also declares `data-mhd-formdata` sends the ticket
+ * and the whole form, serialised, instead (formDataArgs()). A form that only
+ * declares `data-mhd-ajax` (the markup of an
+ * add-on older than the base) is posted to that URL with fetch, as before. With
+ * both, the function wins.
  *
  * Without JavaScript, and whenever the AJAX call fails, that same form submits
  * the normal way — the server re-runs every capability, transition and
@@ -41,6 +49,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Ajax from 'core/ajax';
 import Pending from 'core/pending';
 import * as Toast from 'local_moodesk/toast';
 import {notifyChanged} from 'local_moodesk/ticket_list';
@@ -63,10 +72,134 @@ const BOUND_SUBMIT = 'mhdBoundSubmit';
 const SAVED_TIMEOUT = 2000;
 
 /**
+ * The action a form runs: its `action` field, the name both transports have always used.
+ *
+ * @param {HTMLFormElement} form
+ * @return {string}
+ */
+const actionOf = (form) => {
+    const field = form.elements.namedItem('action');
+    return field ? field.value : (form.dataset.mhdAutosave || form.dataset.mhdSubmit || '');
+};
+
+/**
+ * The arguments of a web service call, from the form's fields.
+ *
+ * Every field but `action` and `sesskey`, by name: the forms are written with
+ * the function's parameter names. A <select> left on an empty option sends 0,
+ * explicitly, which is "none" for the assignee and the department; the
+ * functions require the value, so leaving it out would be refused rather than
+ * read as "none". Only selects: an empty text field is sent as it is.
+ *
+ * @param {HTMLFormElement} form
+ * @return {object}
+ */
+const formArgs = (form) => {
+    const args = {};
+    new FormData(form).forEach((value, name) => {
+        if (name === 'action' || name === 'sesskey') {
+            return;
+        }
+        const field = form.elements.namedItem(name);
+        args[name] = (value === '' && field && field.tagName === 'SELECT') ? '0' : value;
+    });
+    return args;
+};
+
+/**
+ * The arguments of a web service call that takes the form whole.
+ *
+ * For a form whose field names are not fixed — the custom fields of a ticket,
+ * named after the fields a site has configured — so no function could declare
+ * them as parameters. The function takes `ticketid` and `jsonformdata`: every
+ * field but `action` and `sesskey`, URL-encoded, the way core sends a dynamic
+ * form. Values travel as the browser would post them, with no substitution.
+ * The reply composer (reply_submit.js) sends its form the same way.
+ *
+ * @param {HTMLFormElement} form
+ * @return {object}
+ */
+export const formDataArgs = (form) => {
+    const data = new FormData(form);
+    data.delete('action');
+    data.delete('sesskey');
+    return {
+        ticketid: data.get('ticketid'),
+        jsonformdata: new URLSearchParams(data).toString()
+    };
+};
+
+/**
+ * A failed send, and whether the server answered it.
+ *
+ * @param {string}  message What to say, if the server said something.
+ * @param {boolean} answered True when the server answered and refused; false when it never answered.
+ * @return {Error}
+ */
+const failure = (message, answered) => {
+    const err = new Error(message);
+    err.answered = answered;
+    return err;
+};
+
+/**
+ * Send a form by the transport its markup declares.
+ *
+ * Resolves with the answer, shaped as ajax.php has always shaped it
+ * (`success`, `action` and the values). Rejects with an Error whose `answered`
+ * says whether the server answered: a refusal belongs on screen, while a call
+ * that never got an answer falls back to the plain POST.
+ *
+ * Through core/ajax both cases reject the promise. A refusal rejects with the
+ * exception the server sent, which carries an `errorcode`; a transport failure
+ * rejects with whatever jQuery gave, never an object with `errorcode`. An
+ * expired session never gets here: core/ajax sends the browser to the login page.
+ *
+ * @param {HTMLFormElement} form
+ * @return {Promise<object>}
+ */
+const send = async(form) => {
+    const action = actionOf(form);
+
+    if (form.dataset.mhdMethod) {
+        let result;
+        try {
+            const args = form.hasAttribute('data-mhd-formdata') ? formDataArgs(form) : formArgs(form);
+            result = await Ajax.call([{methodname: form.dataset.mhdMethod, args: args}])[0];
+        } catch (err) {
+            const answered = Boolean(err && typeof err === 'object' && err.errorcode);
+            throw failure(answered ? (err.message || '') : String(err || ''), answered);
+        }
+        return Object.assign({}, result, {success: true, action: action});
+    }
+
+    // Answered means a JSON body came back. Anything short of that, a status
+    // outside 2xx included, is a call that never got an answer.
+    let data;
+    try {
+        const response = await fetch(form.dataset.mhdAjax, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        });
+        if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+        }
+        data = await response.json();
+    } catch (err) {
+        throw failure(err.message, false);
+    }
+    if (!data.success) {
+        throw failure(data.error || '', true);
+    }
+    return Object.assign({}, data, {action: action});
+};
+
+/**
  * Reflect a saved value in the header, so the screen never contradicts itself.
  *
  * @param {Element} root Detail root the form belongs to.
- * @param {object}  data Decoded ajax.php response.
+ * @param {object}  data The answer, as send() shapes it.
  */
 const applyResponse = (root, data) => {
     const badge = (id) => root.querySelector('#' + id) || document.getElementById(id);
@@ -105,7 +238,7 @@ const applyResponse = (root, data) => {
  * service — correctly, but after the fact.
  *
  * @param {Element} form
- * @param {object}  data Decoded ajax.php response for action=status.
+ * @param {object}  data The answer to a status change, as send() shapes it.
  */
 const refreshStatusOptions = (form, data) => {
     const select = form.querySelector(SELECTORS.select);
@@ -153,7 +286,6 @@ const flashSaved = (form) => {
  * @return {Promise<void>}
  */
 const save = async(form) => {
-    const url = form.dataset.mhdAjax;
     const root = form.closest(SELECTORS.detail) || document;
     const select = form.querySelector(SELECTORS.select);
 
@@ -169,24 +301,8 @@ const save = async(form) => {
     // settle (Behat's "page is ready", above all) waits for the save too.
     const pending = new Pending('local_moodesk/sidebar_actions:save');
 
-    // Whether the server answered at all. A refusal is a decision and belongs
-    // on screen; a transport failure is not, and falls back to the plain POST.
-    let answered = false;
-
     try {
-        const response = await fetch(url, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
-        });
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-        const data = await response.json();
-        answered = true;
-        if (!data.success) {
-            throw new Error(data.error || '');
-        }
+        const data = await send(form);
 
         applyResponse(root, data);
         if (data.action === 'status') {
@@ -214,7 +330,9 @@ const save = async(form) => {
     } catch (err) {
         window.console.warn('local_moodesk sidebar_actions: property save failed.', err);
 
-        if (!answered) {
+        // Whether the server answered at all. A refusal is a decision and belongs
+        // on screen; a transport failure is not, and falls back to the plain POST.
+        if (err.answered === false) {
             // Transport failure: hand the change to the plain POST, which runs
             // the same action through the same server-side checks.
             form.submit();
@@ -251,7 +369,6 @@ const save = async(form) => {
  * @return {Promise<void>}
  */
 const submitForm = async(form) => {
-    const url = form.dataset.mhdAjax;
     const ticketinput = form.querySelector('input[name="ticketid"]');
     const reload = form.hasAttribute('data-mhd-reload');
 
@@ -267,22 +384,8 @@ const submitForm = async(form) => {
     // See save(): released once the answer is handled, whichever way it went.
     const pending = new Pending('local_moodesk/sidebar_actions:submit');
 
-    let answered = false;
-
     try {
-        const response = await fetch(url, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
-        });
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-        const data = await response.json();
-        answered = true;
-        if (!data.success) {
-            throw new Error(data.error || '');
-        }
+        const data = await send(form);
 
         setSubmitting(false);
 
@@ -306,7 +409,7 @@ const submitForm = async(form) => {
     } catch (err) {
         window.console.warn('local_moodesk sidebar_actions: submit failed.', err);
 
-        if (!answered) {
+        if (err.answered === false) {
             // Transport failure: the plain POST runs the same action through the
             // same server-side checks. It leaves the drawer, which is the cost
             // of not silently dropping what the user asked for.
@@ -355,7 +458,8 @@ export const init = () => {
     // normally, land on the ticket and show their confirmation there, which is
     // what they have always done and what the no-JS path still does.
     document.querySelectorAll(SELECTORS.submit).forEach((form) => {
-        if (form.dataset[BOUND_SUBMIT] || !form.closest(SELECTORS.drawer) || !form.dataset.mhdAjax) {
+        if (form.dataset[BOUND_SUBMIT] || !form.closest(SELECTORS.drawer)
+                || !(form.dataset.mhdMethod || form.dataset.mhdAjax)) {
             return;
         }
         form.dataset[BOUND_SUBMIT] = '1';

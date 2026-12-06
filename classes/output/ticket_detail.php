@@ -203,6 +203,10 @@ class ticket_detail {
                     'maxbytes'            => $this->maxbytes,
                     'maxfiles'            => $this->maxfiles,
                     'can_add_note'        => $this->canadnote,
+                    // A fresh key per render; a re-render after a refused POST
+                    // keeps the submitted one, as moodleform does for every
+                    // hidden field.
+                    'submissionkey'       => random_string(32),
                 ]
             );
         }
@@ -324,8 +328,6 @@ class ticket_detail {
             'draftitemid' => $this->get_draft_itemid(),
             'ticketid'    => $this->ticketid,
             'maxfiles'    => $this->maxfiles,
-            'ajaxurl'     => (new \moodle_url('/local/moodesk/ajax.php'))->out(false),
-            'sesskey'     => sesskey(),
             'filepicker'  => $fpoptions,
         ];
     }
@@ -580,7 +582,6 @@ class ticket_detail {
             'ispage'         => !$isdrawer,
             'viewurl'        => $viewurl,
             'listurl'        => (new \moodle_url('/local/moodesk/index.php'))->out(false),
-            'ajaxurl'        => (new \moodle_url('/local/moodesk/ajax.php'))->out(false),
             'sesskey'        => sesskey(),
             'replyactionurl' => (new \moodle_url('/local/moodesk/view.php', [
                 'id'      => $this->ticketid,

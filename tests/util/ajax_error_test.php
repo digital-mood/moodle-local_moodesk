@@ -85,6 +85,98 @@ final class ajax_error_test extends \advanced_testcase {
     }
 
     /**
+     * The moodle_exception families that report a fault, not a decision, each with a detail of its own.
+     *
+     * @return array<string, array{\Closure, string}>
+     */
+    public static function fault_provider(): array {
+        return [
+            'coding_exception, hint in its message' => [
+                fn() => new \coding_exception('reply_token key id 7 is not above the 2.x keys'),
+                'reply_token key id 7',
+            ],
+            'dml_read_exception, SQL in its debug info' => [
+                fn() => new \dml_read_exception('Table mdl_secret doesn\'t exist', 'SELECT * FROM {secret} WHERE id = ?', [1]),
+                'mdl_secret',
+            ],
+            'dml_missing_record_exception, table name' => [
+                fn() => new \dml_missing_record_exception(
+                    'local_moodesk_ticket',
+                    'SELECT * FROM {local_moodesk_ticket} WHERE id = ?',
+                    [9]
+                ),
+                'local_moodesk_ticket',
+            ],
+        ];
+    }
+
+    /**
+     * A coding or database error is a moodle_exception, but not one written for the user:
+     * it reaches the browser as the generic sentence and its detail becomes an incident.
+     *
+     * @dataProvider fault_provider
+     * @param \Closure $make   Builds the fault.
+     * @param string   $detail Text of the fault that must stay on the server.
+     */
+    public function test_a_coding_or_database_error_is_unexpected(\Closure $make, string $detail): void {
+        global $DB;
+
+        $fault = $make();
+
+        $this->assertInstanceOf(\moodle_exception::class, $fault);
+        $this->assertFalse(ajax_error::is_expected($fault));
+
+        $payload = ajax_error::payload($fault, 'status');
+
+        $this->assertSame(['success' => false, 'error' => get_string('ajax_unexpected_error', 'local_moodesk')], $payload);
+        $this->assertStringNotContainsString($detail, $payload['error']);
+
+        incident_service::flush_deferred();
+        $row = $DB->get_record('local_moodesk_incident', ['code' => 'ajax.status.unexpected']);
+        $this->assertNotEmpty($row);
+        $this->assertStringContainsString(get_class($fault), $row->message);
+    }
+
+    /**
+     * The refusals written for the user, each with the check that raises it.
+     *
+     * @return array<string, array{\Closure}>
+     */
+    public static function refusal_exception_provider(): array {
+        return [
+            'capability' => [
+                fn() => new \required_capability_exception(
+                    \context_system::instance(),
+                    'local/moodesk:manage',
+                    'nopermissions',
+                    ''
+                ),
+            ],
+            'parameter' => [fn() => new \invalid_parameter_exception('Invalid status value: 99')],
+            'login' => [fn() => new \require_login_exception('Sessions expired')],
+            'plugin rule' => [fn() => new \moodle_exception('ticketnotfound', 'local_moodesk')],
+        ];
+    }
+
+    /**
+     * A refusal written for the user is still shown as it is, and is not an incident.
+     *
+     * @dataProvider refusal_exception_provider
+     * @param \Closure $make Builds the refusal.
+     */
+    public function test_a_refusal_written_for_the_user_is_expected(\Closure $make): void {
+        global $DB;
+
+        $refusal = $make();
+
+        $this->assertTrue(ajax_error::is_expected($refusal));
+        $this->assertSame(['success' => false, 'error' => $refusal->getMessage()], ajax_error::payload($refusal, 'status'));
+
+        incident_service::flush_deferred();
+        $this->assertSame(0, $DB->count_records('local_moodesk_incident'));
+    }
+
+    /**
      * Each reason ajax.php turns a request away for, and the string it is shown as.
      *
      * @return array<string, array{string, string, string}>
@@ -94,7 +186,6 @@ final class ajax_error_test extends \advanced_testcase {
             'not a POST' => [ajax_error::REFUSED_POST_REQUIRED, 'ajax_post_required', 'local_moodesk'],
             'expired session' => [ajax_error::REFUSED_SESSKEY, 'invalidsesskey', 'error'],
             'no permission' => [ajax_error::REFUSED_PERMISSION, 'ajax_permission_denied', 'local_moodesk'],
-            'saved view not JSON' => [ajax_error::REFUSED_INVALID_JSON, 'ajax_invalid_json', 'local_moodesk'],
             'unknown action' => [ajax_error::REFUSED_UNKNOWN_ACTION, 'ajax_unknown_action', 'local_moodesk'],
         ];
     }
@@ -131,7 +222,8 @@ final class ajax_error_test extends \advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../../ajax.php');
 
         $this->assertDoesNotMatchRegularExpression('/[\'"]error[\'"]\s*=>\s*[\'"]/', $source);
-        $this->assertSame(12, substr_count($source, 'ajax_error::refused(ajax_error::REFUSED_'));
+        // POST required, session key, and the bridge's two unknown-action answers.
+        $this->assertSame(4, substr_count($source, 'ajax_error::refused(ajax_error::REFUSED_'));
     }
 
     /**

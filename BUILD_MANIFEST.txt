@@ -1,6 +1,6 @@
 local_moodesk build manifest
-release: 3.0.7
-git_sha: 0bfe1b4
-built_at: 2026-12-02T01:36:05Z
-built_by: runner@runnervm9f4oe
+release: 3.1.0
+git_sha: 8a6b7cc
+built_at: 2026-12-06T18:48:13Z
+built_by: runner@runnervm986ps
 languages: en,es,fr,pt

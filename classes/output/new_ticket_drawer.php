@@ -338,8 +338,6 @@ class new_ticket_drawer {
             'draftitemid' => $this->get_draft_itemid(),
             'ticketid'    => 0,
             'maxfiles'    => $this->maxfiles,
-            'ajaxurl'     => (new \moodle_url('/local/moodesk/ajax.php'))->out(false),
-            'sesskey'     => sesskey(),
             'filepicker'  => $fpoptions,
         ];
     }

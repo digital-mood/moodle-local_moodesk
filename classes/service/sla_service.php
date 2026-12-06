@@ -54,6 +54,13 @@ class sla_service {
      */
     public const TERMINAL_STATUSES = [ticket::STATUS_RESOLVED, ticket::STATUS_CLOSED];
 
+    /**
+     * How urgent each SLA verdict of get_status() is, for sorting by SLA: a
+     * higher rank comes first. A verdict missing here ('ok', 'none') ranks 0,
+     * together with every ticket in a terminal status.
+     */
+    public const URGENCY_RANK = ['breach' => 3, 'warning' => 2];
+
     /** Warning window as a fraction of the total SLA threshold. */
     private const WARNING_FRACTION = 0.20;
 

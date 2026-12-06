@@ -21,8 +21,10 @@
  * fallback here. What this module changes is where the answer lands. Inside the
  * ticket detail drawer a redirect is not a detail of the transport — it takes
  * the panel down and the list behind it with it, for the single most common
- * action on the screen. So the same form is sent to ajax.php, which runs the
- * same controller against the same rules, and the panel re-renders in place.
+ * action on the screen. So the same form, serialised whole, is sent through
+ * core/ajax to the web service function the composer names
+ * (`data-mhd-method`, local_moodesk_submit_reply), which runs the same
+ * controller against the same rules, and the panel re-renders in place.
  *
  * Only in the drawer. On view.php the form submits normally, redirect and all:
  * there is nothing to preserve there, and the page's own confirmation already
@@ -33,7 +35,12 @@
  *  - **A refused send keeps the reply.** The server saying no is a decision the
  *    user has to read, with the text still in the box. Only a transport failure
  *    falls back to the plain POST, because there the reply's one safe home is
- *    the request the browser makes itself.
+ *    the request the browser makes itself. Through core/ajax both reject: a
+ *    refusal with the exception the server sent, which carries an `errorcode`;
+ *    a transport failure with whatever jQuery gave, never that. A send whose
+ *    answer was lost after the server saved it is not saved twice by the
+ *    fallback: the form carries a submission key, and the server answers a key
+ *    it has seen with the reply it already saved.
  *  - **Cancel is not this module's business.** In the drawer it means "leave
  *    this ticket", and the button carries the panel's own close hook
  *    (`data-action="mhd-drawer-close"`, set in classes/form/reply_form.php), so
@@ -65,8 +72,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Ajax from 'core/ajax';
 import Pending from 'core/pending';
 import * as Toast from 'local_moodesk/toast';
+import {formDataArgs} from 'local_moodesk/sidebar_actions';
 import {notifyChanged} from 'local_moodesk/ticket_list';
 import {requestReload, setSubmitting} from 'local_moodesk/ticket_detail_drawer';
 
@@ -74,7 +83,6 @@ const SELECTORS = {
     editor: '#mhd-reply-editor',
     drawer: '[data-region="mhd-detail-drawer"]',
     input: '[data-region="mhd-composer-input"]',
-    ticketid: 'input[name="ticketid"]',
     submits: 'input[type="submit"], button[type="submit"]',
 };
 
@@ -84,18 +92,11 @@ const BOUND = 'mhdReplyBound';
  * Send the composer's contents.
  *
  * @param {Element} form   The moodleform inside the composer.
- * @param {Element} editor The composer wrapper, which carries the endpoint.
+ * @param {Element} editor The composer wrapper, which names the function.
  * @return {Promise<void>}
  */
 const send = async(form, editor) => {
-    const url = editor.dataset.mhdAjax;
-    const ticketinput = form.querySelector(SELECTORS.ticketid);
-    const ticketid = ticketinput ? ticketinput.value : null;
-
-    const body = new FormData(form);
-    // The page carries this in the form's action URL; ajax.php dispatches on
-    // the POST, so it is stated here instead.
-    body.set('action', 'reply');
+    const args = formDataArgs(form);
 
     const buttons = form.querySelectorAll(SELECTORS.submits);
     buttons.forEach((button) => {
@@ -112,19 +113,14 @@ const send = async(form, editor) => {
     let answered = false;
 
     try {
-        const response = await fetch(url, {
-            method: 'POST',
-            body,
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
-        });
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
+        let data;
+        try {
+            data = await Ajax.call([{methodname: editor.dataset.mhdMethod, args: args}])[0];
+        } catch (err) {
+            answered = Boolean(err && typeof err === 'object' && err.errorcode);
+            throw err;
         }
-        const data = await response.json();
         answered = true;
-        if (!data.success) {
-            throw new Error(data.error || '');
-        }
 
         // The send is over before anything else happens: the reply is on the
         // server, so there is no unsent work left for the guard to protect.
@@ -137,7 +133,7 @@ const send = async(form, editor) => {
         // A reply moves what the list shows about this ticket — when it was last
         // touched, whether its first response SLA is still running. What exactly,
         // the list asks the server; this only says that something did.
-        notifyChanged(ticketid, 'reply_submit', 'reply');
+        notifyChanged(args.ticketid, 'reply_submit', 'reply');
 
         // Not keepdraft: the message was sent, so the composer that comes back
         // should be the empty one, with a draft area of its own.
@@ -154,7 +150,10 @@ const send = async(form, editor) => {
             // Transport failure. The reply is still only in this browser, and
             // the plain POST is the way it survives — it runs the same action
             // through the same server-side checks, and lands on the ticket's own
-            // page. Leaving the drawer is the cost of not losing the message.
+            // page. Leaving the drawer is the cost of not losing the message. If
+            // the server did save it before the answer was lost, the submission
+            // key the form carries makes this POST find it instead of saving it
+            // again.
             form.submit();
             return;
         }
@@ -162,7 +161,7 @@ const send = async(form, editor) => {
         // The server refused. The reply stays in the box, where the user can
         // read what happened and decide.
         setSubmitting(false);
-        Toast.show(err.message || editor.dataset.mhdToastFailed, 'error');
+        Toast.show((err && err.message) || editor.dataset.mhdToastFailed, 'error');
     } finally {
         pending.resolve();
     }
@@ -173,7 +172,7 @@ const send = async(form, editor) => {
  */
 export const init = () => {
     const editor = document.querySelector(SELECTORS.editor);
-    if (!editor || !editor.closest(SELECTORS.drawer) || !editor.dataset.mhdAjax) {
+    if (!editor || !editor.closest(SELECTORS.drawer) || !editor.dataset.mhdMethod) {
         return; // The canonical page, or a screen with no composer: nothing to do.
     }
 

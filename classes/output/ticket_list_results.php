@@ -45,7 +45,7 @@ final class ticket_list_results {
     /** @var string The template this class renders, and the partial index.php includes. */
     public const TEMPLATE = 'local_moodesk/ticket_list_results';
 
-    /** @var int Rows read per query while the "warning only" filter walks a view. */
+    /** @var int Rows read per query while the "warning only" filter or the SLA sort walks a view. */
     public const WARNING_CHUNK = 500;
 
     /** @var int|null A smaller block for tests, so a walk spans several without hundreds of rows. */
@@ -113,6 +113,18 @@ final class ticket_list_results {
             // The warning filter has no column in the database: it is computed
             // from the deadlines. The whole view is walked, not one page of it.
             [$tickets, $total] = self::warning_page(
+                $service,
+                $slaservice,
+                $userid,
+                $filters,
+                $query->get_view(),
+                $query->get_page(),
+                $now
+            );
+        } else if ($isagent && $query->get_sort() === 'sla') {
+            // The urgency has no column either: the open tickets of the view
+            // are walked to order the whole view, not one page of it.
+            [$tickets, $total] = self::sla_sorted_page(
                 $service,
                 $slaservice,
                 $userid,
@@ -192,11 +204,7 @@ final class ticket_list_results {
             $slatimelabel = ($slaservice !== null) ? $slaservice->get_time_label($t, $now) : '';
 
             // PRO-2: urgency score for sort-by-SLA (breach > warning > rest).
-            $slaurgencyscore = match ($slastatus) {
-                'breach'  => 3,
-                'warning' => 2,
-                default   => 0,
-            };
+            $slaurgencyscore = sla_service::URGENCY_RANK[$slastatus] ?? 0;
 
             $rows[] = [
                 'id'                => $t->id,
@@ -223,14 +231,112 @@ final class ticket_list_results {
             ];
         }
 
-        // PRO-2: sort by SLA urgency (breach first, then warning, then rest).
-        if ($isagent && $query->get_sort() === 'sla') {
-            usort($rows, static function (array $a, array $b): int {
-                return $b['sla_urgency_score'] <=> $a['sla_urgency_score'];
-            });
+        return new self($query, $userid, $canbulk, $rows, $total);
+    }
+
+    /**
+     * One page of the view sorted by SLA urgency, and how many tickets the view holds.
+     *
+     * The order is: tickets in breach, then in warning, then the other active
+     * tickets, then the resolved and closed ones; within each group the list's
+     * own order (newest first, id as tiebreaker). The SLA verdict is computed
+     * live against one $now, so the order agrees with the badge on every row.
+     *
+     * The active tickets are walked in blocks of WARNING_CHUNK rows through the
+     * list's own service call, like the warning filter. A row whose index in
+     * its group is past the end of the requested page can never land on it,
+     * whatever the sizes of the groups before, so each group keeps at most that
+     * many rows: memory grows with the page asked for, not with the view. The
+     * terminal tickets are never walked: they always come last, so one ordinary
+     * list query reads the part of the page that falls among them, and its count
+     * completes the total.
+     *
+     * @param ticket_service $service
+     * @param sla_service    $slaservice
+     * @param int            $userid
+     * @param array          $filters
+     * @param string         $view
+     * @param int            $page
+     * @param int            $now
+     * @return array{0: \stdClass[], 1: int} The page's tickets and the total.
+     */
+    private static function sla_sorted_page(
+        ticket_service $service,
+        sla_service $slaservice,
+        int $userid,
+        array $filters,
+        string $view,
+        int $page,
+        int $now
+    ): array {
+        $active = sla_service::evaluated_statuses();
+        $terminal = sla_service::TERMINAL_STATUSES;
+        if (!empty($filters['status'])) {
+            $asked = array_map('intval', (array) $filters['status']);
+            $active = array_values(array_intersect($active, $asked));
+            $terminal = array_values(array_intersect($terminal, $asked));
         }
 
-        return new self($query, $userid, $canbulk, $rows, $total);
+        $from = $page * ticket_service::PAGE_SIZE;
+        $to = $from + ticket_service::PAGE_SIZE;
+
+        // Rank => the first $to rows of that group, in list order; and its size.
+        $groups = [];
+        $sizes = [];
+        foreach (array_merge(array_values(sla_service::URGENCY_RANK), [0]) as $rank) {
+            $groups[$rank] = [];
+            $sizes[$rank] = 0;
+        }
+
+        if (!empty($active)) {
+            $chunk = self::$warningchunkfortesting ?? self::WARNING_CHUNK;
+            $activefilters = array_merge($filters, ['status' => $active]);
+            for ($offset = 0;; $offset += $chunk) {
+                $block = $service->get_all_tickets_range($userid, $activefilters, $offset, $chunk, $view)['tickets'];
+                self::prime_sla_departments($slaservice, $block);
+                foreach ($block as $t) {
+                    $rank = sla_service::URGENCY_RANK[$slaservice->get_status($t, $now)] ?? 0;
+                    if ($sizes[$rank] < $to) {
+                        $groups[$rank][] = $t;
+                    }
+                    $sizes[$rank]++;
+                }
+                if (count($block) < $chunk) {
+                    break;
+                }
+            }
+        }
+
+        // Lay the groups end to end, most urgent first, keeping the page's window.
+        krsort($groups);
+        $tickets = [];
+        $start = 0;
+        foreach ($groups as $rank => $rows) {
+            foreach ($rows as $index => $t) {
+                $position = $start + $index;
+                if ($position >= $from && $position < $to) {
+                    $tickets[] = $t;
+                }
+            }
+            $start += $sizes[$rank];
+        }
+
+        // The terminal tickets follow every active one. Read only the part of
+        // the page that falls among them; a single row when none does, for the
+        // count that completes the total.
+        $terminaltotal = 0;
+        if (!empty($terminal)) {
+            $terminalfilters = array_merge($filters, ['status' => $terminal]);
+            $infrom = max(0, $from - $start);
+            $wanted = max(0, $to - max($from, $start));
+            $result = $service->get_all_tickets_range($userid, $terminalfilters, $infrom, max(1, $wanted), $view);
+            if ($wanted > 0) {
+                $tickets = array_merge($tickets, $result['tickets']);
+            }
+            $terminaltotal = $result['total'];
+        }
+
+        return [$tickets, $start + $terminaltotal];
     }
 
     /**
@@ -299,7 +405,7 @@ final class ticket_list_results {
     }
 
     /**
-     * Use a smaller block for the "warning only" walk. Tests only.
+     * Use a smaller block for the walks of the "warning only" filter and the SLA sort. Tests only.
      *
      * @param int|null $chunk Rows per block, or null for WARNING_CHUNK.
      */

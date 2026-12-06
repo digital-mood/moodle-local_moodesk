@@ -40,4 +40,81 @@ $functions = [
         'ajax'         => true,
     ],
 
+    // The functions below replace actions of ajax.php. Called only from the plugin's own
+    // pages through core/ajax and the session, in no service, and refused with a token
+    // (local_moodesk\external\action_guard). The capabilities listed are the ones each
+    // function requires; the function itself enforces them.
+    'local_moodesk_save_filter_view' => [
+        'classname'    => 'local_moodesk\external\save_filter_view',
+        'description'  => 'Save the ticket list filters as a named view of the calling agent.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:viewall',
+        'ajax'         => true,
+    ],
+    'local_moodesk_delete_filter_view' => [
+        'classname'    => 'local_moodesk\external\delete_filter_view',
+        'description'  => 'Delete a saved view of the calling agent.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:viewall',
+        'ajax'         => true,
+    ],
+    // The two draft functions check :submit only for the New ticket composer; for a
+    // reply, the ticket detail decides (local_moodesk\external\draft_access).
+    'local_moodesk_list_draft_files' => [
+        'classname'    => 'local_moodesk\external\list_draft_files',
+        'description'  => 'List the files in a composer draft area of the calling user.',
+        'type'         => 'read',
+        'capabilities' => 'local/moodesk:submit',
+        'ajax'         => true,
+    ],
+    'local_moodesk_delete_draft_file' => [
+        'classname'    => 'local_moodesk\external\delete_draft_file',
+        'description'  => 'Remove a file from a composer draft area of the calling user.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:submit',
+        'ajax'         => true,
+    ],
+    'local_moodesk_set_ticket_status' => [
+        'classname'    => 'local_moodesk\external\set_ticket_status',
+        'description'  => 'Move a ticket to another status, from the ticket rail.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:manage',
+        'ajax'         => true,
+    ],
+    'local_moodesk_set_ticket_priority' => [
+        'classname'    => 'local_moodesk\external\set_ticket_priority',
+        'description'  => 'Change the priority of a ticket, from the ticket rail.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:manage',
+        'ajax'         => true,
+    ],
+    'local_moodesk_set_ticket_assignee' => [
+        'classname'    => 'local_moodesk\external\set_ticket_assignee',
+        'description'  => 'Assign a ticket to an agent, or unassign it, from the ticket rail.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:manage',
+        'ajax'         => true,
+    ],
+    'local_moodesk_set_ticket_department' => [
+        'classname'    => 'local_moodesk\external\set_ticket_department',
+        'description'  => 'Move a ticket to a department, or out of any, from the ticket rail.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:manage',
+        'ajax'         => true,
+    ],
+    'local_moodesk_set_ticket_category' => [
+        'classname'    => 'local_moodesk\external\set_ticket_category',
+        'description'  => 'Move a ticket to another category, from the ticket rail.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:manage',
+        'ajax'         => true,
+    ],
+    'local_moodesk_submit_reply' => [
+        'classname'    => 'local_moodesk\external\submit_reply',
+        'description'  => 'Send a reply or an internal note from the composer of the ticket drawer.',
+        'type'         => 'write',
+        'capabilities' => 'local/moodesk:reply, local/moodesk:addnote, local/moodesk:viewown',
+        'ajax'         => true,
+    ],
+
 ];

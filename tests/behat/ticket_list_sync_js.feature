@@ -69,6 +69,22 @@ Feature: The ticket list keeps up with changes made without leaving it
     And the mooDesk ticket "VPN drops hourly" should be unassigned
 
   @javascript
+  Scenario: Two status changes in a row, the second offered by the first
+    # Open cannot move to Open, so the second change is only possible if the
+    # transitions returned by the first replaced the select's options.
+    Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
+    When I open the mooDesk ticket "Printer is jammed"
+    And I set the field "mhd-prop-status" to "In Progress"
+    Then I should see "In Progress" in the "#mhd-status-badge" "css_element"
+    When I set the field "mhd-prop-status" to "Open"
+    Then I should see "Open" in the "#mhd-status-badge" "css_element"
+    And the mooDesk ticket "Printer is jammed" should be listed
+    # The drawer pushed the ticket's own URL, so the reload lands on its page.
+    When I reload the page
+    Then I should see "Open" in the "#mhd-status-badge" "css_element"
+    And the "mhd-prop-status" select box should contain "In Progress"
+
+  @javascript
   Scenario: A ticket raised from the drawer is there when the browser goes back
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
     And the mooDesk ticket "Cannot print payslips" should not be listed

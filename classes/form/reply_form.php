@@ -45,6 +45,7 @@ require_once($CFG->libdir . '/formslib.php');
  *   maxbytes           int   Max upload size in bytes (0 = site default).
  *   maxfiles           int   Max number of files (default 5).
  *   can_add_note       bool  Whether to show the "Add internal note" toggle.
+ *   submissionkey      string Random key of this render of the composer: see definition().
  */
 class reply_form extends \moodleform {
     /**
@@ -93,6 +94,15 @@ class reply_form extends \moodleform {
 
         $mform->addElement('hidden', 'replytype', $type);
         $mform->setType('replytype', PARAM_INT);
+
+        // One key per render of the composer. A send that is retried (the drawer
+        // falling back to the page POST when its answer was lost, a double click)
+        // carries the same key, and ticket_page_handler::submit_reply() answers it
+        // with the reply it already saved instead of saving it again. Empty when
+        // the form is built to process a send: the submitted value is what counts,
+        // and a form rendered before the key existed sends none.
+        $mform->addElement('hidden', 'submissionkey', (string) ($data['submissionkey'] ?? ''));
+        $mform->setType('submissionkey', PARAM_ALPHANUM);
 
         // Message body.
         //

@@ -29,6 +29,7 @@ use local_moodesk\hook\health_sources;
 use local_moodesk\service\edition_service;
 use local_moodesk\service\incident_service;
 use local_moodesk\service\incident_source_registry;
+use local_moodesk\util\plugin_action_bridge;
 
 /**
  * What the health page says, given what is wrong.
@@ -38,6 +39,7 @@ use local_moodesk\service\incident_source_registry;
  * still happening, and has anyone picked it up.
  *
  * @covers \local_moodesk\output\health_page
+ * @covers \local_moodesk\util\plugin_action_bridge
  */
 final class health_page_test extends \advanced_testcase {
     /** Where the action forms post to; irrelevant to the assertions. */
@@ -613,6 +615,75 @@ final class health_page_test extends \advanced_testcase {
         // And back.
         $this->declare_webhook_source();
         $this->assertSame([$id], array_column($this->context()['incidents'], 'id'));
+    }
+
+    /*
+     * -------------------------------------------------------------------------
+     * A plugin's drawer action that still goes through ajax.php
+     * -------------------------------------------------------------------------
+     */
+
+    /**
+     * Never used, the bridge says nothing.
+     */
+    public function test_no_notice_while_the_bridge_is_unused(): void {
+        unset_config('pluginactionbridge_lastuse', 'local_moodesk');
+
+        $this->assertNull(plugin_action_bridge::last_use());
+        $this->assertSame('', $this->context()['bridgenotice']);
+    }
+
+    /**
+     * Once ajax.php has carried a plugin's action, the page says so at the top,
+     * and the overall state does not change, because nothing failed.
+     */
+    public function test_a_use_of_the_bridge_is_named_at_the_top_of_the_page(): void {
+        global $OUTPUT;
+        $this->without_plugin_sections();
+
+        plugin_action_bridge::record_use();
+        $context = $this->context();
+
+        $expected = get_string('health_bridge_used', 'local_moodesk', (object) [
+            'lastuse' => userdate((int) plugin_action_bridge::last_use()),
+            'days'    => plugin_action_bridge::NOTICE_DAYS,
+        ]);
+        $this->assertSame($expected, $context['bridgenotice']);
+        $this->assertStringContainsString('3.1.0', $expected);
+        $this->assertSame('healthy', $context['state']);
+
+        $html = $OUTPUT->render_from_template('local_moodesk/admin_health', $context);
+        $this->assertStringContainsString('data-region="mhd-health-bridge-notice"', $html);
+        $this->assertStringContainsString(s($expected), $html);
+    }
+
+    /**
+     * The notice goes once the bridge has gone unused for the whole window.
+     */
+    public function test_the_notice_goes_after_the_window_without_a_use(): void {
+        $window = plugin_action_bridge::NOTICE_DAYS * DAYSECS;
+
+        plugin_action_bridge::record_use(time() - $window + HOURSECS);
+        $this->assertNotSame('', $this->context()['bridgenotice']);
+
+        unset_config('pluginactionbridge_lastuse', 'local_moodesk');
+        plugin_action_bridge::record_use(time() - $window - 1);
+        $this->assertSame('', $this->context()['bridgenotice']);
+    }
+
+    /**
+     * Uses within the hour do not write again; the next one after it does.
+     */
+    public function test_a_use_is_written_at_most_once_an_hour(): void {
+        unset_config('pluginactionbridge_lastuse', 'local_moodesk');
+        $start = time() - DAYSECS;
+
+        plugin_action_bridge::record_use($start);
+        plugin_action_bridge::record_use($start + HOURSECS - 1);
+        $this->assertSame($start, plugin_action_bridge::last_use());
+
+        plugin_action_bridge::record_use($start + HOURSECS);
+        $this->assertSame($start + HOURSECS, plugin_action_bridge::last_use());
     }
 
     /**

@@ -145,14 +145,16 @@ class ticket_page_handler {
 
     /*
      * -------------------------------------------------------------------------
-     * Action bodies — shared with ajax.php
+     * Action bodies — shared with the drawer's endpoints
      *
      * These run the action and report what happened. They never redirect and
      * never render, which is what lets the drawer reach them: the private
-     * handlers below wrap them for the page (redirect + notification), and
-     * ajax.php wraps the same methods for the drawer (JSON). One body, two
-     * mounts, for the same reason the detail screen is one component — a rule
-     * that exists once cannot disagree with itself.
+     * handlers below wrap them for the page (redirect + notification), and the
+     * drawer's endpoints wrap the same methods (submit_reply() in the web service
+     * function local_moodesk_submit_reply, run_plugin_action() in ajax.php's
+     * bridge for older plugins). One body, two mounts, for the same reason the
+     * detail screen is one component — a rule that exists once cannot disagree
+     * with itself.
      * -------------------------------------------------------------------------
      */
 
@@ -163,14 +165,19 @@ class ticket_page_handler {
      * hidden 'replytype' field, which the JS toggle sets before submission.
      * This method reads replytype from the submitted data, not from the URL.
      *
+     * Two sources, one body. view.php passes nothing and the form reads the
+     * request's POST. The drawer's web service function receives the same form
+     * serialised and passes it parsed as $ajaxformdata, which moodleform takes
+     * instead of $_POST (its session key check still reads the request). What
+     * happens after the form has the data does not depend on where it came from.
+     *
+     * @param array|null $ajaxformdata The composer's fields, from a web service call; null for the page POST.
      * @return array|null Saved: ['replyid', 'replytype', 'message']. Cancelled:
      *                    ['cancelled' => true]. Null when the form has not been
      *                    submitted, or was submitted and did not validate — the
      *                    caller re-renders it, errors and all.
      */
-    public function submit_reply(): ?array {
-        global $CFG;
-
+    public function submit_reply(?array $ajaxformdata = null): ?array {
         // The composer is a plain textarea, so `message` is text or the request
         // is not one a browser made. Refuse it here, before the form exists.
         //
@@ -184,10 +191,19 @@ class ticket_page_handler {
         // is the point where clean_param() would have thrown, so it is the
         // point that says no.
         // data_submitted() is Moodle's accessor for the raw POST body: it keeps
-        // an array an array, which is exactly what this check has to see.
-        $submitted = data_submitted();
-        if ($submitted && property_exists($submitted, 'message')) {
-            ticket_action_validator::require_string($submitted->message, 'message');
+        // an array an array, which is exactly what this check has to see. A web
+        // service call has no POST body (core sends JSON); its form arrives as
+        // $ajaxformdata, parsed the same way, so a `message[]=x` is an array there
+        // too and is refused the same.
+        if ($ajaxformdata !== null) {
+            if (array_key_exists('message', $ajaxformdata)) {
+                ticket_action_validator::require_string($ajaxformdata['message'], 'message');
+            }
+        } else {
+            $submitted = data_submitted();
+            if ($submitted && property_exists($submitted, 'message')) {
+                ticket_action_validator::require_string($submitted->message, 'message');
+            }
         }
 
         $attachenabled = (bool) get_config('local_moodesk', 'attachments_enabled');
@@ -210,7 +226,12 @@ class ticket_page_handler {
                 'maxbytes'            => $maxbytes,
                 'maxfiles'            => $maxfiles,
                 'can_add_note'        => $this->canadnote,
-            ]
+            ],
+            'post',
+            '',
+            null,
+            true,
+            $ajaxformdata
         );
 
         if ($processform->is_cancelled()) {
@@ -245,23 +266,9 @@ class ticket_page_handler {
         $msgdata->message       = $formdata->message ?? '';
         $msgdata->messageformat = FORMAT_PLAIN;
 
-        if ($replytype === reply::TYPE_INTERNAL_NOTE) {
-            $replyid = $this->replyservice->add_internal_note($this->ticketid, $msgdata, $this->actorid);
-        } else {
-            $replyid = $this->replyservice->add_public_reply($this->ticketid, $msgdata, $this->actorid);
-        }
-
-        if ($attachenabled && !empty($formdata->attachments)) {
-            file_save_draft_area_files(
-                (int) $formdata->attachments,
-                $context->id,
-                'local_moodesk',
-                'reply_attachment',
-                $replyid,
-                ['subdirs' => 0, 'maxbytes' => $maxbytes ?: $CFG->maxbytes, 'maxfiles' => $maxfiles]
-            );
-        }
-
+        // The answer is worked out before the save, so the one recorded for a
+        // retried send (below) is exactly the one this send returns.
+        //
         // The detail screen surfaces this as a toast — drained from the
         // notification queue on the page, read off the JSON in the drawer — so
         // the two cases are worth telling apart: an internal note going out as
@@ -269,6 +276,62 @@ class ticket_page_handler {
         $confirmation = $replytype === reply::TYPE_INTERNAL_NOTE
             ? get_string('detail_toast_note_added', 'local_moodesk', $this->ticketid)
             : get_string('detail_toast_reply_sent', 'local_moodesk', $this->ticketid);
+
+        // A send this session already saved: answer it as it was answered, and
+        // save nothing. See reply_form::definition() for where the key comes from.
+        $submissionkey = (string) ($formdata->submissionkey ?? '');
+        $cache         = \cache::make('local_moodesk', 'reply_submission');
+        $cachekey      = $this->ticketid . '_' . $submissionkey;
+        if ($submissionkey !== '') {
+            $earlier = $cache->get($cachekey);
+            if ($earlier !== false) {
+                return $earlier;
+            }
+        }
+
+        // Run by the service as soon as the reply is committed, before its events
+        // and the notifications they send. Whatever fails after this point, the
+        // key is already recorded, so a retry of this send cannot save it again.
+        // The attachments follow the key, so the observers see the reply whole.
+        $onpersisted = static function (int $replyid) use (
+            $cache,
+            $cachekey,
+            $submissionkey,
+            $replytype,
+            $confirmation,
+            $attachenabled,
+            $formdata,
+            $context,
+            $maxbytes,
+            $maxfiles
+        ): void {
+            global $CFG;
+
+            if ($submissionkey !== '') {
+                $cache->set($cachekey, [
+                    'replyid'   => $replyid,
+                    'replytype' => $replytype,
+                    'message'   => $confirmation,
+                ]);
+            }
+
+            if ($attachenabled && !empty($formdata->attachments)) {
+                file_save_draft_area_files(
+                    (int) $formdata->attachments,
+                    $context->id,
+                    'local_moodesk',
+                    'reply_attachment',
+                    $replyid,
+                    ['subdirs' => 0, 'maxbytes' => $maxbytes ?: $CFG->maxbytes, 'maxfiles' => $maxfiles]
+                );
+            }
+        };
+
+        if ($replytype === reply::TYPE_INTERNAL_NOTE) {
+            $replyid = $this->replyservice->add_internal_note($this->ticketid, $msgdata, $this->actorid, $onpersisted);
+        } else {
+            $replyid = $this->replyservice->add_public_reply($this->ticketid, $msgdata, $this->actorid, $onpersisted);
+        }
 
         return [
             'replyid'   => $replyid,

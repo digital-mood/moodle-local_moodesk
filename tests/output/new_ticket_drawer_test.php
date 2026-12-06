@@ -185,6 +185,10 @@ final class new_ticket_drawer_test extends \advanced_testcase {
 
         $this->assertGreaterThan(0, $config['draftitemid']);
         $this->assertSame($config['draftitemid'], (int) $config['filepicker']->itemid);
+        $this->assertSame(0, $config['ticketid']);
+        // The draft is read through core/ajax and the session: no endpoint or sesskey of its own.
+        $this->assertArrayNotHasKey('ajaxurl', $config);
+        $this->assertArrayNotHasKey('sesskey', $config);
         $this->assertMatchesRegularExpression(
             '/name="attachments"[^>]*value="' . $config['draftitemid'] . '"/',
             $html

@@ -63,7 +63,6 @@
       * replyform       - Raw moodleform HTML for the reply/note form
       * replyactionurl  - Where the rail's property forms and the composer post
                           (view.php?id=N). Consumed by the sidebar partial.
-      * ajaxurl         - ajax.php, where the drawer sends the same forms.
       * closelabel      - Accessible label for the drawer close button
                           (KB-05: the feature, knowledge base on, viewer may edit KB)
                           (KB-05). The partial's own variables are listed in
@@ -217,12 +216,13 @@
       validation, CSRF, draft areas, notifications and the SLA side effects of a
       reply are the existing flow. It posts to view.php, which stays the POST
       target from both mounts and the whole of the no-JavaScript path; inside
-      the drawer, reply_submit.js sends that same form to ajax.php instead, so
-      the panel survives the send. }}
+      the drawer, reply_submit.js sends that same form to the web service
+      function the wrapper names (data-mhd-method) instead, so the panel
+      survives the send. }}
   {{#hascomposer}}
   <footer class="mhd-detail__composer">
     <div class="mhd-composer" id="mhd-reply-editor"
-         data-mhd-ajax="{{ajaxurl}}"
+         data-mhd-method="local_moodesk_submit_reply"
          data-mhd-toast-failed="{{#str}} detail_save_failed, local_moodesk {{/str}}">
       {{#hastoggle}}
       <div class="mhd-composer__tabs mhd-reply-toggle" role="group"

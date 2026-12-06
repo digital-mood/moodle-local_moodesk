@@ -2126,21 +2126,27 @@ class behat_local_moodesk extends behat_base {
     /**
      * Make the composer's next send fail on the server, whatever it contains.
      *
-     * The one refusal a test can provoke without a second actor: ajax.php checks
-     * the session key before it reads the action, and answers a bad one with
-     * the same JSON refusal every other server-side "no" comes back as. What is
+     * The one refusal a test can provoke without a second actor: core's AJAX
+     * entry point checks the session key before it runs the function, and
+     * answers a bad one with the same exception every other server-side "no"
+     * comes back as, errorcode and all. What is
      * under test downstream is the composer's handling of a refusal that
      * arrived — it stays up, keeps the text, says so — not the key itself.
      *
      * @Given /^the mooDesk composer's session key is wrong$/
      */
     public function the_composer_session_key_is_wrong(): void {
+        // Both copies: the drawer sends through core/ajax, which puts the page's
+        // key (M.cfg.sesskey) in the URL; the form's own field is what the page
+        // POST carries. The page is not reloaded after this, so nothing else
+        // runs with the wrong key.
         $this->execute_script(
             "(function() {
                 var keys = document.querySelectorAll('#mhd-reply-editor form input[name=sesskey]');
                 keys.forEach(function(k) {
                     k.value = 'not-the-session-key';
                 });
+                M.cfg.sesskey = 'not-the-session-key';
             })()"
         );
     }
@@ -2689,6 +2695,159 @@ class behat_local_moodesk extends behat_base {
     public function the_moodesk_add_on_is_not_installed(): void {
         if (\core_component::get_component_directory('local_moodeskpro') !== null) {
             throw new \Moodle\BehatExtension\Exception\SkippedException();
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+     * Composer draft attachments
+     * -------------------------------------------------------------------- */
+
+    /**
+     * The composer's attachment region that is on screen, as a JavaScript expression.
+     *
+     * The ticket list keeps the New ticket drawer in the document while it is
+     * closed, laid out but off screen, so the region is the one whose button is
+     * inside the window (the region itself may lay out no box of its own).
+     *
+     * @return string JavaScript expression evaluating to the region element or null.
+     */
+    private function composer_attachments_js(): string {
+        return "Array.prototype.find.call(document.querySelectorAll('[data-region=\"mhd-composer-attachments\"]'),"
+            . " function(el) { var b = el.querySelector('button'); var r = (b || el).getBoundingClientRect();"
+            . " return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth"
+            . " && r.bottom > 0 && r.top < window.innerHeight; })";
+    }
+
+    /**
+     * The draft item id of the composer on screen.
+     *
+     * @return int
+     * @throws ExpectationException When no composer with attachments is on screen.
+     */
+    private function composer_draftitemid(): int {
+        $id = (int) $this->evaluate_script(
+            "(function() { var el = " . $this->composer_attachments_js() . ";"
+            . " return el ? JSON.parse(el.dataset.config).draftitemid : 0; })()"
+        );
+        if ($id <= 0) {
+            throw new ExpectationException('No composer with attachments is on screen.', $this->getSession());
+        }
+        return $id;
+    }
+
+    /**
+     * Put a file into the draft area of the composer on screen, then let the composer read it.
+     *
+     * Stands in for Moodle's file picker, which is core's and is not what is under
+     * test: the file is written where the picker would write it, the current
+     * user's draft area, and the composer is wired again. Wiring reads the draft
+     * through local_moodesk_list_draft_files, as it does after an upload.
+     *
+     * @Given /^the mooDesk composer draft holds the file "(?P<filename_string>(?:[^"]|\\")*)"$/
+     * @param string $filename The file to add.
+     * @return void
+     */
+    public function the_composer_draft_holds_the_file(string $filename): void {
+        $draftitemid = $this->composer_draftitemid();
+        $user = $this->get_session_user();
+
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_user::instance($user->id)->id,
+            'component' => 'user',
+            'filearea'  => 'draft',
+            'itemid'    => $draftitemid,
+            'filepath'  => '/',
+            'filename'  => $filename,
+        ], 'Behat attachment ' . $filename);
+
+        $this->execute_script(
+            "(function() {
+                M.util.js_pending('local_moodesk_behat_rewire');
+                require(['local_moodesk/composer_attachments'], function(attachments) {
+                    attachments.destroy();
+                    attachments.init();
+                    M.util.js_complete('local_moodesk_behat_rewire');
+                });
+            })()"
+        );
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * The draft area of the composer on screen holds no file.
+     *
+     * @Then /^the mooDesk composer draft should be empty$/
+     * @return void
+     * @throws ExpectationException When it still holds a file.
+     */
+    public function the_composer_draft_should_be_empty(): void {
+        $draftitemid = $this->composer_draftitemid();
+        $user = $this->get_session_user();
+
+        $files = get_file_storage()->get_area_files(
+            \context_user::instance($user->id)->id,
+            'user',
+            'draft',
+            $draftitemid,
+            'filename',
+            false
+        );
+        if ($files) {
+            $names = implode(', ', array_map(fn($file) => $file->get_filename(), $files));
+            throw new ExpectationException("The composer draft still holds: $names", $this->getSession());
+        }
+    }
+
+    /**
+     * Start noting every request this page sends to local_moodesk/ajax.php.
+     *
+     * Wraps fetch and XMLHttpRequest in the page, so the note covers whatever
+     * transport a module uses. It lives in the page: a reload starts a new page
+     * without it, and the step that reads it says so rather than reading nothing.
+     *
+     * @When /^I watch the requests this mooDesk page sends to ajax\.php$/
+     */
+    public function i_watch_the_requests_to_ajax_php(): void {
+        $this->getSession()->executeScript(<<<'JS'
+            (function() {
+                if (window.mhdAjaxPhpRequests) {
+                    return;
+                }
+                var seen = window.mhdAjaxPhpRequests = [];
+                var note = function(url) {
+                    if (String(url).indexOf('/local/moodesk/ajax.php') !== -1) {
+                        seen.push(String(url));
+                    }
+                };
+                var fetch = window.fetch;
+                window.fetch = function(resource) {
+                    note(resource && resource.url ? resource.url : resource);
+                    return fetch.apply(this, arguments);
+                };
+                var open = XMLHttpRequest.prototype.open;
+                XMLHttpRequest.prototype.open = function(method, url) {
+                    note(url);
+                    return open.apply(this, arguments);
+                };
+            })();
+            JS);
+    }
+
+    /**
+     * Assert the page watched since the step above sent nothing to ajax.php.
+     *
+     * @Then /^this mooDesk page should have sent nothing to ajax\.php$/
+     */
+    public function this_page_should_have_sent_nothing_to_ajax_php(): void {
+        $seen = $this->getSession()->evaluateScript('return window.mhdAjaxPhpRequests || null;');
+        if ($seen === null) {
+            throw new ExpectationException(
+                'The page was not being watched: it reloaded since, or the watch step never ran.',
+                $this->getSession()
+            );
+        }
+        if (!empty($seen)) {
+            throw new ExpectationException('The page sent to ajax.php: ' . implode(', ', $seen), $this->getSession());
         }
     }
 }

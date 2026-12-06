@@ -47,4 +47,20 @@ $definitions = [
         'staticaccelerationsize'  => 4,
     ],
 
+    // The replies this session has already saved from the composer, keyed by
+    // ticket and the composer's submission key, with the answer each one got.
+    // A send that is retried after its answer was lost (the drawer falls back to
+    // the page POST, a proxy drops the response, a double click) is answered from
+    // here instead of being saved twice. See ticket_page_handler::submit_reply().
+    //
+    // Per session, because a retry happens in the session that sent: the drawer
+    // and its page POST share it. Only the last few sends can be retried, so the
+    // store keeps a handful and the session does not grow with every reply.
+    'reply_submission' => [
+        'mode'       => cache_store::MODE_SESSION,
+        'simplekeys' => true,
+        'simpledata' => true,
+        'maxsize'    => 20,
+    ],
+
 ];

@@ -32,11 +32,16 @@ use local_moodesk\service\incident_service;
  *
  * A \moodle_exception carries a localised message written to be shown — a
  * ticket out of reach, a merge rule, a missing parameter — and it is shown.
- * Anything else (a database error, a type error, an exception from a library)
- * carries whatever the code that threw it put in the message: a file path, a
- * fragment of SQL, a hostname. That does not belong in a browser (audit H7).
- * The browser gets one generic sentence; the detail goes to System Health as
- * an incident, where the operator who can act on it will look.
+ * Anything else (a type error, an exception from a library) carries whatever
+ * the code that threw it put in the message: a file path, a fragment of SQL, a
+ * hostname. That does not belong in a browser (audit H7). The browser gets one
+ * generic sentence; the detail goes to System Health as an incident, where the
+ * operator who can act on it will look.
+ *
+ * Two kinds of \moodle_exception are not written to be shown and count as
+ * unexpected: a coding_exception, whose message carries the programmer's hint,
+ * and a dml_exception, which reports a database failure (and, with developer
+ * debugging, its SQL). See is_expected().
  */
 class ajax_error {
     /** The request was not a POST. */
@@ -47,9 +52,6 @@ class ajax_error {
 
     /** The user may not run this action. */
     public const REFUSED_PERMISSION = 'permission';
-
-    /** A saved view arrived with parameters that are not a JSON object. */
-    public const REFUSED_INVALID_JSON = 'invalid_json';
 
     /**
      * Nobody handles the action, or the ticket is out of the user's reach. One
@@ -63,7 +65,6 @@ class ajax_error {
         // Core's own sentence: the one the user sees everywhere else on the site.
         self::REFUSED_SESSKEY => ['invalidsesskey', 'error'],
         self::REFUSED_PERMISSION => ['ajax_permission_denied', 'local_moodesk'],
-        self::REFUSED_INVALID_JSON => ['ajax_invalid_json', 'local_moodesk'],
         self::REFUSED_UNKNOWN_ACTION => ['ajax_unknown_action', 'local_moodesk'],
     ];
 
@@ -92,14 +93,51 @@ class ajax_error {
      * @return array{success: false, error: string}
      */
     public static function payload(\Throwable $e, string $action): array {
-        if ($e instanceof \moodle_exception) {
+        if (self::is_expected($e)) {
             return ['success' => false, 'error' => $e->getMessage()];
         }
 
+        self::record_unexpected($e, 'ajax', $action);
+
+        return ['success' => false, 'error' => get_string('ajax_unexpected_error', 'local_moodesk')];
+    }
+
+    /**
+     * Whether a failure's message is written to be shown to the user.
+     *
+     * True for a \moodle_exception: a capability or parameter refusal, a ticket out
+     * of reach, a rule of the plugin. False for anything else, and for the two
+     * \moodle_exception families that report a fault rather than a decision:
+     * coding_exception (its message carries the hint meant for a programmer) and
+     * dml_exception (a database failure, which also belongs in System Health).
+     *
+     * @param \Throwable $e What the handler caught.
+     * @return bool
+     */
+    public static function is_expected(\Throwable $e): bool {
+        return $e instanceof \moodle_exception
+            && !$e instanceof \coding_exception
+            && !$e instanceof \dml_exception;
+    }
+
+    /**
+     * Record an unexpected failure as a System Health incident.
+     *
+     * The one place the detail of a failure the browser is not shown goes: ajax.php
+     * through payload(), and the web service functions through action_guard. The
+     * incident code is `<surface>.<name>.unexpected`, with the name reduced to
+     * lowercase letters, digits and underscores.
+     *
+     * @param \Throwable $e       What the handler caught.
+     * @param string     $surface Where it was caught: 'ajax' or 'external'.
+     * @param string     $name    The action or the function, for the incident code.
+     * @return void
+     */
+    public static function record_unexpected(\Throwable $e, string $surface, string $name): void {
         try {
             incident_service::create()->record(
                 incident::SOURCE_UI,
-                'ajax.' . preg_replace('/[^a-z0-9_]/', '_', strtolower($action)) . '.unexpected',
+                $surface . '.' . preg_replace('/[^a-z0-9_]/', '_', strtolower($name)) . '.unexpected',
                 incident::SEVERITY_ERROR,
                 get_class($e) . ': ' . $e->getMessage(),
                 ['file' => $e->getFile(), 'line' => $e->getLine()]
@@ -108,12 +146,10 @@ class ajax_error {
             // Recording the failure must never replace the answer to the
             // browser. The developer channel gets both so nothing is lost.
             debugging(
-                'local_moodesk ajax ' . $action . ': ' . get_class($e) . ': ' . $e->getMessage()
+                'local_moodesk ' . $surface . ' ' . $name . ': ' . get_class($e) . ': ' . $e->getMessage()
                 . ' (incident not recorded: ' . $recording->getMessage() . ')',
                 DEBUG_DEVELOPER
             );
         }
-
-        return ['success' => false, 'error' => get_string('ajax_unexpected_error', 'local_moodesk')];
     }
 }

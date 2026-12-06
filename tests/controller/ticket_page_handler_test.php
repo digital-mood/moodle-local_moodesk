@@ -34,11 +34,12 @@ use local_moodesk\util\ajax_error;
 /**
  * Guards the half of the controller both mounts share.
  *
- * view.php wraps these in a redirect and ajax.php wraps them in JSON, so what
- * they do — and what they refuse — has to be true before either wrapper is
- * involved. The drawer sends a real browser's POST at ajax.php, which is why
- * these tests build the POST the composer actually submits rather than calling
- * the services underneath it.
+ * view.php wraps these in a redirect and the drawer's web service function in
+ * its answer, so what they do — and what they refuse — has to be true before
+ * either wrapper is involved. The drawer sends the same form the page posts,
+ * which is why these tests build the fields the composer actually submits rather
+ * than calling the services underneath it, by both of the ways they reach the
+ * handler.
  *
  * @covers \local_moodesk\controller\ticket_page_handler
  */
@@ -84,29 +85,66 @@ final class ticket_page_handler_test extends \advanced_testcase {
 
     protected function tearDown(): void {
         $_POST = [];
+        unset($_GET['sesskey']);
         $_SERVER['REQUEST_METHOD'] = 'GET';
         edition_service::set_edition_for_testing(null);
         parent::tearDown();
     }
 
     /**
-     * Put the composer's POST into the request, exactly as a browser sends it.
+     * The composer's fields, exactly as a browser submits them.
      *
      * The hidden fields are moodleform's own: the form identifier it tracks
      * submissions with, the session key, and the type the reply toggle sets.
      *
-     * @param string $message
-     * @param int    $type
+     * @param mixed $message A string; an array to play a hand-built `message[]=`.
+     * @param int   $type
+     * @return array
      */
-    private function post_reply(string $message, int $type = reply::TYPE_PUBLIC_REPLY): void {
-        $_SERVER['REQUEST_METHOD'] = 'POST';
-        $_POST = [
+    private function composer_fields($message, int $type = reply::TYPE_PUBLIC_REPLY): array {
+        return [
             '_qf__local_moodesk_form_reply_form' => '1',
             'sesskey'      => sesskey(),
             'ticketid'     => (string) $this->ticketid,
             'replytype'    => (string) $type,
             'message'      => $message,
             'submitbutton' => 'Send reply',
+        ];
+    }
+
+    /**
+     * Submit the composer by one of its two sources, as each endpoint does.
+     *
+     * 'post' is view.php: the fields are the request's POST. 'ajax' is the web
+     * service function: the request has no POST body, the session key travels
+     * in the URL, and the fields reach the handler parsed, as $ajaxformdata.
+     *
+     * @param string $source 'post' or 'ajax'.
+     * @param mixed  $message
+     * @param int    $type
+     * @return array|null What submit_reply() returns.
+     */
+    private function submit(string $source, $message, int $type = reply::TYPE_PUBLIC_REPLY): ?array {
+        $fields = $this->composer_fields($message, $type);
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        if ($source === 'post') {
+            $_POST = $fields;
+            return $this->handler_for_admin()->submit_reply();
+        }
+        $_POST = [];
+        $_GET['sesskey'] = sesskey();
+        return $this->handler_for_admin()->submit_reply($fields);
+    }
+
+    /**
+     * The two sources of the composer's fields.
+     *
+     * @return array
+     */
+    public static function source_provider(): array {
+        return [
+            'page POST'               => ['post'],
+            'web service form data'   => ['ajax'],
         ];
     }
 
@@ -126,36 +164,81 @@ final class ticket_page_handler_test extends \advanced_testcase {
         );
     }
 
-    public function test_a_public_reply_is_saved_and_reported(): void {
-        $this->setAdminUser();
-        $this->post_reply('The key was rotated this morning.');
-
-        $result = $this->handler_for_admin()->submit_reply();
-
-        $this->assertNotNull($result, 'The composer POST was refused by the form.');
-        $this->assertSame(reply::TYPE_PUBLIC_REPLY, $result['replytype']);
-        $this->assertNotEmpty($result['message']);
-
+    /**
+     * The bodies of the ticket's thread.
+     *
+     * @return string[]
+     */
+    private function thread_bodies(): array {
         $thread = reply_service::create()->get_thread($this->ticketid, (int) get_admin()->id);
-        $bodies = array_column($thread, 'message');
-        $this->assertContains('The key was rotated this morning.', $bodies);
+        return array_column($thread, 'message');
     }
 
-    public function test_an_internal_note_is_saved_as_a_note(): void {
+    /**
+     * A public reply is saved and reported, from either source.
+     *
+     * @dataProvider source_provider
+     * @param string $source
+     */
+    public function test_a_public_reply_is_saved_and_reported(string $source): void {
         $this->setAdminUser();
-        $this->post_reply('Escalating to the enrolment team.', reply::TYPE_INTERNAL_NOTE);
 
-        $result = $this->handler_for_admin()->submit_reply();
+        $result = $this->submit($source, 'The key was rotated this morning.');
+
+        $this->assertNotNull($result, 'The composer was refused by the form.');
+        $this->assertSame(reply::TYPE_PUBLIC_REPLY, $result['replytype']);
+        $this->assertNotEmpty($result['message']);
+        $this->assertContains('The key was rotated this morning.', $this->thread_bodies());
+    }
+
+    /**
+     * An internal note is saved as a note, from either source.
+     *
+     * @dataProvider source_provider
+     * @param string $source
+     */
+    public function test_an_internal_note_is_saved_as_a_note(string $source): void {
+        $this->setAdminUser();
+
+        $result = $this->submit($source, 'Escalating to the enrolment team.', reply::TYPE_INTERNAL_NOTE);
 
         $this->assertNotNull($result);
         $this->assertSame(reply::TYPE_INTERNAL_NOTE, $result['replytype']);
     }
 
-    public function test_an_empty_message_saves_nothing(): void {
+    /**
+     * An empty message saves nothing, from either source.
+     *
+     * @dataProvider source_provider
+     * @param string $source
+     */
+    public function test_an_empty_message_saves_nothing(string $source): void {
         $this->setAdminUser();
-        $this->post_reply('   ');
+        $before = count($this->thread_bodies());
 
-        $this->assertNull($this->handler_for_admin()->submit_reply());
+        $this->assertNull($this->submit($source, '   '));
+        $this->assertCount($before, $this->thread_bodies());
+    }
+
+    /**
+     * A message sent as an array is refused before the form, from either source.
+     *
+     * Not cast to the literal "Array" and saved: refused, and nothing written.
+     *
+     * @dataProvider source_provider
+     * @param string $source
+     */
+    public function test_a_message_array_is_refused(string $source): void {
+        $this->setAdminUser();
+        $before = count($this->thread_bodies());
+
+        try {
+            $this->submit($source, ['Split', 'message']);
+            $this->fail('A message array was accepted.');
+        } catch (\invalid_parameter_exception $e) {
+            $this->assertStringContainsString('message', $e->getMessage());
+        }
+        $this->assertCount($before, $this->thread_bodies());
     }
 
     public function test_nothing_submitted_saves_nothing(): void {

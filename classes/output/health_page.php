@@ -27,6 +27,7 @@ namespace local_moodesk\output;
 use local_moodesk\domain\incident;
 use local_moodesk\service\incident_service;
 use local_moodesk\service\incident_source_registry;
+use local_moodesk\util\plugin_action_bridge;
 
 /**
  * Turns live incidents into what the health page shows.
@@ -94,7 +95,32 @@ class health_page {
             'entitlement'  => $this->export_entitlement(),
             'pluginsections'    => $pluginsections,
             'haspluginsections' => !empty($pluginsections),
+            'bridgenotice'      => $this->export_bridge_notice(),
         ];
+    }
+
+    /**
+     * The notice that a plugin's drawer action still goes through ajax.php, or ''.
+     *
+     * ajax.php hands the hook ticket_actions the actions of drawer forms that
+     * predate web service functions, and records each time it does
+     * ({@see plugin_action_bridge}). In practice that is mooDesk Pro older than
+     * 3.1.0, so the notice says to update it: 3.2.0 removes ajax.php, and those
+     * actions then reload the page. Not an incident, because nothing failed: it
+     * does not alert, cannot be acknowledged and leaves the overall state alone.
+     * It goes once the bridge has not been used for
+     * {@see plugin_action_bridge::NOTICE_DAYS} days.
+     *
+     * @return string
+     */
+    private function export_bridge_notice(): string {
+        if (!plugin_action_bridge::in_recent_use()) {
+            return '';
+        }
+        return get_string('health_bridge_used', 'local_moodesk', (object) [
+            'lastuse' => userdate((int) plugin_action_bridge::last_use()),
+            'days'    => plugin_action_bridge::NOTICE_DAYS,
+        ]);
     }
 
     /**

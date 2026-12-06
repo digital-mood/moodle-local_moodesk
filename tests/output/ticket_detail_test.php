@@ -450,6 +450,9 @@ final class ticket_detail_test extends \advanced_testcase {
         );
         $this->assertSame($config['draftitemid'], (int) $config['filepicker']->itemid);
         $this->assertSame('filemanager', $config['filepicker']->env);
+        // The draft is read through core/ajax and the session: no endpoint or sesskey of its own.
+        $this->assertArrayNotHasKey('ajaxurl', $config);
+        $this->assertArrayNotHasKey('sesskey', $config);
     }
 
     public function test_two_tickets_never_share_a_file_picker_client_id(): void {
