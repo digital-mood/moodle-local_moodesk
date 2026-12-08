@@ -11,8 +11,6 @@
 //      here until Phase 1 moves it, so Phase 1 is a change to this file only.
 // =============================================================================
 
-@use 'sass:color';
-
 // =============================================================================
 // Primitives (Figma collection "Primitives", read 2026-12-01).
 // =============================================================================
@@ -51,33 +49,38 @@ $mhd-prim-violet-800: #5b21b6;
 $mhd-prim-orange-600: #ea580c;
 $mhd-prim-orange-700: #c2410c;
 
-// Status colours.
-$mhd-status-new:        #6c757d;  // grey
-$mhd-status-open:       #0d6efd;  // blue
-$mhd-status-inprogress: #0dcaf0;  // cyan
-$mhd-status-pending:    #ffc107;  // amber
-$mhd-status-on-hold:    #6f42c1;  // purple
-$mhd-status-resolved:   #198754;  // green
-$mhd-status-closed:     #343a40;  // dark
+// Status colours (Figma color/status/*, redesign 1.2). Also the dashboard's
+// chart fills, read at runtime through base/_app-tokens.scss.
+$mhd-status-new:        $mhd-prim-gray-500;    // grey
+$mhd-status-open:       $mhd-prim-blue-600;    // blue
+$mhd-status-inprogress: $mhd-prim-cyan-700;    // teal-cyan
+$mhd-status-pending:    $mhd-prim-amber-600;   // amber
+$mhd-status-on-hold:    $mhd-prim-violet-600;  // violet
+$mhd-status-resolved:   $mhd-prim-green-700;   // green
+$mhd-status-closed:     $mhd-prim-gray-600;    // dark grey
 
-// Priority colours.
-$mhd-priority-low:    #6c757d;  // grey
-$mhd-priority-normal: #0dcaf0;  // cyan
-$mhd-priority-high:   #fd7e14;  // orange
-$mhd-priority-urgent: #dc3545;  // red
+// Priority colours (Figma color/priority/*). Low and Normal are two close
+// greys on purpose: colour is kept for the priorities that need attention, and
+// every place that shows a priority also names it (decision Q3).
+$mhd-priority-low:    $mhd-prim-gray-400;    // light grey
+$mhd-priority-normal: $mhd-prim-gray-500;    // grey
+$mhd-priority-high:   $mhd-prim-orange-600;  // orange
+$mhd-priority-urgent: $mhd-prim-red-600;     // red
+$mhd-priority-track:  $mhd-prim-gray-200;    // the unlit bars of a priority icon
 
-// Department pill.
-$mhd-dept-pill-bg:    #e9ecef;
-$mhd-dept-pill-color: #495057;
+// Department pill (Figma color/bg/neutral-strong, color/text/secondary).
+$mhd-dept-pill-bg:    $mhd-prim-gray-200;
+$mhd-dept-pill-color: $mhd-prim-gray-600;
 
-// Thread note border.
-$mhd-note-border: #ffc107;
+// Thread note border. An internal note is marked, not alerted, so it keeps the
+// amber fill rather than the darker warning role.
+$mhd-note-border: $mhd-prim-amber-600;
 
 // Own message indentation highlight.
 $mhd-own-bg: #f8f9ff;
 
-// Workspace tab active underline (used when Bootstrap tabs unavailable).
-$mhd-tab-active-color: #0d6efd;
+// Workspace tab active underline. The primary, not a second blue (redesign 1.1).
+$mhd-tab-active-color: $mhd-prim-blue-600;
 
 // =============================================================================
 // Application-shell design system palette (phase F1).
@@ -98,26 +101,50 @@ $mhd-color-canvas:         $mhd-prim-gray-50;  // app content background (lavend
 $mhd-color-surface:        $mhd-prim-white;  // sidebar, topbar, cards
 $mhd-color-surface-muted:  $mhd-prim-gray-100;  // search field, subtle fills
 
-// Text.
-$mhd-color-text:           $mhd-prim-gray-800;  // primary text (slate-800)
-$mhd-color-text-muted:     $mhd-prim-gray-500;  // secondary text (slate-500)
-$mhd-color-text-inverse:   $mhd-prim-white;
+// Text. `text` is Figma's color/text/body; color/text/default, the darker one
+// for titles and values, is `text-strong` below.
+$mhd-color-text:             $mhd-prim-gray-800;  // body text
+$mhd-color-text-muted:       $mhd-prim-gray-500;  // muted text
+$mhd-color-text-placeholder: $mhd-prim-gray-400;  // placeholders and hints
+$mhd-color-text-inverse:     $mhd-prim-white;
 
 // Borders / dividers.
 $mhd-color-border:         $mhd-prim-gray-200;
 $mhd-color-border-strong:  $mhd-prim-gray-300;
 
-// Feedback (aligned with the existing status palette above).
-$mhd-color-success: $mhd-status-resolved;  // green
-$mhd-color-info:    $mhd-status-open;       // blue
-$mhd-color-warning: $mhd-status-pending;    // amber
-$mhd-color-danger:  $mhd-priority-urgent;   // red
+// Feedback (Figma proposal, Foundations). Independent of the status scale:
+// a status may share a hue with a role, but changing one never moves the other.
+// Info is cyan, not blue, so it can no longer be mistaken for the primary
+// action. Each carries white text at AA (success 5.02:1, info 5.36:1,
+// warning 5.02:1, danger 4.83:1).
+$mhd-color-success: $mhd-prim-green-700;
+$mhd-color-info:    $mhd-prim-cyan-700;
+$mhd-color-warning: $mhd-prim-amber-700;
+$mhd-color-danger:  $mhd-prim-red-600;
 
-// Warning as *text*. The amber and orange above are chart and badge fills: at
-// 1.63:1 and 2.57:1 on white they are nowhere near the 4.5:1 that body copy
-// needs, and a warning nobody can read is worse than no warning. This is the
-// same hue family, darkened until it passes (5.18:1) — the fills are unchanged.
-$mhd-color-warning-text: $mhd-prim-orange-700;
+// Feedback as *text* on a surface or on its own soft fill (Figma color/text/*).
+$mhd-color-success-text: $mhd-prim-green-800;
+$mhd-color-info-text:    $mhd-prim-cyan-800;
+$mhd-color-warning-text: $mhd-prim-amber-800;
+$mhd-color-danger-text:  $mhd-prim-red-700;
+$mhd-color-violet-text:  $mhd-prim-violet-800;
+$mhd-color-orange-text:  $mhd-prim-orange-700;
+
+// Soft fills (Figma color/bg/*-soft): the container of a quiet label, paired
+// with the *-text role of the same hue.
+$mhd-color-success-soft: $mhd-prim-green-100;
+$mhd-color-warning-soft: $mhd-prim-amber-100;
+$mhd-color-danger-soft:  $mhd-prim-red-100;
+$mhd-color-info-soft:    $mhd-prim-cyan-100;
+$mhd-color-violet-soft:  $mhd-prim-violet-100;
+
+// The border of a field or panel in error (Figma color/border/danger).
+$mhd-color-border-danger: $mhd-prim-red-300;
+
+// Icons (Figma color/icon/*). Primary and inverse icons use those roles.
+$mhd-color-icon:        $mhd-prim-gray-600;
+$mhd-color-icon-muted:  $mhd-prim-gray-400;
+$mhd-color-icon-danger: $mhd-prim-red-700;
 
 // Focus ring.
 $mhd-color-focus: rgba(37, 99, 235, 0.4);
@@ -144,18 +171,15 @@ $mhd-color-row-selected: rgba($mhd-color-primary, 0.08);
 // over the container at up to 12%, so it always pulls the background toward the
 // label — hover, focus and press each cost the pairing some ratio.
 //
-// $mhd-color-primary at 5.17:1 against white had 0.67 to give and needs 0.67
-// more, so a pressed primary button measured 4.18:1. These are the same hues
-// with enough room to survive their own state layer, derived rather than picked
-// so the brand stays the single origin.
-//
-// Verified worst case (pressed, 12%): primary container 5.13:1, danger
-// container 4.72:1, danger-strong label 5.29:1 on canvas.
+// Until redesign 1.1 the filled button rested on a darker blue derived from the
+// primary (#1453dd) to keep that headroom, which put a third blue on screen.
+// Now a filled button rests on the primary itself (5.17:1) and takes the
+// strong role as soon as a state layer appears (hover, focus, press), which is
+// also Figma's hover colour. The same for danger. Measured with the layer at
+// its maximum (12%): primary-strong 6.50:1, danger-strong 5.41:1.
 // =============================================================================
 
-$mhd-color-primary-container: color.adjust($mhd-color-primary, $lightness: -6%);
-$mhd-color-danger-container:  color.adjust($mhd-color-danger, $lightness: -8%);
-$mhd-color-danger-strong:     color.adjust($mhd-color-danger, $lightness: -10%);
+$mhd-color-danger-strong: $mhd-prim-red-700;
 
 // =============================================================================
 // Shadow colours.
@@ -181,47 +205,47 @@ $mhd-color-shadow-ink: #000000;
 // =============================================================================
 
 // Text.
-$mhd-color-text-strong:    #212529;  // headings and values on legacy panels
-$mhd-color-text-secondary: #495057;  // labels a step below the body text
-$mhd-color-text-subtle:    #6c757d;  // captions and secondary metadata
-$mhd-color-text-faint:     #adb5bd;  // icons and placeholders at rest
+$mhd-color-text-strong:    $mhd-prim-gray-900;  // titles and values (Figma color/text/default)
+$mhd-color-text-secondary: $mhd-prim-gray-600;  // labels a step below the body text
+$mhd-color-text-subtle:    $mhd-prim-gray-500;  // captions and secondary metadata
+$mhd-color-text-faint:     $mhd-prim-gray-400;  // icons and placeholders at rest
 $mhd-color-text-disabled:  $mhd-prim-gray-300;
 
-// Surfaces.
-$mhd-color-surface-subtle:  #f8f9fa;  // card headers, disabled fields, hover fills
+// Surfaces. Card hover and the own-message tint stay off the primitives: they
+// are near-white tints of the primary, which the scale does not hold.
+$mhd-color-surface-subtle:  $mhd-prim-gray-50;  // card headers, disabled fields, hover fills
 $mhd-color-surface-inverse: $mhd-prim-gray-800;  // dark tooltips and toasts
-$mhd-color-fill-neutral:    #e9ecef;  // neutral chips and counters
-$mhd-color-track:           #f0f2f4;  // progress tracks, skeletons
-$mhd-color-track-shine:     #e4e8ec;  // the moving highlight of a skeleton
-$mhd-color-row-hover-soft:  #f8f9fb;  // list row under the pointer
+$mhd-color-fill-neutral:    $mhd-prim-gray-200;  // neutral chips and counters
+$mhd-color-track:           $mhd-prim-gray-100;  // progress tracks, skeletons
+$mhd-color-track-shine:     $mhd-prim-gray-200;  // the moving highlight of a skeleton
+$mhd-color-row-hover-soft:  $mhd-prim-gray-50;  // list row under the pointer
 $mhd-color-card-hover:      #fafbff;  // card row under the pointer
 $mhd-color-scrim:           rgba(15, 23, 42, 0.45);  // drawer backdrop
 
 // Lines.
-$mhd-color-divider:        #dee2e6;  // borders of legacy panels and tabs
-$mhd-color-divider-soft:   #e9ecef;  // lighter separators inside panels
-$mhd-color-divider-faint:  #f0f2f4;  // row separators in dense lists
-$mhd-color-separator:      #f0f0f0;  // menu separators
-$mhd-color-border-hover:   #adb5bd;  // a control border under the pointer
-$mhd-color-neutral:        #6c757d;  // neutral fills and borders
+$mhd-color-divider:        $mhd-prim-gray-200;  // borders of panels and tabs
+$mhd-color-divider-soft:   $mhd-prim-gray-200;  // lighter separators inside panels
+$mhd-color-divider-faint:  $mhd-prim-gray-100;  // row separators in dense lists
+$mhd-color-separator:      $mhd-prim-gray-100;  // menu separators
+$mhd-color-border-hover:   $mhd-prim-gray-400;  // a control border under the pointer
+$mhd-color-neutral:        $mhd-prim-gray-500;  // neutral fills and borders
 
-// Accent and focus.
-$mhd-color-accent:       #0d6efd;  // links, bars and outlines not yet on the primary
-$mhd-color-focus-border: #86b7fe;  // a focused field's border
+// Accent and focus. The accent was Bootstrap's #0d6efd, a second primary on
+// links, bars and outlines; it is the primary now.
+$mhd-color-accent:       $mhd-prim-blue-600;  // links, bars and outlines
+$mhd-color-focus-border: $mhd-prim-blue-600;  // a focused field's border (Figma color/border/primary)
 $mhd-color-focus-glow:   rgba($mhd-color-accent, 0.15);  // a focused field's halo
 
-// Selection (bulk actions toolbar).
-$mhd-color-selection-bg:     #f0f4ff;
+// Selection (bulk actions toolbar). The border is a tint between primary-soft
+// and the primary that the scale does not hold.
+$mhd-color-selection-bg:     $mhd-prim-blue-50;
 $mhd-color-selection-border: #c7d7fb;
-$mhd-color-selection-text:   #0d3d9e;
+$mhd-color-selection-text:   $mhd-prim-blue-800;
 
-// Feedback, beyond the four roles above.
-$mhd-color-warning-strong:   #d39e00;  // warning text on white
-$mhd-color-success-soft:     #d1fae5;
-$mhd-color-success-strong:   #059669;
+// Feedback, beyond the roles above.
+$mhd-color-success-strong:   $mhd-prim-green-700;
 $mhd-color-success-on-dark:  #4ade80;  // success icon on a dark toast
-$mhd-color-info-soft:        #f0f9ff;
-$mhd-color-info-border:      #bae6fd;
+$mhd-color-info-border:      rgba($mhd-prim-cyan-700, 0.25);
 $mhd-color-rating:           #f59e0b;  // CSAT stars
 
 // Brand wordmark in the sidebar.
@@ -231,10 +255,12 @@ $mhd-color-brand-desk: #4d86d6;
 // Elevation.
 $mhd-color-shadow-drawer: rgba(15, 23, 42, 0.12);
 
-// SLA meter and pills (decision Q4 maps them onto the semantic roles).
-$mhd-sla-ok:      $mhd-status-resolved;
-$mhd-sla-warning: $mhd-status-pending;
-$mhd-sla-danger:  $mhd-priority-high;
-$mhd-sla-breach:  $mhd-priority-urgent;
-$mhd-sla-none:    $mhd-color-divider;
-$mhd-sla-paused:  $mhd-color-neutral;
+// SLA meter and pills. Figma has no SLA variables, so they map onto the
+// semantic roles (decision Q4): ok success, warning warning, danger orange,
+// breach danger, none border, paused muted.
+$mhd-sla-ok:      $mhd-color-success;
+$mhd-sla-warning: $mhd-color-warning;
+$mhd-sla-danger:  $mhd-prim-orange-600;
+$mhd-sla-breach:  $mhd-color-danger;
+$mhd-sla-none:    $mhd-color-border;
+$mhd-sla-paused:  $mhd-color-text-muted;

@@ -16,21 +16,23 @@
 //   material-components-android · SizeOverlay.Material3Expressive.Button.*
 //   material-web tokens/versions/v0_192 (typescale, shape, state)
 //
-//   size    height  icon  lead/trail  icon-label  outline  pressed shape  label
-//   xsmall   32px   20px     16px        8px        1px    corner-small   label-large
-//   small    40px   20px     16px        8px        1px    corner-small   label-large
-//   medium   56px   24px     24px        8px        1px    corner-medium  title-medium
-//   large    96px   32px     48px       12px        2px    corner-large   headline-small
-//   xlarge  136px   40px     64px       16px        3px    corner-large   headline-large
+//   size    height  icon  lead/trail  icon-label  outline  label
+//   xsmall   32px   20px     16px        8px        1px    label-large
+//   small    40px   20px     16px        8px        1px    label-large
+//   medium   56px   24px     24px        8px        1px    title-medium
+//   large    96px   32px     48px       12px        2px    headline-small
+//   xlarge  136px   40px     64px       16px        3px    headline-large
 //
-// Every size is corner-full (9999px) at rest. Small is the default, matching
-// Widget.Material3Expressive.Button, whose materialSizeOverlay is
-// SizeOverlay.Material3Expressive.Button.Small.
+// Small is the default, matching Widget.Material3Expressive.Button, whose
+// materialSizeOverlay is SizeOverlay.Material3Expressive.Button.Small.
 //
-// Shape morph on press is an Expressive signature, not decoration: the rounded
-// container squares off to PressedContainerShape while held.
+// ── Where mooDesk departs from M3 Expressive: shape ─────────────────────────
+// M3 Expressive rests every button at corner-full and squares it off on press.
+// mooDesk does neither (redesign decision D2): every size rests at the control
+// radius (8px, Figma radius/control) and keeps it while pressed, so a button
+// can never be mistaken for a pill or a chip, which are the fully round
+// shapes. The state layer below is the only press feedback.
 //
-//   md.sys.shape.corner-small / medium / large ...... 8px / 12px / 16px
 //   md.sys.state.hover / focus / pressed ............ 0.08 / 0.12 / 0.12
 //   md.sys.typescale.label-large .................... 0.875rem / 1.25rem / 500 / 0.00625rem
 //   md.sys.typescale.title-medium ................... 1rem / 1.5rem / 500 / 0.009375rem
@@ -60,12 +62,9 @@
 @use '../abstracts/colors' as c;
 @use '../abstracts/variables' as v;
 
-// ── M3 shape and state tokens ────────────────────────────────────────────────
+// ── Shape and M3 state tokens ────────────────────────────────────────────────
 
-$corner-full:   9999px;   // md.sys.shape.corner-full
-$corner-small:  8px;      // md.sys.shape.corner-small
-$corner-medium: 12px;     // md.sys.shape.corner-medium
-$corner-large:  16px;     // md.sys.shape.corner-large
+$shape: v.$mhd-radius-control;  // at rest and pressed, every size (D2)
 
 $hover-opacity:   0.08;   // md.sys.state.hover-state-layer-opacity
 $focus-opacity:   0.12;   // md.sys.state.focus-state-layer-opacity
@@ -82,27 +81,22 @@ $disabled-container-opacity: 0.12;
 $sizes: (
   'xsmall': (
     height: 32px, icon: 20px, space: 16px, gap: 8px, outline: 1px,
-    pressed-shape: $corner-small,
     font-size: 0.875rem, line-height: 1.25rem, weight: 500, tracking: 0.00625rem,
   ),
   'small': (
     height: 40px, icon: 20px, space: 16px, gap: 8px, outline: 1px,
-    pressed-shape: $corner-small,
     font-size: 0.875rem, line-height: 1.25rem, weight: 500, tracking: 0.00625rem,
   ),
   'medium': (
     height: 56px, icon: 24px, space: 24px, gap: 8px, outline: 1px,
-    pressed-shape: $corner-medium,
     font-size: 1rem, line-height: 1.5rem, weight: 500, tracking: 0.009375rem,
   ),
   'large': (
     height: 96px, icon: 32px, space: 48px, gap: 12px, outline: 2px,
-    pressed-shape: $corner-large,
     font-size: 1.5rem, line-height: 2rem, weight: 400, tracking: 0,
   ),
   'xlarge': (
     height: 136px, icon: 40px, space: 64px, gap: 16px, outline: 3px,
-    pressed-shape: $corner-large,
     font-size: 2rem, line-height: 2.5rem, weight: 400, tracking: 0,
   ),
 );
@@ -121,10 +115,6 @@ $default-size: 'small';
   font-weight: map.get($s, weight);
   line-height: map.get($s, line-height);
   letter-spacing: map.get($s, tracking);
-
-  &:active {
-    border-radius: map.get($s, pressed-shape);
-  }
 
   .mhd-btn__icon {
     width: map.get($s, icon);
@@ -146,14 +136,12 @@ $default-size: 'small';
   min-width: 64px;
   border-style: solid;
   border-color: transparent;
-  border-radius: $corner-full;
+  border-radius: $shape;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  // The shape morph is the whole point of the pressed state; it must be seen.
-  transition: border-radius 0.15s ease, background-color 0.15s ease,
-              box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 
   @include mhd-button-size($default-size);
 
@@ -250,13 +238,20 @@ $default-size: 'small';
 // ── Colour variants ──────────────────────────────────────────────────────────
 // Background, label and border. Never a dimension.
 
-// The container is the interactive primary role, not the flat brand blue: the
-// state layer lays the label's own white over it at up to 12%, and the brand
-// value had no room to give — a pressed button measured 4.18:1. See
+// Rests on the primary itself and moves to the strong role whenever the state
+// layer shows: the layer lays the label's own white over the container at up to
+// 12%, and the primary alone has no room to give (a pressed button measured
+// 4.18:1). On the strong role the worst case is 6.50:1. See
 // abstracts/_colors.scss.
 @mixin mhd-button-filled {
-  background-color: c.$mhd-color-primary-container;
+  background-color: c.$mhd-color-primary;
   color: c.$mhd-color-text-inverse;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    background-color: c.$mhd-color-primary-strong;
+  }
 }
 
 @mixin mhd-button-tonal {
@@ -288,9 +283,17 @@ $default-size: 'small';
 // M3's common buttons have no destructive variant — the spec leaves error
 // actions to the error colour role (md.sys.color.error). mooDesk deletes, merges
 // and revokes, so the role is spelled out here on the same geometry.
+// Same pattern as filled: the resting red (4.83:1) gives way to the strong red
+// under the state layer (5.41:1 at its maximum).
 @mixin mhd-button-danger {
-  background-color: c.$mhd-color-danger-container;
+  background-color: c.$mhd-color-danger;
   color: c.$mhd-color-text-inverse;
+
+  &:hover,
+  &:focus-visible,
+  &:active {
+    background-color: c.$mhd-color-danger-strong;
+  }
 }
 
 // The label carries the headroom; the outline keeps the resting red so the two

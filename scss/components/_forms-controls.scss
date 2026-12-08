@@ -53,7 +53,7 @@
     textarea,
     .form-control {
       border: 1px solid var(--mhd-color-border-strong);
-      border-radius: var(--mhd-radius-md);
+      border-radius: var(--mhd-radius-control);
       background: var(--mhd-color-surface);
       color: var(--mhd-color-text);
 
@@ -65,18 +65,41 @@
     }
   }
 
-  // Product-consistent primary action (brand colour) for shell forms/actions.
-  .btn.btn-primary {
-    background: var(--mhd-color-primary);
-    border-color: var(--mhd-color-primary);
-    color: var(--mhd-color-text-inverse);
-
-    &:hover,
-    &:focus {
-      background: var(--mhd-color-primary-strong);
-      border-color: var(--mhd-color-primary-strong);
+  // Control heights (redesign 1.4): a single-line field in a moodleform is md
+  // (40px), like the Figma Field, whatever Bootstrap's padding would give it
+  // (37 or 38px depending on the theme). min-height, so a field that holds a
+  // larger value (an autocomplete with chips) still grows.
+  .mform {
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="number"],
+    input[type="search"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    .form-control:not(textarea),
+    .custom-select,
+    .form-select {
+      min-height: var(--mhd-control-md);
     }
   }
+
+  // The small field: the save-view name and the Reports date range. Bootstrap's
+  // form-control-sm is 31px with a 3.2px radius; here it is control sm.
+  .form-control.form-control-sm {
+    height: var(--mhd-control-sm);
+    min-height: var(--mhd-control-sm);
+    padding-block: 0;
+    padding-inline: var(--mhd-space-sm);
+    font-size: var(--mhd-font-size-sm);
+    border: 1px solid var(--mhd-color-border-strong);
+    border-radius: var(--mhd-radius-control);
+  }
+
+  // No colour rule for `.btn.btn-primary` here: vendors/_moodle-buttons.scss
+  // paints it with the filled button, so a form submit and an `mhd-btn--filled`
+  // cannot drift apart again (redesign 1.1).
 }
 
 // =============================================================================

@@ -35,6 +35,7 @@
 
 @use '../abstracts/variables' as v;
 @use '../abstracts/colors'    as c;
+@use '../abstracts/typography' as t;
 
 // ── The row ──────────────────────────────────────────────────────────────────
 //
@@ -139,10 +140,7 @@
 // modules/_ticket-detail.scss already uses.
 .mhd-page-header__title {
   margin: 0;
-  font-size: var(--mhd-font-size-xl, 1.375rem);
-  font-weight: var(--mhd-font-weight-bold, 700);
-  line-height: var(--mhd-line-height-tight, 1.25);
-  color: var(--mhd-color-text, #{c.$mhd-color-text});
+  @include t.mhd-title-page;
   // A long department name wraps mid-word rather than pushing the actions off
   // the edge. Never `text-overflow: ellipsis` — see the note above.
   overflow-wrap: anywhere;

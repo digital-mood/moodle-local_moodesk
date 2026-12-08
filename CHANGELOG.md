@@ -16,6 +16,49 @@ Nothing yet.
 
 ---
 
+## [3.1.1] — 2026-12-07
+
+### Changed
+
+- **One primary blue.** Filled buttons, form submit buttons, active tabs, links and focused
+  fields all use the same primary (`#2563EB`), with the darker navy (`#1E40AF`) on hover, focus
+  and press. Before, three blues played that part. Text, surfaces, borders and icons follow the
+  roles of the new design system, and the info colour is cyan so that it no longer looks like an
+  action. Every text pairing still meets WCAG AA contrast.
+- **New status, priority and SLA colours.** Status and priority pills, the SLA meter and the
+  Dashboard charts use the new palette: In progress is a dark teal instead of bright cyan,
+  Pending and High are darker amber and orange, and Normal priority is grey, so colour is kept
+  for the priorities that need attention. The charts keep their types. Segments of the
+  department bars are separated by a thin line, and a System health warning is amber instead of
+  cyan.
+- **Buttons are rounded rectangles; pills are round.** Every button, field and shell control has
+  an 8 px corner, and buttons keep it while pressed instead of squaring off. Cards and panels
+  have a 12 px corner. Status labels, chips and badges are fully round, so a button and a label
+  of the same height can be told apart by shape alone.
+- **Lighter labels.** Status, priority and other labels are smaller (24 px in tables and lists,
+  28 px elsewhere), use a medium weight instead of a light one, and sit on a soft tint of their
+  colour instead of a solid fill. Status and priority labels show a coloured dot. A failed sender
+  verification on an emailed ticket keeps its solid red label.
+- **Two control heights.** Fields, selects and filter controls are 40 px high (the filters were
+  36 px, form fields 37 or 38 px) and the small inputs (save view, the Reports date range) are
+  32 px, all with the same corner and border colour.
+- **Inter typeface.** The mooDesk screens use Inter, shipped inside the plugin (regular, medium
+  and semibold, under the SIL Open Font License 1.1, listed in `thirdpartylibs.xml`). It is
+  served by the site itself through Moodle's theme font loader, so no request leaves the site,
+  and a theme can replace it. Body text is 14 px; the ticket conversation and Knowledge base
+  articles stay at 15 px for reading. Figures in tables and KPI cards have equal widths.
+- **Two title styles.** Page titles (including a ticket's subject) are 22 px and every panel,
+  card, table and Reports section title is 15 px, both semibold. The Reports section titles are
+  no longer small grey capitals.
+
+### Upgrade notes
+
+- Version 2026120701. The upgrade only records the new version and clears the caches, so the new
+  stylesheet and the Inter font are served: no table, field or setting changes. 2026120700 was
+  used by a throwaway test build for staging, so the line starts at 01.
+
+---
+
 ## [3.1.0] — 2026-12-06
 
 ### Security

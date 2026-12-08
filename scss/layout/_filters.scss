@@ -45,9 +45,9 @@
 .mhd-filter-search-input {
   width: 100%;
   height: v.$mhd-filter-input-height;
-  padding: 0 v.$mhd-space-sm 0 32px;
+  padding: 0 v.$mhd-control-pad-x 0 32px;
   font-size: v.$mhd-font-size-sm;
-  border: 1px solid c.$mhd-color-divider;
+  border: 1px solid c.$mhd-color-border-strong;
   border-radius: v.$mhd-radius-md;
   background-color: c.$mhd-color-surface;
   color: inherit;
@@ -60,7 +60,7 @@
   }
 
   &::placeholder {
-    color: c.$mhd-color-text-faint;
+    color: c.$mhd-color-text-placeholder;
   }
 }
 
@@ -88,9 +88,9 @@
   select {
     width: 100%;
     height: v.$mhd-filter-input-height;
-    padding: 0 28px 0 v.$mhd-space-sm;
+    padding: 0 28px 0 v.$mhd-control-pad-x;
     font-size: v.$mhd-font-size-sm;
-    border: 1px solid c.$mhd-color-divider;
+    border: 1px solid c.$mhd-color-border-strong;
     border-radius: v.$mhd-radius-md;
     background-color: c.$mhd-color-surface;
     color: inherit;
@@ -271,11 +271,11 @@
   align-items: center;
   gap: v.$mhd-space-xs;
   height: v.$mhd-filter-input-height;
-  padding: 0 v.$mhd-space-sm;
+  padding: 0 v.$mhd-control-pad-x;
   font-size: v.$mhd-font-size-sm;
   color: inherit;
   background-color: c.$mhd-color-surface;
-  border: 1px solid c.$mhd-color-divider;
+  border: 1px solid c.$mhd-color-border-strong;
   border-radius: v.$mhd-radius-md;
   cursor: pointer;
   white-space: nowrap;
@@ -404,9 +404,9 @@
   width: 140px;
   max-width: 100%;
   height: v.$mhd-filter-input-height;
-  padding: 0 v.$mhd-space-sm;
+  padding: 0 v.$mhd-control-pad-x;
   font-size: v.$mhd-font-size-sm;
-  border: 1px solid c.$mhd-color-divider;
+  border: 1px solid c.$mhd-color-border-strong;
   border-radius: v.$mhd-radius-md;
   background-color: c.$mhd-color-surface;
   color: inherit;

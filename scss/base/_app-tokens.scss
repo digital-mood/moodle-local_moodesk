@@ -32,21 +32,41 @@
   --mhd-color-surface-muted:  #{c.$mhd-color-surface-muted};
 
   // ── Color: text ───────────────────────────────────────────────────────────
-  --mhd-color-text:           #{c.$mhd-color-text};
-  --mhd-color-text-muted:     #{c.$mhd-color-text-muted};
-  --mhd-color-text-inverse:   #{c.$mhd-color-text-inverse};
+  // `text` is the body; `text-strong` is for titles and values.
+  --mhd-color-text:             #{c.$mhd-color-text};
+  --mhd-color-text-strong:      #{c.$mhd-color-text-strong};
+  --mhd-color-text-secondary:   #{c.$mhd-color-text-secondary};
+  --mhd-color-text-muted:       #{c.$mhd-color-text-muted};
+  --mhd-color-text-placeholder: #{c.$mhd-color-text-placeholder};
+  --mhd-color-text-inverse:     #{c.$mhd-color-text-inverse};
+
+  // ── Color: icons ──────────────────────────────────────────────────────────
+  --mhd-color-icon:        #{c.$mhd-color-icon};
+  --mhd-color-icon-muted:  #{c.$mhd-color-icon-muted};
+  --mhd-color-icon-danger: #{c.$mhd-color-icon-danger};
 
   // ── Color: borders ────────────────────────────────────────────────────────
   --mhd-color-border:         #{c.$mhd-color-border};
   --mhd-color-border-strong:  #{c.$mhd-color-border-strong};
+  --mhd-color-border-danger:  #{c.$mhd-color-border-danger};
 
   // ── Color: feedback ───────────────────────────────────────────────────────
   --mhd-color-success: #{c.$mhd-color-success};
   --mhd-color-info:    #{c.$mhd-color-info};
   --mhd-color-warning: #{c.$mhd-color-warning};
   --mhd-color-danger:  #{c.$mhd-color-danger};
-  // For warnings set as text rather than painted as a fill — see colors.
+  // Feedback as text, and the soft fills it sits on — see colors.
+  --mhd-color-success-text: #{c.$mhd-color-success-text};
+  --mhd-color-info-text:    #{c.$mhd-color-info-text};
   --mhd-color-warning-text: #{c.$mhd-color-warning-text};
+  --mhd-color-danger-text:  #{c.$mhd-color-danger-text};
+  --mhd-color-violet-text:  #{c.$mhd-color-violet-text};
+  --mhd-color-orange-text:  #{c.$mhd-color-orange-text};
+  --mhd-color-success-soft: #{c.$mhd-color-success-soft};
+  --mhd-color-warning-soft: #{c.$mhd-color-warning-soft};
+  --mhd-color-danger-soft:  #{c.$mhd-color-danger-soft};
+  --mhd-color-info-soft:    #{c.$mhd-color-info-soft};
+  --mhd-color-violet-soft:  #{c.$mhd-color-violet-soft};
 
   // ── Color: focus ring ─────────────────────────────────────────────────────
   --mhd-color-focus: #{c.$mhd-color-focus};
@@ -59,17 +79,24 @@
   --mhd-space-xl: #{v.$mhd-space-xl};
 
   // ── Border radii ──────────────────────────────────────────────────────────
-  --mhd-radius-sm:   #{v.$mhd-radius-sm};
-  --mhd-radius-md:   #{v.$mhd-radius-md};
-  --mhd-radius-lg:   #{v.$mhd-radius-lg};
+  --mhd-radius-sm:      #{v.$mhd-radius-sm};
+  --mhd-radius-control: #{v.$mhd-radius-control};
+  --mhd-radius-md:      #{v.$mhd-radius-md};
+  --mhd-radius-card:    #{v.$mhd-radius-card};
+  --mhd-radius-lg:      #{v.$mhd-radius-lg};
   --mhd-radius-pill: #{v.$mhd-radius-pill};
   --mhd-radius-full: #{v.$mhd-radius-full};
 
+  // ── Control sizes ───────────────────────────────────────────────────────────
+  --mhd-control-sm: #{v.$mhd-control-sm};
+  --mhd-control-md: #{v.$mhd-control-md};
+
   // ── Typography ────────────────────────────────────────────────────────────
-  // Family inherits the active theme's font (Moodle-native base, no new deps).
-  --mhd-font-family: inherit;
+  // Inter, self-hosted, over the system stack (base/_fonts.scss).
+  --mhd-font-family: #{v.$mhd-font-family};
   --mhd-font-size-xs: #{v.$mhd-font-size-xs};
   --mhd-font-size-sm: #{v.$mhd-font-size-sm};
+  --mhd-font-size-body: #{v.$mhd-font-size-body};
   --mhd-font-size-md: #{v.$mhd-font-size-md};
   --mhd-font-size-lg: #{v.$mhd-font-size-lg};
   --mhd-font-size-xl: #{v.$mhd-font-size-xl};
@@ -78,6 +105,7 @@
   --mhd-font-weight-semibold: #{v.$mhd-font-weight-semibold};
   --mhd-font-weight-bold:     #{v.$mhd-font-weight-bold};
   --mhd-line-height:       #{v.$mhd-line-height};
+  --mhd-line-height-body:  #{v.$mhd-line-height-body};
   --mhd-line-height-tight: #{v.$mhd-line-height-tight};
 
   // ── Elevation ─────────────────────────────────────────────────────────────

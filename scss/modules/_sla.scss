@@ -19,12 +19,12 @@
 @use '../abstracts/colors' as c;
 
 :root {
-    --mhd-sla-ok:      #{c.$mhd-sla-ok}; // Bootstrap success green
-    --mhd-sla-warning: #{c.$mhd-sla-warning}; // Bootstrap warning yellow
-    --mhd-sla-danger:  #{c.$mhd-sla-danger}; // Bootstrap orange
-    --mhd-sla-breach:  #{c.$mhd-sla-breach}; // Bootstrap danger red
-    --mhd-sla-none:    #{c.$mhd-sla-none}; // Bootstrap border grey
-    --mhd-sla-paused:  #{c.$mhd-sla-paused}; // Bootstrap secondary grey — the clock is stopped
+    --mhd-sla-ok:      #{c.$mhd-sla-ok}; // success
+    --mhd-sla-warning: #{c.$mhd-sla-warning}; // warning (dark amber)
+    --mhd-sla-danger:  #{c.$mhd-sla-danger}; // orange
+    --mhd-sla-breach:  #{c.$mhd-sla-breach}; // danger
+    --mhd-sla-none:    #{c.$mhd-sla-none}; // border grey
+    --mhd-sla-paused:  #{c.$mhd-sla-paused}; // muted grey — the clock is stopped
 }
 
 // -----------------------------------------------------------------------------
@@ -88,9 +88,11 @@
     white-space: nowrap;
 
     &.sla-ok      { color: var(--mhd-sla-ok); }
-    &.sla-warning { color: c.$mhd-color-warning-strong; } // Darker yellow for readability on white bg.
-    &.sla-danger  { color: var(--mhd-sla-danger); }
-    &.sla-breach  { color: var(--mhd-sla-breach); }
+    // As text, each state takes its *-text role: the fills are bar colours,
+    // and the orange one is 3.56:1 on white.
+    &.sla-warning { color: c.$mhd-color-warning-text; }
+    &.sla-danger  { color: c.$mhd-color-orange-text; }
+    &.sla-breach  { color: c.$mhd-color-danger-text; }
     &.sla-none    { color: var(--mhd-color-text-muted, #{c.$mhd-color-text-subtle}); }
 
     // Longer than the countdowns it replaces, so it is allowed to wrap rather

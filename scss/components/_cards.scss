@@ -12,7 +12,7 @@
 .mhd-card-shell {
   background: c.$mhd-color-surface;
   border: 1px solid c.$mhd-color-divider-soft;
-  border-radius: v.$mhd-radius-md;
+  border-radius: v.$mhd-radius-card;
   box-shadow: v.$mhd-shadow-card;
   transition: box-shadow v.$mhd-transition-fast, background-color v.$mhd-transition-fast;
 

@@ -18,6 +18,7 @@
 @use '../abstracts/breakpoints' as bp;
 @use '../abstracts/mixins'      as m;
 @use '../components/datatable'  as dt;
+@use '../abstracts/typography' as t;
 
 // =============================================================================
 // Page wrapper and header
@@ -171,9 +172,7 @@
 
 .mhd-panel-title {
   margin: 0;
-  font-size: var(--mhd-font-size-md);
-  font-weight: var(--mhd-font-weight-semibold);
-  color: var(--mhd-color-text);
+  @include t.mhd-title-section;
 }
 
 // Says which window the panel covers, so a reader never has to guess whether a
@@ -560,6 +559,13 @@
 .mhd-dept-seg {
   display: block;
   height: 100%;
+}
+
+// A 1px surface line between two segments. Open, in progress and resolved sit
+// close in lightness, and WCAG 1.4.11 asks adjacent parts of a graphic to be
+// told apart; the doughnut and pies get the same from their 2px segment border.
+.mhd-dept-seg + .mhd-dept-seg {
+  box-shadow: inset 1px 0 0 var(--mhd-color-surface);
 }
 
 .mhd-dept-total {

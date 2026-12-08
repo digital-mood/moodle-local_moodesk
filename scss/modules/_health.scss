@@ -21,7 +21,6 @@
 @use '../abstracts/variables' as v;
 @use '../abstracts/colors' as c;
 @use '../abstracts/breakpoints' as bp;
-@use 'sass:color';
 
 // The explanatory line under the title — present so the active window is
 // discoverable without reading the docs, since "why is yesterday's failure gone"
@@ -108,9 +107,9 @@
   border-radius: v.$mhd-radius-lg;
   background: c.$mhd-color-surface;
 
-  &--warning  { border-left-color: c.$mhd-priority-normal; }
+  &--warning  { border-left-color: c.$mhd-color-warning; }
   &--error    { border-left-color: c.$mhd-priority-high; }
-  &--critical { border-left-color: c.$mhd-priority-urgent; }
+  &--critical { border-left-color: c.$mhd-color-danger; }
 
   // Acknowledged: still listed, visibly quieter. Silencing the alert is not the
   // same as hiding the problem, so it recedes rather than disappearing.
@@ -132,22 +131,22 @@
   padding: 2px v.$mhd-space-sm;
   border-radius: v.$mhd-radius-sm;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: v.$mhd-font-weight-semibold;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 
   &--warning {
-    background: rgba(c.$mhd-priority-normal, 0.16);
-    color: color.adjust(c.$mhd-priority-normal, $lightness: -25%);
+    background: c.$mhd-color-warning-soft;
+    color: c.$mhd-color-warning-text;
   }
 
   &--error {
     background: rgba(c.$mhd-priority-high, 0.16);
-    color: color.adjust(c.$mhd-priority-high, $lightness: -12%);
+    color: c.$mhd-color-orange-text;
   }
 
   &--critical {
-    background: c.$mhd-priority-urgent;
+    background: c.$mhd-color-danger;
     color: c.$mhd-color-text-inverse;
   }
 }

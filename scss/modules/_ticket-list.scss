@@ -419,11 +419,14 @@
 // variant — see components/_button.scss. Only the toolbar that holds them is
 // laid out here.
 
+// The small control (redesign 1.4): a row control, the height of the xsmall
+// buttons beside it.
 .mhd-quick-status-select {
-  padding: 8px 24px 8px 10px;
+  height: v.$mhd-control-sm;
+  padding: 0 24px 0 v.$mhd-space-sm;
   font-size: v.$mhd-font-size-xs;
-  border: 1px solid c.$mhd-color-divider;
-  border-radius: v.$mhd-radius-sm;
+  border: 1px solid c.$mhd-color-border-strong;
+  border-radius: v.$mhd-radius-control;
   background-color: c.$mhd-color-surface;
   color: c.$mhd-color-text-secondary;
   cursor: pointer;

@@ -34,7 +34,7 @@
   gap: 10px;
   max-width: min(90vw, 420px);
   padding: 12px var(--mhd-space-md, 16px);
-  border-radius: var(--mhd-radius-lg, 10px);
+  border-radius: var(--mhd-radius-lg, 12px);
   background: c.$mhd-color-surface-inverse;
   color: c.$mhd-color-text-inverse;
   box-shadow: 0 4px 12px rgba(c.$mhd-color-shadow-ink, 0.18);
@@ -59,8 +59,8 @@
   }
 
   &--warning {
-    background: var(--mhd-sla-warning, #{c.$mhd-color-warning});
-    color: c.$mhd-color-text-strong;
+    background: c.$mhd-color-warning;
+    color: c.$mhd-color-text-inverse;
   }
 
   &.is-leaving {

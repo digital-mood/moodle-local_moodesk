@@ -76,6 +76,7 @@
 // sixteen migrations to forget it is the one where the two screens stop
 // matching.
 @use 'entity-cell';
+@use '../abstracts/typography' as t;
 @forward 'datatable-cards';
 
 // ── The surface ──────────────────────────────────────────────────────────────
@@ -112,9 +113,7 @@
   // The same tone the header row uses, so a titled table reads as one block of
   // chrome above the data rather than two bands of different greys.
   background: c.$mhd-color-surface-muted;
-  font-size: v.$mhd-font-size-sm;
-  font-weight: v.$mhd-font-weight-semibold;
-  color: c.$mhd-color-text;
+  @include t.mhd-title-section;
 }
 
 .mhd-datatable-title__meta {

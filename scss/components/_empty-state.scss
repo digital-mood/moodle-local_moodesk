@@ -6,6 +6,7 @@
 
 @use '../abstracts/variables' as v;
 @use '../abstracts/colors' as c;
+@use '../abstracts/typography' as t;
 
 .mhd-empty-state {
   display: flex;
@@ -26,9 +27,7 @@
 }
 
 .mhd-empty-state-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: c.$mhd-color-text-secondary;
+  @include t.mhd-title-section;
   margin: 0 0 v.$mhd-space-xs;
 }
 

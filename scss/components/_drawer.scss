@@ -89,7 +89,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .mhd-ticket-drawer__title {
   margin: 0 0 2px;
   font-size: var(--mhd-font-size-lg, 1.125rem);
-  font-weight: var(--mhd-font-weight-bold, 700);
+  font-weight: var(--mhd-font-weight-bold, 600);
   line-height: var(--mhd-line-height-tight, 1.25);
   color: var(--mhd-color-text, #{c.$mhd-color-text});
 }
@@ -180,7 +180,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     padding: 0 var(--mhd-space-sm, 8px) 0 12px;
     font-size: var(--mhd-font-size-md, 0.9375rem);
     border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
-    border-radius: var(--mhd-radius-md, 6px);
+    border-radius: var(--mhd-radius-md, 8px);
     background: var(--mhd-color-surface, #{c.$mhd-color-surface});
     color: var(--mhd-color-text, #{c.$mhd-color-text});
   }
@@ -284,7 +284,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   [data-fieldtype="editor"] .editor_atto_wrap,
   [data-fieldtype="editor"] .tox-tinymce {
     border: 1px solid var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
-    border-radius: var(--mhd-radius-md, 6px);
+    border-radius: var(--mhd-radius-md, 8px);
     overflow: hidden;
   }
 
@@ -307,7 +307,7 @@ $drawer-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   [data-fieldtype="filemanager"] .filemanager {
     padding: var(--mhd-space-sm, 8px);
     border: 1px dashed var(--mhd-color-border-strong, #{c.$mhd-color-border-strong});
-    border-radius: var(--mhd-radius-md, 6px);
+    border-radius: var(--mhd-radius-md, 8px);
     background: var(--mhd-color-surface-muted, #{c.$mhd-color-surface-muted});
   }
 

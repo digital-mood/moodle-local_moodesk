@@ -1,12 +1,36 @@
 // =============================================================================
 // abstracts/_typography.scss
-// Typography tokens reference.
+// The two title styles of the product (redesign 1.7, Figma text styles "Page
+// title" and "Section title"). No output: include one where a heading is set.
 //
-// NOTE: Font-size tokens are defined in abstracts/_variables.scss.
-// This file is a placeholder for when the type scale expands to include
-// font families, line heights, font weights, and heading scale.
+//   page title ....... 22px / 28px, 600 — one per screen, the page header
+//   section title .... 15px / 22px, 600 — panels, cards, rail cards, tables
 //
-// Current tokens (from _variables.scss):
-//   $mhd-font-size-sm: 0.8125rem  (~13px)
-//   $mhd-font-size-xs: 0.75rem    (12px)
+// Table column headers keep their own 12px / 600 uppercase style
+// (components/_datatable.scss): they label columns, they are not titles.
+//
+// Sizes and tokens live in abstracts/_variables.scss. The fallbacks keep the
+// titles right where the shell's custom properties do not exist (the Reports
+// print view renders outside `.moodesk-app`).
 // =============================================================================
+
+@use 'colors' as c;
+@use 'variables' as v;
+
+@mixin mhd-title-page {
+  font-size: var(--mhd-font-size-xl, #{v.$mhd-font-size-xl});
+  font-weight: var(--mhd-font-weight-semibold, #{v.$mhd-font-weight-semibold});
+  line-height: 1.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mhd-color-text-strong, #{c.$mhd-color-text-strong});
+}
+
+@mixin mhd-title-section {
+  font-size: var(--mhd-font-size-md, #{v.$mhd-font-size-md});
+  font-weight: var(--mhd-font-weight-semibold, #{v.$mhd-font-weight-semibold});
+  line-height: 1.375rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mhd-color-text-strong, #{c.$mhd-color-text-strong});
+}

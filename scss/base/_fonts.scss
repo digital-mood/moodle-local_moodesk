@@ -1,0 +1,40 @@
+// =============================================================================
+// base/_fonts.scss
+//
+// Inter, self-hosted (UI redesign 1.6, decisions D1 and Q2). Three static
+// weights, no italic: the type scale uses 400, 500 and 600 only, and the
+// browser synthesises the rare italic.
+//
+// The [[font:local_moodesk|…]] placeholder is resolved by the theme's CSS
+// post-processor to theme/font.php, which looks for the file in the active
+// theme's fonts_plugins/local/moodesk/ first and in this plugin's fonts/ last,
+// so a theme can replace the files. It only resolves because styles.css goes
+// through the theme bundle; nothing may load styles.css by hand.
+//
+// font-display: swap shows the system stack until the file arrives, and a
+// missing file leaves the system stack in place without an error on the page.
+// =============================================================================
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('[[font:local_moodesk|Inter-Regular.woff2]]') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('[[font:local_moodesk|Inter-Medium.woff2]]') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('[[font:local_moodesk|Inter-SemiBold.woff2]]') format('woff2');
+}

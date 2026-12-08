@@ -12,39 +12,62 @@ $mhd-space-md:  16px;
 $mhd-space-lg:  24px;
 $mhd-space-xl:  32px;
 
-// Border radii.
-$mhd-radius-sm:  4px;
-$mhd-radius-md:  6px;
-$mhd-radius-lg:  10px;   // cards, panels, shell surfaces (F1)
-$mhd-radius-pill: 20px;
-$mhd-radius-full: 9999px; // avatars, circular controls (F1)
+// Border radii (redesign 1.3, Figma Size collection). The rule is "round =
+// label, 8 = action or field": buttons, fields and shell controls take
+// `control`, cards and panels `card`, and pills, chips, badges and avatars
+// `full`.
+$mhd-radius-sm:      4px;    // bars, tracks and other small marks
+$mhd-radius-control: 8px;    // radius/control: buttons, fields, shell controls
+$mhd-radius-md:      $mhd-radius-control;
+$mhd-radius-card:    12px;   // radius/card: cards, panels, shell surfaces
+$mhd-radius-lg:      $mhd-radius-card;
+$mhd-radius-pill:    20px;   // local use only (search field, bar ends)
+$mhd-radius-full:    9999px; // radius/full: pills, chips, badges, avatars
 
 // Transitions.
 $mhd-transition-fast: 0.15s ease;
 
 // Typography.
-$mhd-font-size-xs: 0.75rem;    // 12px
-$mhd-font-size-sm: 0.8125rem;  // ~13px
-$mhd-font-size-md: 0.9375rem;  // 15px — shell body default (F1)
+// Inter, self-hosted (base/_fonts.scss), then the system stack Moodle's own
+// themes use, so a missing font file degrades to what the site already shows.
+$mhd-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+  'Noto Sans', 'Liberation Sans', Arial, sans-serif;
+
+// Type scale (redesign 1.6, Figma text styles). Body is 14px in the shell and
+// in lists and tables; the ticket thread and the KB reader keep 15px for
+// reading (decision Q5) and use `md`.
+$mhd-font-size-xs: 0.75rem;    // 12px — caption, overline
+$mhd-font-size-sm: 0.8125rem;  // 13px — small
+$mhd-font-size-body: 0.875rem; // 14px — body (shell default)
+$mhd-font-size-md: 0.9375rem;  // 15px — section titles, thread and KB reader
 $mhd-font-size-lg: 1.125rem;   // 18px — section titles (F1)
 $mhd-font-size-xl: 1.375rem;   // 22px — page heading (F1)
 
-// Font weights (F1).
+// Font weights. Inter ships in 400, 500 and 600 only (decision Q2), so
+// `bold` is 600: a 700 would be synthesised from the 600 file.
 $mhd-font-weight-regular:  400;
 $mhd-font-weight-medium:   500;
 $mhd-font-weight-semibold: 600;
-$mhd-font-weight-bold:     700;
+$mhd-font-weight-bold:     600;
 
-// Line heights (F1).
+// Line heights. `body` is Figma's 14/20.
 $mhd-line-height:       1.5;
+$mhd-line-height-body:  1.4286;
 $mhd-line-height-tight: 1.25;
 
 // Sidebar control card.
 $mhd-control-card-header-bg: c.$mhd-color-surface-subtle;
 
+// Control sizes (redesign 1.4, Figma control/sm and control/md). Every
+// button, field and filter control is one of these two heights, with the
+// control radius, the strong border and 12px of inline padding (Figma Field).
+$mhd-control-sm:        32px;
+$mhd-control-md:        40px;
+$mhd-control-pad-x:     12px;
+
 // Row dimensions.
 $mhd-row-min-height:      56px;
-$mhd-filter-input-height: 36px;
+$mhd-filter-input-height: $mhd-control-md;  // decision Q8
 
 // ── Data table ───────────────────────────────────────────────────────────────
 // The product's one table geometry, read by components/_datatable.scss. Every

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<libraries>
+<!--
+    The Inter typeface, self-hosted so the plugin makes no outbound request.
+    Three static weights (400, 500, 600) from the official Inter 4.1 release,
+    unmodified. The licence text travels with the files in fonts/OFL.txt.
+-->
+    <library>
+        <location>fonts</location>
+        <name>Inter</name>
+        <description>Inter typeface (Regular, Medium and SemiBold, woff2)</description>
+        <version>4.1</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+        <repository>https://github.com/rsms/inter</repository>
+        <copyrights>
+            <copyright>2016 The Inter Project Authors</copyright>
+        </copyrights>
+    </library>
+</libraries>

@@ -7,30 +7,24 @@
 // codebase may declare a pill's geometry or typography.
 //
 // ── Where the numbers come from ──────────────────────────────────────────────
-// Every dimension below is a Material Design 3 chip token, taken from the
-// generated token sources that back m3.material.io (material-components/
-// material-web, tokens/versions/v0_192) rather than measured off a screenshot:
+// The Figma Library's Pill component (redesign 1.5, decision D6), on an M3
+// chip skeleton (state layers, icon slots):
 //
-//   md.comp.assist-chip.container-height ............ 32px
-//   md.comp.assist-chip.container-shape ............. md.sys.shape.corner-small = 8px
-//   md.comp.assist-chip.label-text-size ............. md.sys.typescale.label-large-size = 0.875rem
-//   md.comp.assist-chip.label-text-line-height ...... label-large-line-height = 1.25rem
-//   md.comp.assist-chip.label-text-weight ........... md.ref.typeface.weight-medium = 500
+//   size      height  label           padding  icon  dot   used in
+//   default    28px   13px / 18px 500   10px   16px   6px  everything else
+//   compact    24px   12px / 16px 500    8px   14px   6px  tables and lists
 //
-// One deliberate departure: the label weight is 300, not the 500 the token
-// specifies. Everything else — height, shape, typescale, spacing, icon and
-// outline sizing, state layers — stays on spec.
-//   md.sys.typescale.label-large-tracking ........... 0.00625rem
-//   md.comp.assist-chip.leading-space / trailing-space  16px
-//   md.comp.assist-chip.with-leading-icon-leading-space 8px
-//   md.comp.assist-chip.icon-label-space ............ 8px
-//   md.comp.assist-chip.with-icon-icon-size ......... 18px
-//   md.comp.assist-chip.flat-outline-width .......... 1px
+//   shape ........................................... fully round (radius/full)
 //   md.sys.state.hover / focus / pressed-state-layer-opacity  0.08 / 0.12 / 0.12
 //
-// Input chips carry the same container-height and corner-small, so an
-// interactive chip and a status pill line up on the same row by construction.
+// The compact size is not a class: a pill inside a table or a list row takes
+// it from its container (see "Compact size" below), so no template chooses.
+// Input chips sit outside tables and keep the default 28px, above the 24px
+// target minimum of WCAG 2.2.
 //
+// Status and priority pills carry a 6px dot in the hue of their scale on a
+// soft fill, so the hue survives and the label stays at AA on the fill.
+
 // ── The contract ─────────────────────────────────────────────────────────────
 //   .mhd-pill               geometry + typography. Identical everywhere.
 //   .mhd-pill--<variant>    background-color, color, border-color. Nothing else.
@@ -44,30 +38,37 @@
 //
 // A variant that touches height, font-size, line-height, font-weight,
 // border-radius, padding or icon size is a bug: two pills side by side would
-// stop lining up, which is the whole point of having one component.
+// stop lining up, which is the whole point of having one component. The one
+// size switch is the compact block, keyed on the container, never on a variant.
 //
 // Colour tokens live in abstracts/_colors.scss — this file defines no raw hex.
 // =============================================================================
 
-@use 'sass:color';
 @use '../abstracts/colors' as c;
+@use '../abstracts/variables' as v;
 
-// M3 chip tokens. Named here so a reader can see the spec and the CSS together.
-$m3-container-height:     32px;    // md.comp.*-chip.container-height
-$m3-container-shape:      8px;     // md.sys.shape.corner-small
-$m3-label-size:           0.875rem; // md.sys.typescale.label-large-size
-$m3-label-line-height:    1.25rem; // md.sys.typescale.label-large-line-height
-$label-weight:            300;     // Product decision. M3 token is 500
-                                   // (md.ref.typeface.weight-medium).
-$m3-label-tracking:       0.00625rem; // md.sys.typescale.label-large-tracking
-$m3-space:                16px;    // leading-space / trailing-space
-$m3-icon-space:           8px;     // with-leading-icon-leading-space
-$m3-icon-label-space:     8px;     // icon-label-space
-$m3-icon-size:            18px;    // with-icon-icon-size
-$m3-outline-width:        1px;     // flat-outline-width
-$m3-hover-opacity:        0.08;    // md.sys.state.hover-state-layer-opacity
-$m3-focus-opacity:        0.12;    // md.sys.state.focus-state-layer-opacity
-$m3-pressed-opacity:      0.12;    // md.sys.state.pressed-state-layer-opacity
+// Pill tokens. Named here so a reader can see the spec and the CSS together.
+$height:              28px;
+$height-compact:      24px;
+$container-shape:     v.$mhd-radius-full; // Product decision (D6, Q7): fully
+                                          // round, the shape buttons gave up.
+$label-size:          0.8125rem;  // 13px
+$label-size-compact:  0.75rem;    // 12px
+$label-line-height:   1.125rem;   // 18px
+$label-line-height-compact: 1rem; // 16px
+$label-weight:        500;
+$space:               10px;
+$space-compact:       8px;
+$icon-space:          6px;        // padding on the side that carries an icon
+$icon-label-space:    6px;
+$icon-label-space-compact: 4px;
+$icon-size:           16px;
+$icon-size-compact:   14px;
+$dot-size:            6px;
+$outline-width:       1px;
+$m3-hover-opacity:    0.08;       // md.sys.state.hover-state-layer-opacity
+$m3-focus-opacity:    0.12;       // md.sys.state.focus-state-layer-opacity
+$m3-pressed-opacity:  0.12;       // md.sys.state.pressed-state-layer-opacity
 
 // Free text in a pill has to stop somewhere. Not an M3 token — M3 has no
 // opinion on how long a label may be — but a property of the component rather
@@ -81,18 +82,18 @@ $label-max-width:         200px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: $m3-icon-label-space;
-  // min-height rather than height: the geometry is exactly 32px for every real
-  // label, and a pill that is somehow given more than one line grows instead of
+  gap: $icon-label-space;
+  // min-height rather than height: the geometry is exact for every real label,
+  // and a pill that is somehow given more than one line grows instead of
   // clipping its own text.
-  min-height: $m3-container-height;
-  padding: 0 $m3-space;
-  border: $m3-outline-width solid transparent;
-  border-radius: $m3-container-shape;
-  font-size: $m3-label-size;
+  min-height: $height;
+  padding: 0 $space;
+  border: $outline-width solid transparent;
+  border-radius: $container-shape;
+  font-size: $label-size;
   font-weight: $label-weight;
-  line-height: $m3-label-line-height;
-  letter-spacing: $m3-label-tracking;
+  line-height: $label-line-height;
+  letter-spacing: 0;
   white-space: nowrap;
   vertical-align: middle;
   // Some pills are links. A pill never reads as body-copy link text.
@@ -107,22 +108,63 @@ $label-max-width:         200px;
   text-overflow: ellipsis;
 }
 
-// An 18px icon box. Decorative by default — mark it aria-hidden in the markup
+// The icon box. Decorative by default — mark it aria-hidden in the markup
 // unless the icon is the only thing carrying the meaning.
 .mhd-pill__icon {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: $m3-icon-size;
-  height: $m3-icon-size;
-  font-size: $m3-icon-size;
+  width: $icon-size;
+  height: $icon-size;
+  font-size: $icon-size;
   line-height: 1;
 }
 
 // M3 tightens the padding on whichever side carries an icon.
-.mhd-pill.mhd-pill--leading-icon  { padding-left: $m3-icon-space; }
-.mhd-pill.mhd-pill--trailing-icon { padding-right: $m3-icon-space; }
+.mhd-pill.mhd-pill--leading-icon  { padding-left: $icon-space; }
+.mhd-pill.mhd-pill--trailing-icon { padding-right: $icon-space; }
+
+// ── Status dot ───────────────────────────────────────────────────────────────
+// Drawn by the status and priority variants below, which set its colour in
+// --mhd-pill-dot. Decorative: the label already names the status.
+
+.mhd-pill[class*='mhd-pill--status-']::before,
+.mhd-pill[class*='mhd-pill--priority-']::before {
+  content: '';
+  flex: 0 0 auto;
+  width: $dot-size;
+  height: $dot-size;
+  border-radius: 50%;
+  background-color: var(--mhd-pill-dot, currentcolor);
+}
+
+// ── Compact size ─────────────────────────────────────────────────────────────
+// Tables and list rows: the pill is one of many on screen and must not set the
+// row height. The ticket list, every datatable, the dashboard's recent
+// activity and the KB lists.
+
+.mhd-ticket-rows,
+.mhd-datatable,
+.mhd-activity-list,
+.mhd-kb-list {
+  .mhd-pill {
+    gap: $icon-label-space-compact;
+    min-height: $height-compact;
+    padding: 0 $space-compact;
+    font-size: $label-size-compact;
+    line-height: $label-line-height-compact;
+
+    &.mhd-pill--leading-icon  { padding-left: $icon-space; }
+    &.mhd-pill--trailing-icon { padding-right: $icon-space; }
+  }
+
+  .mhd-pill__icon {
+    width: $icon-size-compact;
+    height: $icon-size-compact;
+    font-size: $icon-size-compact;
+  }
+}
 
 // ── Interactive state layer ──────────────────────────────────────────────────
 // M3 paints hover/focus/pressed as a translucent layer of the label colour over
@@ -206,48 +248,50 @@ $label-max-width:         200px;
   }
 }
 
-// ── Semantic variants — filled ───────────────────────────────────────────────
-// Every pairing below clears WCAG AA (4.5:1) at the label size — verified, not
-// assumed. Amber, cyan and orange carry dark text for that reason.
+// ── Semantic variants ────────────────────────────────────────────────────────
+// Soft fill with the text role of the same hue (Figma Pill tones). Every
+// pairing clears WCAG AA (4.5:1) at 12px: measured, not assumed (lowest:
+// danger 5.30:1). `danger-solid` is the one filled tone, for the label that has
+// to stop the eye.
 
-.mhd-pill.mhd-pill--neutral {
-  background-color: c.$mhd-status-new;
-  color: c.$mhd-color-text-inverse;
+.mhd-pill.mhd-pill--neutral,
+.mhd-pill.mhd-pill--muted {
+  background-color: c.$mhd-color-surface-muted;
+  color: c.$mhd-color-text-secondary;
 }
 
-.mhd-pill.mhd-pill--primary {
-  background-color: c.$mhd-color-primary;
-  color: c.$mhd-color-text-inverse;
+.mhd-pill.mhd-pill--primary,
+.mhd-pill.mhd-pill--link {
+  background-color: c.$mhd-color-primary-soft;
+  color: c.$mhd-color-primary-strong;
 }
 
 .mhd-pill.mhd-pill--info {
-  background-color: c.$mhd-color-info;
-  color: c.$mhd-color-text-inverse;
+  background-color: c.$mhd-color-info-soft;
+  color: c.$mhd-color-info-text;
 }
 
-.mhd-pill.mhd-pill--success {
-  background-color: c.$mhd-color-success;
-  color: c.$mhd-color-text-inverse;
+.mhd-pill.mhd-pill--success,
+.mhd-pill.mhd-pill--soft-success {
+  background-color: c.$mhd-color-success-soft;
+  color: c.$mhd-color-success-text;
 }
 
-.mhd-pill.mhd-pill--warning {
-  background-color: c.$mhd-color-warning;
-  color: c.$mhd-color-text;
+.mhd-pill.mhd-pill--warning,
+.mhd-pill.mhd-pill--soft-warning {
+  background-color: c.$mhd-color-warning-soft;
+  color: c.$mhd-color-warning-text;
 }
 
-.mhd-pill.mhd-pill--danger {
+.mhd-pill.mhd-pill--danger,
+.mhd-pill.mhd-pill--soft-danger {
+  background-color: c.$mhd-color-danger-soft;
+  color: c.$mhd-color-danger-text;
+}
+
+.mhd-pill.mhd-pill--danger-solid {
   background-color: c.$mhd-color-danger;
   color: c.$mhd-color-text-inverse;
-}
-
-// ── Quiet variants — tinted ──────────────────────────────────────────────────
-// For labels that describe rather than alert. The M3 equivalent of a container
-// colour with its on-container pair: the fill is the hue at low opacity, the
-// label is the same hue darkened until it is legible on that fill.
-
-.mhd-pill.mhd-pill--muted {
-  background-color: c.$mhd-color-surface-muted;
-  color: c.$mhd-color-text;
 }
 
 .mhd-pill.mhd-pill--dept {
@@ -255,34 +299,12 @@ $label-max-width:         200px;
   color: c.$mhd-dept-pill-color;
 }
 
-.mhd-pill.mhd-pill--link {
-  background-color: c.$mhd-color-primary-soft;
-  color: c.$mhd-color-primary-strong;
-}
-
-.mhd-pill.mhd-pill--soft-success {
-  background-color: rgba(c.$mhd-color-success, 0.12);
-  color: color.adjust(c.$mhd-color-success, $lightness: -10%);
-}
-
-// Amber as text fails on white at any size, so the label uses the darkened
-// token minted for exactly this case — see abstracts/_colors.scss.
-.mhd-pill.mhd-pill--soft-warning {
-  background-color: rgba(c.$mhd-color-warning, 0.18);
-  color: c.$mhd-color-warning-text;
-}
-
-.mhd-pill.mhd-pill--soft-danger {
-  background-color: rgba(c.$mhd-color-danger, 0.12);
-  color: color.adjust(c.$mhd-color-danger, $lightness: -10%);
-}
-
 // ── Outlined ─────────────────────────────────────────────────────────────────
 // A container, not a state: the department and team chips on an agent's record.
 
 .mhd-pill.mhd-pill--outline {
   background-color: c.$mhd-color-surface;
-  color: c.$mhd-color-text;
+  color: c.$mhd-color-text-secondary;
   border-color: c.$mhd-color-border-strong;
 }
 
@@ -308,41 +330,49 @@ $label-max-width:         200px;
 
 // ── Ticket status scale ──────────────────────────────────────────────────────
 // Indexed to \local_moodesk\domain\ticket::STATUS_* — the number in the class is
-// the stored value, which is why these are a scale and not semantic names.
+// the stored value, which is why these are a scale and not semantic names. The
+// dot carries the status hue, the fill its soft tone.
 
 .mhd-pill.mhd-pill--status-0 {                                  // new
-  background-color: c.$mhd-status-new;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-status-new};
+  background-color: c.$mhd-color-surface-muted;
+  color: c.$mhd-color-text-secondary;
 }
 
 .mhd-pill.mhd-pill--status-1 {                                  // open
-  background-color: c.$mhd-status-open;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-status-open};
+  background-color: c.$mhd-color-primary-soft;
+  color: c.$mhd-color-primary-strong;
 }
 
-.mhd-pill.mhd-pill--status-2 {                                  // pending — amber
-  background-color: c.$mhd-status-pending;
-  color: c.$mhd-color-text;
+.mhd-pill.mhd-pill--status-2 {                                  // pending
+  --mhd-pill-dot: #{c.$mhd-status-pending};
+  background-color: c.$mhd-color-warning-soft;
+  color: c.$mhd-color-warning-text;
 }
 
 .mhd-pill.mhd-pill--status-3 {                                  // on hold
-  background-color: c.$mhd-status-on-hold;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-status-on-hold};
+  background-color: c.$mhd-color-violet-soft;
+  color: c.$mhd-color-violet-text;
 }
 
 .mhd-pill.mhd-pill--status-4 {                                  // resolved
-  background-color: c.$mhd-status-resolved;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-status-resolved};
+  background-color: c.$mhd-color-success-soft;
+  color: c.$mhd-color-success-text;
 }
 
 .mhd-pill.mhd-pill--status-5 {                                  // closed
-  background-color: c.$mhd-status-closed;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-status-closed};
+  background-color: c.$mhd-color-fill-neutral;
+  color: c.$mhd-color-text-secondary;
 }
 
-.mhd-pill.mhd-pill--status-6 {                                  // in progress — cyan
-  background-color: c.$mhd-status-inprogress;
-  color: c.$mhd-color-text;
+.mhd-pill.mhd-pill--status-6 {                                  // in progress
+  --mhd-pill-dot: #{c.$mhd-status-inprogress};
+  background-color: c.$mhd-color-info-soft;
+  color: c.$mhd-color-info-text;
 }
 
 // ── Inbound sender authentication (SEC-04B) ──────────────────────────────────
@@ -357,26 +387,30 @@ $label-max-width:         200px;
 // cannot tell those apart at a glance.
 
 // ── Ticket priority scale ────────────────────────────────────────────────────
-// Indexed to \local_moodesk\domain\ticket::PRIORITY_*.
+// Indexed to \local_moodesk\domain\ticket::PRIORITY_*. Low and Normal share the
+// neutral tone and differ by their dot (decision Q3); High and Urgent take the
+// warm tones (high: orange text on the warning fill, 4.65:1).
 
 .mhd-pill.mhd-pill--priority-0 {                                // low
-  background-color: c.$mhd-priority-low;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-priority-low};
+  background-color: c.$mhd-color-surface-muted;
+  color: c.$mhd-color-text-secondary;
 }
 
-.mhd-pill.mhd-pill--priority-1 {                                // normal — cyan
-  background-color: c.$mhd-priority-normal;
-  color: c.$mhd-color-text;
+.mhd-pill.mhd-pill--priority-1 {                                // normal
+  --mhd-pill-dot: #{c.$mhd-priority-normal};
+  background-color: c.$mhd-color-surface-muted;
+  color: c.$mhd-color-text-secondary;
 }
 
-// Orange took white text until this refactor, at 2.57:1 — the one pairing in
-// the product that failed AA outright. Same fill, dark label, 5.71:1.
-.mhd-pill.mhd-pill--priority-2 {                                // high — orange
-  background-color: c.$mhd-priority-high;
-  color: c.$mhd-color-text;
+.mhd-pill.mhd-pill--priority-2 {                                // high
+  --mhd-pill-dot: #{c.$mhd-priority-high};
+  background-color: c.$mhd-color-warning-soft;
+  color: c.$mhd-color-orange-text;
 }
 
 .mhd-pill.mhd-pill--priority-3 {                                // urgent
-  background-color: c.$mhd-priority-urgent;
-  color: c.$mhd-color-text-inverse;
+  --mhd-pill-dot: #{c.$mhd-priority-urgent};
+  background-color: c.$mhd-color-danger-soft;
+  color: c.$mhd-color-danger-text;
 }

@@ -64,6 +64,9 @@
 // repeating them. See the file for why it lands on :root.
 @use 'base/breakpoint-tokens';
 @use 'base/globals';
+// Inter's @font-face rules. Global by nature, but only `.moodesk-app` names the
+// family, so a page outside the shell never downloads the files.
+@use 'base/fonts';
 
 // app-tokens + app-reset are scoped under `.moodesk-app` and are therefore
 // inert until the application shell renders that wrapper (phase F2).

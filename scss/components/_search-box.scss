@@ -33,7 +33,8 @@
 @use '../abstracts/colors'      as c;
 @use '../abstracts/breakpoints' as bp;
 
-$_search-box-height: 48px;
+// The md control (redesign 1.4), so the field and its 40px submit line up.
+$_search-box-height: v.$mhd-control-md;
 
 .mhd-search-box {
   // A search page's field stops growing where a line of prose would: past

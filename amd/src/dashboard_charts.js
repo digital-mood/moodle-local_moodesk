@@ -78,7 +78,7 @@ const token = (name, fallback) => {
  * @param {Array<number>} keys Status values as stored in the database.
  * @return {Array<string>}
  */
-const statusColours = (keys) => keys.map((key) => token(`--mhd-status-${key}`, '#6c757d'));
+const statusColours = (keys) => keys.map((key) => token(`--mhd-status-${key}`, '#6b7280'));
 
 /**
  * Colours for a set of priorities, in the order given.
@@ -86,7 +86,7 @@ const statusColours = (keys) => keys.map((key) => token(`--mhd-status-${key}`, '
  * @param {Array<number>} keys Priority values as stored in the database.
  * @return {Array<string>}
  */
-const priorityColours = (keys) => keys.map((key) => token(`--mhd-priority-${key}`, '#6c757d'));
+const priorityColours = (keys) => keys.map((key) => token(`--mhd-priority-${key}`, '#6b7280'));
 
 /**
  * Colours for a set of aging bands, in the order given.
@@ -94,7 +94,7 @@ const priorityColours = (keys) => keys.map((key) => token(`--mhd-priority-${key}
  * @param {Array<number>} keys Band indices, youngest first.
  * @return {Array<string>}
  */
-const agingColours = (keys) => keys.map((key) => token(`--mhd-aging-${key}`, '#6c757d'));
+const agingColours = (keys) => keys.map((key) => token(`--mhd-aging-${key}`, '#6b7280'));
 
 /**
  * Turn a hex colour into rgba at the given opacity.
@@ -131,7 +131,7 @@ const baseOptions = () => ({
     plugins: {
         legend: {display: false},
         tooltip: {
-            backgroundColor: token('--mhd-color-text', '#212529'),
+            backgroundColor: token('--mhd-color-text', '#1f2937'),
             padding: 8,
             displayColors: true,
             boxPadding: 4,
@@ -203,10 +203,10 @@ const mountCanvasBesideLegend = (host) => {
  * @param {object} data
  */
 const renderTrend = (host, data) => {
-    const created = token('--mhd-color-primary', '#0d6efd');
-    const resolved = token('--mhd-status-4', '#198754');
-    const grid = token('--mhd-color-border', '#dee2e6');
-    const text = token('--mhd-color-text-muted', '#6c757d');
+    const created = token('--mhd-color-primary', '#2563eb');
+    const resolved = token('--mhd-status-4', '#15803d');
+    const grid = token('--mhd-color-border', '#e5e7eb');
+    const text = token('--mhd-color-text-muted', '#6b7280');
 
     const series = (label, values, colour) => ({
         label,
@@ -258,8 +258,8 @@ const renderTrend = (host, data) => {
  */
 const renderStatus = (host, data) => {
     const surface = token('--mhd-color-surface', '#ffffff');
-    const text = token('--mhd-color-text', '#212529');
-    const muted = token('--mhd-color-text-muted', '#6c757d');
+    const text = token('--mhd-color-text', '#1f2937');
+    const muted = token('--mhd-color-text-muted', '#6b7280');
 
     // The total belongs in the hole of the doughnut, which Chart.js has no
     // option for — it is drawn onto the canvas after the arcs each render.
@@ -314,10 +314,10 @@ const renderStatus = (host, data) => {
  * this metric a higher number is the good news.
  */
 const SLA_BANDS = [
-    {width: 50, token: '--mhd-priority-3', fallback: '#dc3545'},
-    {width: 25, token: '--mhd-priority-2', fallback: '#fd7e14'},
-    {width: 15, token: '--mhd-status-2', fallback: '#ffc107'},
-    {width: 10, token: '--mhd-color-success', fallback: '#198754'},
+    {width: 50, token: '--mhd-priority-3', fallback: '#dc2626'},
+    {width: 25, token: '--mhd-priority-2', fallback: '#ea580c'},
+    {width: 15, token: '--mhd-status-2', fallback: '#d97706'},
+    {width: 10, token: '--mhd-color-success', fallback: '#15803d'},
 ];
 
 /**
@@ -354,8 +354,8 @@ const mountCanvasInGauge = (host) => {
  * @param {object} data
  */
 const renderSla = (host, data) => {
-    const mark = token('--mhd-color-text', '#212529');
-    const muted = token('--mhd-color-text-muted', '#6c757d');
+    const mark = token('--mhd-color-text', '#1f2937');
+    const muted = token('--mhd-color-text-muted', '#6b7280');
     const surface = token('--mhd-color-surface', '#ffffff');
 
     const pct = Math.max(0, Math.min(100, Number(data.pct) || 0));

@@ -24,8 +24,8 @@
   background-color: var(--mhd-color-canvas);
   color: var(--mhd-color-text);
   font-family: var(--mhd-font-family);
-  font-size: var(--mhd-font-size-md);
-  line-height: var(--mhd-line-height);
+  font-size: var(--mhd-font-size-body);
+  line-height: var(--mhd-line-height-body);
 
   // Predictable box model for every shell element.
   &,
@@ -85,6 +85,17 @@
     &:hover {
       color: var(--mhd-color-primary-strong);
     }
+  }
+
+  // Figures that sit in columns or are compared at a glance take equal widths
+  // (redesign 1.6): every table, the KPI values, ticket ids and the dashboard's
+  // counts. Inter's default figures are proportional.
+  table,
+  .mhd-kpi-value,
+  .mhd-ticket-id,
+  .mhd-dept-total,
+  .mhd-row-updated {
+    font-variant-numeric: tabular-nums;
   }
 
   // Media should never overflow its container.
