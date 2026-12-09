@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * When ajax.php last served a plugin's ticket action.
+ * When a plugin's drawer form that predates web service functions was last used.
  *
  * @package   local_moodesk
  * @copyright 2026 Digital Mood
@@ -25,13 +25,16 @@
 namespace local_moodesk\util;
 
 /**
- * Remembers the last time ajax.php handed an action to the hook ticket_actions.
+ * Remembers the last time a drawer form of a plugin that predates web service
+ * functions (data-mhd-ajax, no data-mhd-method) ran an action of the hook
+ * ticket_actions.
  *
- * That bridge is for the drawer forms of plugins that predate web service
- * functions, and 3.2.0 removes it along with ajax.php. System health says so
- * while the bridge is still in use, so a site finds out before the upgrade that
- * turns those actions into page reloads. What is recorded is the use itself, not
- * which plugin made it: the base names no plugin.
+ * Until 3.1.x the base carried those forms without leaving the drawer. Since
+ * 3.2.0 sidebar_actions.js posts them to view.php, marked with mhdlegacyform,
+ * and the page reloads; ticket_page_handler records the use. System health says
+ * so while such a form is in use, so a site finds out that the plugin that adds
+ * it needs updating. What is recorded is the use itself, not which plugin made
+ * it: the base names no plugin.
  *
  * One plugin setting holds the time of the last use; no table. It is written at
  * most once an hour, because every write empties the plugin's config cache, and

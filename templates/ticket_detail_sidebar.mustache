@@ -25,8 +25,9 @@
     Order (product decision): SLA → Properties → Merge → Custom fields →
     Merged source fields → Merges received → CSAT.
 
-    Properties auto-save. Every select posts through ajax.php on `change`, which
-    re-runs the capability, transition and validation rules server-side. The
+    Properties auto-save. Every select calls its web service function on
+    `change` (core/ajax), which re-runs the capability, transition and
+    validation rules server-side. The
     per-row Save button is the no-JavaScript path and the fallback when the AJAX
     call fails; sidebar_actions.js hides it once auto-save is wired.
 

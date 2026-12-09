@@ -283,7 +283,7 @@ class new_ticket_drawer {
      *
      * `ticketid` is 0 and stays 0: there is no ticket yet. The endpoint reads
      * that as the new-ticket scope and gates on :submit instead of on a ticket's
-     * own visibility (ajax.php).
+     * own visibility (external\draft_access).
      *
      * @return array|null Config for the composer_attachments module, or null when
      *                    this form takes no attachments.

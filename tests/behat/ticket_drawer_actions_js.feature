@@ -13,8 +13,7 @@ Feature: A ticket is worked on without leaving the queue
   # thing an agent does. The composer now sends the same form through core/ajax
   # to local_moodesk_submit_reply and the panel re-reads the ticket, so the
   # assertions here are always three: the new content is on screen, the drawer
-  # is still up, and the list behind it is still there. And none of it goes
-  # through ajax.php any more: each send is watched for that.
+  # is still up, and the list behind it is still there.
   #
   # The scenarios never reload, and that omission is the test.
 
@@ -35,19 +34,16 @@ Feature: A ticket is worked on without leaving the queue
   Scenario: A public reply is sent from the drawer and appears in it
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     And I set the field "Reply" to "New toner is on its way to you."
     And I press "Send reply"
     Then I should see "New toner is on its way to you."
     And ".mhd-detail-drawer" "css_element" should be visible
     And the mooDesk ticket "VPN drops hourly" should be listed
-    And this mooDesk page should have sent nothing to ajax.php
 
   @javascript
   Scenario: An internal note is added from the drawer and appears in it
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     And I click on "Internal Note" "button"
     And I set the field "Reply" to "Toner budget already approved this quarter."
     # One composer, one send control — and it is named for what it is about to
@@ -56,20 +52,17 @@ Feature: A ticket is worked on without leaving the queue
     Then I should see "Toner budget already approved this quarter."
     And ".mhd-detail-drawer" "css_element" should be visible
     And the mooDesk ticket "VPN drops hourly" should be listed
-    And this mooDesk page should have sent nothing to ajax.php
 
   @javascript
   Scenario: The composer is empty again once the reply is sent
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     And I set the field "Reply" to "Replacement ordered."
     And I press "Send reply"
     Then I should see "Replacement ordered."
     # Not a nicety: a composer still holding the sent message is one accidental
     # second press away from sending it twice.
     And the field "Reply" matches value ""
-    And this mooDesk page should have sent nothing to ajax.php
 
   @javascript
   Scenario: A message the form refuses never leaves the browser, and the composer keeps sending by AJAX afterwards
@@ -77,7 +70,6 @@ Feature: A ticket is worked on without leaving the queue
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     And I mark this mooDesk page
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     # An empty message. moodleform's own rule refuses it in the browser, and that
     # is where the refusal has to end: one inline message, no request, and so
     # no toast reporting a failure the server never saw.
@@ -117,7 +109,6 @@ Feature: A ticket is worked on without leaving the queue
     And ".mhd-detail-drawer" "css_element" should be visible
     And the mooDesk page should not have been reloaded
     And the mooDesk document should hold 1 "#mhd-reply-editor" element
-    And this mooDesk page should have sent nothing to ajax.php
 
   @javascript
   Scenario: A refusal from the server is still reported, with the message kept
@@ -125,7 +116,6 @@ Feature: A ticket is worked on without leaving the queue
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     And I mark this mooDesk page
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     And I set the field "Reply" to "This one the server will refuse."
     And the mooDesk composer's session key is wrong
     And I press "Send reply"
@@ -136,7 +126,6 @@ Feature: A ticket is worked on without leaving the queue
     And the field "Reply" matches value "This one the server will refuse."
     And ".mhd-detail-drawer" "css_element" should be visible
     And the mooDesk page should not have been reloaded
-    And this mooDesk page should have sent nothing to ajax.php
 
   @javascript
   Scenario: A reply with an attachment is sent from the drawer and keeps its file
@@ -146,7 +135,6 @@ Feature: A ticket is worked on without leaving the queue
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     And I mark this mooDesk page
     When I open the mooDesk ticket "Printer is jammed"
-    And I watch the requests this mooDesk page sends to ajax.php
     And the mooDesk composer draft holds the file "error-log.txt"
     And I set the field "Reply" to "The log you asked for is attached."
     And I press "Send reply"
@@ -156,4 +144,3 @@ Feature: A ticket is worked on without leaving the queue
     And the attachment "error-log.txt" should download the text "Behat attachment error-log.txt"
     And ".mhd-detail-drawer" "css_element" should be visible
     And the mooDesk page should not have been reloaded
-    And this mooDesk page should have sent nothing to ajax.php

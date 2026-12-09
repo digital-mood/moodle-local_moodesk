@@ -41,8 +41,8 @@
       * entitlement   - {editionlabel, usage, exceeded, statusvariant, statuslabel,
                         hassourcenote, sourcenote} — live agent count against the enforced capacity;
                         never an incident and never part of `state`
-      * bridgenotice  - Text of the notice that a plugin's drawer action still went through
-                        ajax.php in the last days, or '' (no notice)
+      * bridgenotice  - Text of the notice that a plugin's drawer form in the format of
+                        plugins before 3.1.0 was used in the last days, or '' (no notice)
       * pageurl       - Where the action forms post back to
       * sesskey       - Session key for the action forms
 
@@ -107,7 +107,7 @@
   {{#pageheader}}{{> local_moodesk/page_header }}{{/pageheader}}
 
   {{! Not an incident: nothing failed, and there is nothing to acknowledge. It
-      goes away some days after ajax.php last carried a plugin's drawer action. }}
+      goes away some days after a plugin's pre-3.1.0 drawer form was last used. }}
   {{#bridgenotice}}
   <div class="alert alert-warning" role="status" data-region="mhd-health-bridge-notice">{{bridgenotice}}</div>
   {{/bridgenotice}}

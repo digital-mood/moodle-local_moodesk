@@ -2799,55 +2799,28 @@ class behat_local_moodesk extends behat_base {
     }
 
     /**
-     * Start noting every request this page sends to local_moodesk/ajax.php.
+     * Give a drawer form the markup of a plugin released before mooDesk 3.1.0.
      *
-     * Wraps fetch and XMLHttpRequest in the page, so the note covers whatever
-     * transport a module uses. It lives in the page: a reload starts a new page
-     * without it, and the step that reads it says so rather than reading nothing.
+     * Such a form declares data-mhd-ajax (the endpoint mooDesk 3.2.0 removed)
+     * and no data-mhd-method. sidebar_actions.js reads the attributes when the
+     * form is sent, so changing them on a form it already wired plays the old
+     * markup without a plugin of that age installed.
      *
-     * @When /^I watch the requests this mooDesk page sends to ajax\.php$/
+     * @When /^the mooDesk drawer form "(?P<selector>(?:[^"]|\\")*)" has the markup of a plugin before mooDesk 3\.1\.0$/
+     * @param string $selector CSS selector of the form.
      */
-    public function i_watch_the_requests_to_ajax_php(): void {
-        $this->getSession()->executeScript(<<<'JS'
-            (function() {
-                if (window.mhdAjaxPhpRequests) {
-                    return;
-                }
-                var seen = window.mhdAjaxPhpRequests = [];
-                var note = function(url) {
-                    if (String(url).indexOf('/local/moodesk/ajax.php') !== -1) {
-                        seen.push(String(url));
-                    }
-                };
-                var fetch = window.fetch;
-                window.fetch = function(resource) {
-                    note(resource && resource.url ? resource.url : resource);
-                    return fetch.apply(this, arguments);
-                };
-                var open = XMLHttpRequest.prototype.open;
-                XMLHttpRequest.prototype.open = function(method, url) {
-                    note(url);
-                    return open.apply(this, arguments);
-                };
-            })();
-            JS);
-    }
-
-    /**
-     * Assert the page watched since the step above sent nothing to ajax.php.
-     *
-     * @Then /^this mooDesk page should have sent nothing to ajax\.php$/
-     */
-    public function this_page_should_have_sent_nothing_to_ajax_php(): void {
-        $seen = $this->getSession()->evaluateScript('return window.mhdAjaxPhpRequests || null;');
-        if ($seen === null) {
-            throw new ExpectationException(
-                'The page was not being watched: it reloaded since, or the watch step never ran.',
-                $this->getSession()
-            );
-        }
-        if (!empty($seen)) {
-            throw new ExpectationException('The page sent to ajax.php: ' . implode(', ', $seen), $this->getSession());
+    public function the_drawer_form_has_the_markup_of_a_plugin_before_3_1_0(string $selector): void {
+        $found = $this->getSession()->evaluateScript(
+            'return (function(selector) {'
+            . ' var form = document.querySelector(selector);'
+            . ' if (!form) { return false; }'
+            . ' form.removeAttribute("data-mhd-method");'
+            . ' form.setAttribute("data-mhd-ajax", M.cfg.wwwroot + "/local/moodesk/legacy-endpoint.php");'
+            . ' return true;'
+            . '})(' . json_encode($selector) . ');'
+        );
+        if (!$found) {
+            throw new ExpectationException("No form matches $selector", $this->getSession());
         }
     }
 }

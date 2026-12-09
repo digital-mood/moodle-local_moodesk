@@ -41,7 +41,7 @@ use local_moodesk\util\user_fields;
  * "Open full page" link.
  *
  * Everything this class exposes is read-only. State changes keep going through
- * ticket_page_handler (POST) and ajax.php (auto-save), untouched.
+ * ticket_page_handler (POST) and the web service functions (auto-save), untouched.
  *
  * @package   local_moodesk
  * @copyright 2026 Digital Mood

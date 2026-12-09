@@ -16,6 +16,32 @@ Nothing yet.
 
 ---
 
+## [3.2.0] — 2026-12-09
+
+### Removed
+
+- **`ajax.php` is gone**, as announced in 3.1.0. Since 3.1.0 every action of the ticket panel goes
+  through Moodle's web service layer, and `ajax.php` only carried the drawer actions of mooDesk
+  Pro older than 3.1.0. The two language strings only it used (`ajax_post_required`,
+  `ajax_unknown_action`) are removed too.
+
+### Changed
+
+- **The drawer actions of mooDesk Pro older than 3.1.0 reload the page.** Setting a team, saving
+  custom fields and undoing a merge from the ticket panel still work with an older mooDesk Pro:
+  the form is posted to the ticket's page, which runs the same checks, and the page reloads
+  instead of keeping the panel open. System health keeps saying when this happens, now in those
+  words, for 30 days after the last such action. With mooDesk Pro 3.1.0 or later nothing changes.
+
+### Upgrade notes
+
+- Version 2026120800. The upgrade only records the new version: no table, field or setting
+  changes. The System health notice keeps the date of its last use across the upgrade.
+- **mooDesk Pro 3.1.0 or later is recommended.** An older one keeps working, with the page reloads
+  described above.
+
+---
+
 ## [3.1.1] — 2026-12-07
 
 ### Changed

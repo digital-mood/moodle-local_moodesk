@@ -27,12 +27,14 @@ namespace local_moodesk\hook;
 use local_moodesk\controller\ticket_page_handler;
 use local_moodesk\service\reply_service;
 use local_moodesk\service\ticket_service;
+use local_moodesk\util\plugin_action_bridge;
 
 /**
  * Actions mooDesk does not know are offered to plugins, and only those.
  *
  * @covers \local_moodesk\hook\ticket_actions
  * @covers \local_moodesk\controller\ticket_page_handler
+ * @covers \local_moodesk\util\plugin_action_bridge
  */
 final class ticket_actions_hook_test extends \advanced_testcase {
     /** @var int The ticket under test. */
@@ -135,6 +137,57 @@ final class ticket_actions_hook_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('redirecterrordetected', 'error'));
         $this->handler()->handle();
+    }
+
+    /**
+     * Run the page for a plugin's action, posted with or without the field a
+     * pre-3.1.0 drawer form gets from sidebar_actions.js.
+     *
+     * @param bool $legacy Whether the post carries mhdlegacyform.
+     */
+    private function handle_posted_action(bool $legacy): void {
+        $this->post('pro_action');
+        if ($legacy) {
+            $_POST['mhdlegacyform'] = '1';
+        }
+        try {
+            $this->handler()->handle();
+        } catch (\moodle_exception $e) {
+            // Under PHPUnit, redirect() reports itself by throwing.
+            $this->assertSame(get_string('redirecterrordetected', 'error'), $e->getMessage());
+        }
+    }
+
+    /**
+     * A pre-3.1.0 drawer form that a plugin handled is recorded, for System health.
+     */
+    public function test_a_handled_legacy_form_is_recorded(): void {
+        unset_config('pluginactionbridge_lastuse', 'local_moodesk');
+        $this->redirectHook(ticket_actions::class, function (ticket_actions $hook): void {
+            $hook->respond('Done.');
+        });
+
+        $this->handle_posted_action(true);
+
+        $this->assertNotNull(plugin_action_bridge::last_use());
+    }
+
+    /**
+     * A plain page post, or a legacy form nobody handled, records nothing.
+     */
+    public function test_only_a_handled_legacy_form_is_recorded(): void {
+        unset_config('pluginactionbridge_lastuse', 'local_moodesk');
+
+        // Nobody handles the action.
+        $this->handle_posted_action(true);
+        $this->assertNull(plugin_action_bridge::last_use());
+
+        // Handled, but posted by the page itself or by a current form.
+        $this->redirectHook(ticket_actions::class, function (ticket_actions $hook): void {
+            $hook->respond('Done.');
+        });
+        $this->handle_posted_action(false);
+        $this->assertNull(plugin_action_bridge::last_use());
     }
 
     public function test_known_actions_are_never_offered(): void {

@@ -100,13 +100,12 @@ class health_page {
     }
 
     /**
-     * The notice that a plugin's drawer action still goes through ajax.php, or ''.
+     * The notice that a plugin's drawer form predates web service functions, or ''.
      *
-     * ajax.php hands the hook ticket_actions the actions of drawer forms that
-     * predate web service functions, and records each time it does
-     * ({@see plugin_action_bridge}). In practice that is mooDesk Pro older than
-     * 3.1.0, so the notice says to update it: 3.2.0 removes ajax.php, and those
-     * actions then reload the page. Not an incident, because nothing failed: it
+     * Such a form (data-mhd-ajax, no data-mhd-method) is posted to view.php and
+     * reloads the page; each use is recorded ({@see plugin_action_bridge}). In
+     * practice that is mooDesk Pro older than 3.1.0, so the notice says to update
+     * the plugin. Not an incident, because nothing failed: it
      * does not alert, cannot be acknowledged and leaves the overall state alone.
      * It goes once the bridge has not been used for
      * {@see plugin_action_bridge::NOTICE_DAYS} days.
@@ -117,7 +116,7 @@ class health_page {
         if (!plugin_action_bridge::in_recent_use()) {
             return '';
         }
-        return get_string('health_bridge_used', 'local_moodesk', (object) [
+        return get_string('health_legacy_form_used', 'local_moodesk', (object) [
             'lastuse' => userdate((int) plugin_action_bridge::last_use()),
             'days'    => plugin_action_bridge::NOTICE_DAYS,
         ]);

@@ -619,7 +619,7 @@ final class health_page_test extends \advanced_testcase {
 
     /*
      * -------------------------------------------------------------------------
-     * A plugin's drawer action that still goes through ajax.php
+     * A plugin's drawer form in the format of plugins before 3.1.0
      * -------------------------------------------------------------------------
      */
 
@@ -634,7 +634,7 @@ final class health_page_test extends \advanced_testcase {
     }
 
     /**
-     * Once ajax.php has carried a plugin's action, the page says so at the top,
+     * Once such a form has run a plugin's action, the page says so at the top,
      * and the overall state does not change, because nothing failed.
      */
     public function test_a_use_of_the_bridge_is_named_at_the_top_of_the_page(): void {
@@ -644,7 +644,7 @@ final class health_page_test extends \advanced_testcase {
         plugin_action_bridge::record_use();
         $context = $this->context();
 
-        $expected = get_string('health_bridge_used', 'local_moodesk', (object) [
+        $expected = get_string('health_legacy_form_used', 'local_moodesk', (object) [
             'lastuse' => userdate((int) plugin_action_bridge::last_use()),
             'days'    => plugin_action_bridge::NOTICE_DAYS,
         ]);

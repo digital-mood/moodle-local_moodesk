@@ -29,7 +29,6 @@ use local_moodesk\domain\ticket;
 use local_moodesk\service\edition_service;
 use local_moodesk\service\reply_service;
 use local_moodesk\service\ticket_service;
-use local_moodesk\util\ajax_error;
 
 /**
  * Guards the half of the controller both mounts share.

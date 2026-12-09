@@ -158,7 +158,7 @@ final class new_ticket_drawer_test extends \advanced_testcase {
 
     /**
      * With uploads off site-wide there is no field, no draft area and no picker
-     * config — the endpoints refuse the scope too (ajax.php).
+     * config — the draft functions refuse the scope too (external\draft_access).
      */
     public function test_nothing_about_attachments_renders_when_uploads_are_disabled(): void {
         $this->setAdminUser();

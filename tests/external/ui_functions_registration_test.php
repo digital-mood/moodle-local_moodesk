@@ -27,7 +27,7 @@ namespace local_moodesk\external;
 use core_external\external_api;
 
 /**
- * The functions that replaced actions of ajax.php: registered, callable over AJAX, in no service.
+ * The UI's ticket action functions: registered, callable over AJAX, in no service.
  *
  * @coversNothing
  */

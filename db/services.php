@@ -40,7 +40,7 @@ $functions = [
         'ajax'         => true,
     ],
 
-    // The functions below replace actions of ajax.php. Called only from the plugin's own
+    // The functions below are the UI's ticket actions. Called only from the plugin's own
     // pages through core/ajax and the session, in no service, and refused with a token
     // (local_moodesk\external\action_guard). The capabilities listed are the ones each
     // function requires; the function itself enforces them.

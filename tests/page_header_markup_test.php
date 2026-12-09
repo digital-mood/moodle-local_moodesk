@@ -79,7 +79,6 @@ final class page_header_markup_test extends \advanced_testcase {
      * @var string[]
      */
     private const NOT_IN_SHELL = [
-        'ajax.php',
         'bulk_action.php',
         // Public, token-authenticated survey rendered through $OUTPUT->header()
         // directly. A centred card on a bare page, not a product screen.

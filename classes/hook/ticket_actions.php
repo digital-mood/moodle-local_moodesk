@@ -20,16 +20,15 @@ namespace local_moodesk\hook;
  * Lets a plugin handle a ticket action mooDesk does not know.
  *
  * Dispatched by {@see \local_moodesk\controller\ticket_page_handler::run_plugin_action()}
- * for an action name none of mooDesk's own actions answers, from both entry
- * points: view.php (a POST with a valid sesskey) and ajax.php (sesskey checked).
+ * for an action name none of mooDesk's own actions answers, from view.php (a
+ * POST with a valid sesskey).
  * Reach to the ticket has been checked by then; anything else the action needs
  * (its own capability, edition, parameters) is the callback's to check.
  *
  * The callback that owns the action runs it and calls respond(). view.php
- * redirects back to the ticket with the message; ajax.php answers it as JSON.
+ * redirects back to the ticket with the message.
  * A callback throws a moodle_exception to refuse, and its message is shown. With
- * nobody responding, both entry points behave as they always have for an
- * unknown action.
+ * nobody responding, view.php behaves as it always has for an unknown action.
  *
  * @package   local_moodesk
  * @copyright 2026 Digital Mood

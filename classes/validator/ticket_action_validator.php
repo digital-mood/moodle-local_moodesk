@@ -17,7 +17,7 @@
 /**
  * Unified validator for ticket mutation actions.
  *
- * Used by ajax.php and ticket_page_handler to centralise permission
+ * Used by ticket_page_handler and the web service functions to centralise permission
  * and parameter validation for all ticket actions (status, priority,
  * assign, department, category, team).
  *

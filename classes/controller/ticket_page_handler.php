@@ -39,6 +39,7 @@ use local_moodesk\domain\reply;
 use local_moodesk\form\reply_form;
 use local_moodesk\service\reply_service;
 use local_moodesk\service\ticket_service;
+use local_moodesk\util\plugin_action_bridge;
 use local_moodesk\validator\ticket_action_validator;
 
 /**
@@ -150,9 +151,8 @@ class ticket_page_handler {
      * These run the action and report what happened. They never redirect and
      * never render, which is what lets the drawer reach them: the private
      * handlers below wrap them for the page (redirect + notification), and the
-     * drawer's endpoints wrap the same methods (submit_reply() in the web service
-     * function local_moodesk_submit_reply, run_plugin_action() in ajax.php's
-     * bridge for older plugins). One body, two mounts, for the same reason the
+     * drawer's endpoint wraps the same method (submit_reply() in the web service
+     * function local_moodesk_submit_reply). One body, two mounts, for the same reason the
      * detail screen is one component — a rule that exists once cannot disagree
      * with itself.
      * -------------------------------------------------------------------------
@@ -434,9 +434,9 @@ class ticket_page_handler {
     /**
      * Offer an action mooDesk does not know to plugins (hook ticket_actions).
      *
-     * The body both entry points share: view.php wraps it in a redirect,
-     * ajax.php in JSON. Reach to the ticket was checked by the caller; what the
-     * action needs beyond that is the plugin's to check.
+     * view.php wraps it in a redirect (handle_plugin_action()). Reach to the
+     * ticket was checked by the caller; what the action needs beyond that is
+     * the plugin's to check.
      *
      * @param string $action The action name.
      * @return array{message: string, data: array}|null Null when no plugin handled it.
@@ -463,6 +463,12 @@ class ticket_page_handler {
      * When no plugin handles the action, returns and the page renders, which
      * is what an unknown action has always done.
      *
+     * A drawer form whose markup predates web service functions (it declares
+     * data-mhd-ajax and no data-mhd-method) is posted here by sidebar_actions.js
+     * with the field mhdlegacyform. When a plugin handled such an action, the use
+     * is recorded, so System health can say that the plugin that adds it needs
+     * updating ({@see plugin_action_bridge}).
+     *
      * @param string $action
      */
     private function handle_plugin_action(string $action): void {
@@ -475,6 +481,9 @@ class ticket_page_handler {
         }
         if ($result === null) {
             return;
+        }
+        if (optional_param('mhdlegacyform', 0, PARAM_BOOL)) {
+            plugin_action_bridge::record_use();
         }
 
         redirect($ticketurl, $result['message'], null, \core\output\notification::NOTIFY_SUCCESS);

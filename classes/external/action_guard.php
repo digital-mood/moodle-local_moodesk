@@ -24,15 +24,12 @@
 
 namespace local_moodesk\external;
 
-use local_moodesk\util\ajax_error;
-
 /**
  * Runs the body of a UI function: refuses token calls, keeps failure detail on the server.
  *
- * The functions that replace the actions of ajax.php are declared with
- * 'ajax' => true and belong to no service, because only the plugin's own pages
- * call them, through core/ajax and the user's session. Two things follow that a
- * declaration alone does not give:
+ * The UI functions are declared with 'ajax' => true and belong to no service,
+ * because only the plugin's own pages call them, through core/ajax and the
+ * user's session. Two things follow that a declaration alone does not give:
  *
  * - A site administrator can still add any function to a service of their own
  *   and call it with a token. These are not an API, so a call through the web
@@ -45,8 +42,7 @@ use local_moodesk\util\ajax_error;
  *   browser; so do a coding_exception (the programmer's hint is in its message)
  *   and a dml_exception (a database failure). Those become one generic message,
  *   and the detail goes to System Health as an incident coded
- *   `external.<function>.unexpected`: ajax_error::is_expected() is the rule, the
- *   same one ajax.php follows.
+ *   `external.<function>.unexpected`: failure_policy::is_expected() is the rule.
  *
  * Internal to the plugin: not an API, and free to change.
  */
@@ -71,11 +67,11 @@ final class action_guard {
         try {
             return $body();
         } catch (\Throwable $e) {
-            if (ajax_error::is_expected($e)) {
+            if (failure_policy::is_expected($e)) {
                 // Capability, parameter and access refusals are written to be read.
                 throw $e;
             }
-            ajax_error::record_unexpected($e, 'external', $function);
+            failure_policy::record_unexpected($e, $function);
             throw new \moodle_exception('ajax_unexpected_error', 'local_moodesk');
         }
     }

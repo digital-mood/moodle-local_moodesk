@@ -31,10 +31,13 @@
  * The markup chooses the transport. A form that declares `data-mhd-method` is
  * sent through core/ajax to that web service function, with the form's fields
  * as its arguments; one that also declares `data-mhd-formdata` sends the ticket
- * and the whole form, serialised, instead (formDataArgs()). A form that only
- * declares `data-mhd-ajax` (the markup of an
- * add-on older than the base) is posted to that URL with fetch, as before. With
- * both, the function wins.
+ * and the whole form, serialised, instead (formDataArgs()).
+ *
+ * A form without `data-mhd-method` is not sent over AJAX: it posts the normal
+ * way and the page reloads. One that declares `data-mhd-ajax` instead is the
+ * markup of a plugin released before mooDesk 3.1.0; it gets the field
+ * `mhdlegacyform`, so the page can record the use for System health
+ * (markLegacy()).
  *
  * Without JavaScript, and whenever the AJAX call fails, that same form submits
  * the normal way — the server re-runs every capability, transition and
@@ -143,11 +146,9 @@ const failure = (message, answered) => {
 };
 
 /**
- * Send a form by the transport its markup declares.
+ * Send a form to the web service function its markup declares.
  *
- * Resolves with the answer, shaped as ajax.php has always shaped it
- * (`success`, `action` and the values). Rejects with an Error whose `answered`
- * says whether the server answered: a refusal belongs on screen, while a call
+ * Says whether the server answered: a refusal belongs on screen, while a call
  * that never got an answer falls back to the plain POST.
  *
  * Through core/ajax both cases reject the promise. A refusal rejects with the
@@ -155,44 +156,41 @@ const failure = (message, answered) => {
  * rejects with whatever jQuery gave, never an object with `errorcode`. An
  * expired session never gets here: core/ajax sends the browser to the login page.
  *
- * @param {HTMLFormElement} form
+ * @param {HTMLFormElement} form A form with `data-mhd-method`.
  * @return {Promise<object>}
  */
 const send = async(form) => {
-    const action = actionOf(form);
-
-    if (form.dataset.mhdMethod) {
-        let result;
-        try {
-            const args = form.hasAttribute('data-mhd-formdata') ? formDataArgs(form) : formArgs(form);
-            result = await Ajax.call([{methodname: form.dataset.mhdMethod, args: args}])[0];
-        } catch (err) {
-            const answered = Boolean(err && typeof err === 'object' && err.errorcode);
-            throw failure(answered ? (err.message || '') : String(err || ''), answered);
-        }
-        return Object.assign({}, result, {success: true, action: action});
-    }
-
-    // Answered means a JSON body came back. Anything short of that, a status
-    // outside 2xx included, is a call that never got an answer.
-    let data;
+    let result;
     try {
-        const response = await fetch(form.dataset.mhdAjax, {
-            method: 'POST',
-            body: new FormData(form),
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
-        });
-        if (!response.ok) {
-            throw new Error('HTTP ' + response.status);
-        }
-        data = await response.json();
+        const args = form.hasAttribute('data-mhd-formdata') ? formDataArgs(form) : formArgs(form);
+        result = await Ajax.call([{methodname: form.dataset.mhdMethod, args: args}])[0];
     } catch (err) {
-        throw failure(err.message, false);
+        const answered = Boolean(err && typeof err === 'object' && err.errorcode);
+        throw failure(answered ? (err.message || '') : String(err || ''), answered);
     }
-    if (!data.success) {
-        throw failure(data.error || '', true);
+    return Object.assign({}, result, {success: true, action: actionOf(form)});
+};
+
+/**
+ * Mark a form in the markup of a plugin released before mooDesk 3.1.0.
+ *
+ * Such a form declares `data-mhd-ajax` (the endpoint that went in 3.2.0) and no
+ * `data-mhd-method`. It posts the normal way; the field added here tells the
+ * page to record the use, so System health can say that the plugin needs
+ * updating. Any other form is left as it is.
+ *
+ * @param {HTMLFormElement} form
+ */
+const markLegacy = (form) => {
+    if (form.dataset.mhdMethod || form.dataset.mhdAjax === undefined
+            || form.elements.namedItem('mhdlegacyform')) {
+        return;
     }
-    return Object.assign({}, data, {action: action});
+    const field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = 'mhdlegacyform';
+    field.value = '1';
+    form.appendChild(field);
 };
 
 /**
@@ -292,6 +290,14 @@ const save = async(form) => {
     // The status select opens on a disabled placeholder carrying the current
     // state; there is nothing to save until the user picks a real transition.
     if (select && select.value === '') {
+        return;
+    }
+
+    // No web service function to call: post the change and let the page reload.
+    if (!form.dataset.mhdMethod) {
+        markLegacy(form);
+        form.classList.add('is-saving');
+        form.submit();
         return;
     }
 
@@ -458,8 +464,23 @@ export const init = () => {
     // normally, land on the ticket and show their confirmation there, which is
     // what they have always done and what the no-JS path still does.
     document.querySelectorAll(SELECTORS.submit).forEach((form) => {
-        if (form.dataset[BOUND_SUBMIT] || !form.closest(SELECTORS.drawer)
-                || !(form.dataset.mhdMethod || form.dataset.mhdAjax)) {
+        if (form.dataset[BOUND_SUBMIT]) {
+            return;
+        }
+
+        // A form with no web service function posts the ordinary way, anywhere.
+        // A plugin's pre-3.1.0 form is marked on its way out (markLegacy()).
+        if (!form.dataset.mhdMethod) {
+            form.dataset[BOUND_SUBMIT] = '1';
+            form.addEventListener('submit', (event) => {
+                if (!event.defaultPrevented) {
+                    markLegacy(form);
+                }
+            });
+            return;
+        }
+
+        if (!form.closest(SELECTORS.drawer)) {
             return;
         }
         form.dataset[BOUND_SUBMIT] = '1';
