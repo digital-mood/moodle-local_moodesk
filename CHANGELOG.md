@@ -16,6 +16,30 @@ Nothing yet.
 
 ---
 
+## [3.3.0] — 2026-12-14
+
+### Added
+
+- **Moodle 5.3 LTS support.** `$plugin->supported` is now `[405, 503]`: Moodle 4.5 LTS to 5.3 LTS,
+  the range CI tests. Moodle 5.3 itself needs PHP 8.3 or later, PostgreSQL 17, MariaDB 11.4 or
+  MySQL 8.4.
+
+### Changed
+
+- **The Knowledge base search web service uses Moodle's `core_external` classes directly.** It no
+  longer aliases the old global `external_*` names, a leftover from Moodle 4.1 support that
+  Moodle 5.3 reports as deprecated. Nothing changes in behaviour.
+- **mooDesk pages stay light when a user turns on dark mode in Moodle 5.3.** Boost's experimental
+  colour mode no longer turns buttons, forms and menus dark inside mooDesk's light pages. The
+  public satisfaction survey, which uses Moodle's own page layout, still follows the user's choice.
+
+### Upgrade notes
+
+- Version 2026121400. The upgrade only records the new version: no table, field or setting
+  changes.
+
+---
+
 ## [3.2.0] — 2026-12-09
 
 ### Removed

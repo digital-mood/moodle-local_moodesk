@@ -80,7 +80,14 @@
     }
 }}
 {{> local_moodesk/shell/icons }}
-<div class="moodesk-app{{#collapsed}} moodesk-app--collapsed{{/collapsed}}" data-region="moodesk-app">
+{{!
+    data-bs-theme="light" keeps Bootstrap components inside the shell light. Boost in
+    Moodle 5.3 has an experimental dark colour mode (setting enablecolourmodes) that
+    sets data-bs-theme="dark" on <html>; the mooDesk canvas has its own light palette,
+    so without this pin buttons, forms and dropdowns would turn dark on a light page.
+    Remove it once the shell supports a dark palette of its own.
+}}
+<div class="moodesk-app{{#collapsed}} moodesk-app--collapsed{{/collapsed}}" data-region="moodesk-app" data-bs-theme="light">
     <a class="moodesk-app__skip-link" href="#moodesk-app-content">{{skiplabel}}</a>
     {{> local_moodesk/shell/sidebar }}
     <div class="moodesk-app__backdrop" data-region="moodesk-drawer-backdrop" tabindex="-1" aria-label="{{closedrawerlabel}}"></div>

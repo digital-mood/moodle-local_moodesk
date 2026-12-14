@@ -12,15 +12,17 @@ mooDesk is an independent third-party plugin and is not affiliated with or endor
 
 | Component | Minimum | Tested |
 |---|---|---|
-| Moodle | 4.5 LTS (`2024100700`) | 4.5; 5.0 / 5.1 / 5.2 |
+| Moodle | 4.5 LTS (`2024100700`) | 4.5; 5.1 / 5.2 / 5.3 LTS |
 | PHP | 8.1 | 8.2, 8.3, 8.4 |
-| MariaDB | 10.6.7 | 10.11 |
+| MariaDB | 10.6.7 | 10.11, 11.4 |
 | MySQL | 8.4 | 8.4 |
-| PostgreSQL | 13 | 16 |
+| PostgreSQL | 13 | 16, 17 |
 
 Every release is tested on MariaDB, MySQL and PostgreSQL. MySQL is tested on 8.4 only, the version Moodle 5.x requires.
 
-The minimum supported Moodle is **4.5 LTS** (4.1–4.4 are end-of-life). CI validates 4.5 LTS and the current 5.x line (5.0 / 5.1 / 5.2). (Note: there is no Moodle 4.6 — the release line runs 4.5 → 5.0 → 5.1 → 5.2.)
+The minimums are Moodle 4.5's. Moodle 5.3 LTS raises its own: PHP 8.3, PostgreSQL 17, MariaDB 11.4 and MySQL 8.4.
+
+The minimum supported Moodle is **4.5 LTS** (4.1–4.4 are end-of-life). CI validates 4.5 LTS and the current 5.x line (5.1 / 5.2 / 5.3 LTS). (Note: there is no Moodle 4.6 — the release line runs 4.5 → 5.0 → 5.1 → 5.2 → 5.3.)
 
 ---
 

@@ -24,34 +24,11 @@
 
 namespace local_moodesk\external;
 
-defined('MOODLE_INTERNAL') || die();
-
-global $CFG;
-// Same 4.1 / 4.2+ shim the other endpoints use; see assign_ticket for the
-// reasoning about the deprecated externallib.php include.
-if (class_exists('core_external\external_api')) {
-    foreach (
-        [
-        'external_api',
-        'external_function_parameters',
-        'external_value',
-        'external_single_structure',
-        'external_multiple_structure',
-        ] as $mhdexternalclass
-    ) {
-        if (!class_exists($mhdexternalclass, false)) {
-            class_alias('core_external\\' . $mhdexternalclass, $mhdexternalclass);
-        }
-    }
-} else {
-    require_once($CFG->libdir . '/externallib.php');
-}
-
-use external_api;
-use external_function_parameters;
-use external_value;
-use external_single_structure;
-use external_multiple_structure;
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_value;
+use core_external\external_single_structure;
+use core_external\external_multiple_structure;
 use local_moodesk\output\kb_ui;
 use local_moodesk\service\category_service;
 use local_moodesk\service\edition_service;
