@@ -7,6 +7,7 @@
 @use '../abstracts/variables' as v;
 @use '../abstracts/breakpoints' as bp;
 @use '../abstracts/colors' as c;
+@use '../abstracts/palette' as p;
 @use '../abstracts/zindex' as z;
 @use 'table-toolbar' as tb;
 
@@ -432,7 +433,7 @@
 
   &:hover {
     color: c.$mhd-color-danger;
-    background-color: rgba(c.$mhd-color-danger, 0.06);
+    background-color: c.tint('mhd-color-danger', 0.06);
     text-decoration: none;
   }
 }
@@ -497,7 +498,7 @@
 
   &:hover {
     color: c.$mhd-color-danger;
-    background-color: rgba(c.$mhd-color-danger, 0.1);
+    background-color: c.tint('mhd-color-danger', 0.1);
   }
 }
 

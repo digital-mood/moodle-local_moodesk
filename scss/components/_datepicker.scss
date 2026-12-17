@@ -1,0 +1,223 @@
+// =============================================================================
+// components/_datepicker.scss
+// mooDesk's own calendar for `<input type="date">` (amd/src/datepicker.js).
+//
+// The browser draws its date picker itself, so it could never match the
+// filter dropdowns. The field stays native (it holds the value, submits and
+// can be typed into); only the popup is ours, and it is the dropdown panel of
+// layout/_filters.scss: surface, divider border, control radius, the raised
+// shadow. Colours are roles, so it follows the colour mode with everything
+// else (roadmap 3.4).
+// =============================================================================
+
+@use '../abstracts/variables' as v;
+@use '../abstracts/colors'    as c;
+@use '../abstracts/zindex'    as z;
+
+.mhd-datepicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+
+  // Block-level fields (a field that fills its row) keep filling it.
+  &:has(> .form-control:not(.form-control-sm)),
+  &:has(> .mhd-date-input) {
+    display: flex;
+    width: 100%;
+  }
+}
+
+.mhd-datepicker__input {
+  // Room for the button that sits over the field's right edge.
+  padding-right: 2.25rem !important;
+
+  // The browser's own picker indicator is replaced by the button.
+  &::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+.mhd-datepicker__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: v.$mhd-radius-sm;
+  background: transparent;
+  color: c.$mhd-color-icon;
+  cursor: pointer;
+
+  &:hover {
+    background: c.$mhd-color-surface-subtle;
+    color: c.$mhd-color-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid c.$mhd-color-focus;
+    outline-offset: 1px;
+  }
+}
+
+.mhd-datepicker__icon {
+  width: 16px;
+  height: 16px;
+}
+
+// The panel: the filter dropdown's surface.
+.mhd-datepicker__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: z.$mhd-z-dropdown;
+  width: 17.5rem;
+  padding: v.$mhd-space-sm;
+  background-color: c.$mhd-color-surface;
+  border: 1px solid c.$mhd-color-divider;
+  border-radius: v.$mhd-radius-md;
+  box-shadow: v.$mhd-shadow-card-hover;
+  color: c.$mhd-color-text;
+  font-size: v.$mhd-font-size-sm;
+
+  &[hidden] {
+    display: none;
+  }
+
+  // Opened near the right edge of the window, it hangs from the field's right
+  // edge instead (datepicker.js sets the class).
+  &.is-end {
+    right: 0;
+    left: auto;
+  }
+}
+
+.mhd-datepicker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$mhd-space-xs;
+  margin-bottom: v.$mhd-space-xs;
+}
+
+.mhd-datepicker__title {
+  flex: 1 1 auto;
+  text-align: center;
+  font-weight: v.$mhd-font-weight-semibold;
+  color: c.$mhd-color-text-strong;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.mhd-datepicker__nav,
+.mhd-datepicker__day,
+.mhd-datepicker__action {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: c.$mhd-color-surface-subtle;
+  }
+
+  &:focus-visible {
+    outline: 2px solid c.$mhd-color-focus;
+    outline-offset: 0;
+  }
+}
+
+.mhd-datepicker__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: v.$mhd-radius-sm;
+  color: c.$mhd-color-icon;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.mhd-datepicker__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    border: 0;
+  }
+
+  th {
+    padding: v.$mhd-space-xs 0;
+    text-align: center;
+    font-size: v.$mhd-font-size-xs;
+    font-weight: v.$mhd-font-weight-semibold;
+    color: c.$mhd-color-text-subtle;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 1px;
+    text-align: center;
+  }
+}
+
+.mhd-datepicker__day {
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border-radius: v.$mhd-radius-sm;
+  font-variant-numeric: tabular-nums;
+
+  &.is-outside {
+    color: c.$mhd-color-text-faint;
+  }
+
+  &.is-today {
+    box-shadow: inset 0 0 0 1px c.$mhd-color-primary;
+    font-weight: v.$mhd-font-weight-semibold;
+  }
+
+  &.is-selected,
+  &.is-selected:hover {
+    background: c.$mhd-color-primary;
+    color: c.$mhd-color-text-inverse;
+    font-weight: v.$mhd-font-weight-semibold;
+  }
+
+  &:disabled {
+    color: c.$mhd-color-text-disabled;
+    cursor: not-allowed;
+  }
+}
+
+.mhd-datepicker__footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: v.$mhd-space-xs;
+  padding-top: v.$mhd-space-xs;
+  border-top: 1px solid c.$mhd-color-divider;
+}
+
+.mhd-datepicker__action {
+  padding: 4px v.$mhd-space-sm;
+  border-radius: v.$mhd-radius-sm;
+  color: c.$mhd-color-accent;
+  font-weight: v.$mhd-font-weight-medium;
+}

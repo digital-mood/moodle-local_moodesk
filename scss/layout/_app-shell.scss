@@ -8,6 +8,7 @@
 
 @use '../abstracts/breakpoints' as bp;
 @use '../abstracts/colors' as c;
+@use '../abstracts/variables' as v;
 
 .moodesk-app {
   display: flex;
@@ -29,11 +30,19 @@
 
   &__content {
     flex: 1 1 auto;
-    padding: var(--mhd-space-lg);
+    box-sizing: border-box;
+    // The one page gutter (redesign 2.3). Modules no longer add an inset of
+    // their own; see $mhd-page-gutter in abstracts/_variables.scss.
+    padding: var(--mhd-space-lg) v.$mhd-page-gutter;
+    // Left-aligned cap: past it the extra width stays empty on the right, so the
+    // content never moves away from the sidebar.
+    width: 100%;
+    max-width: v.$mhd-page-max-width + 2 * v.$mhd-page-gutter;
 
     // Phones give the content every pixel they can spare.
     @include bp.mhd-respond-to('mobile') {
       padding: 8px;
+      max-width: none;
     }
   }
 

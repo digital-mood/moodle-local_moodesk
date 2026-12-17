@@ -552,6 +552,8 @@ class kb_service {
             $this->write_body($id, (int) $data->draftitemid, $record->body, $actorid, $now);
         }
 
+        \core\di::get(\core\hook\manager::class)->dispatch(new \local_moodesk\hook\kb_article_saved($id, true, $actorid));
+
         return $id;
     }
 
@@ -632,6 +634,8 @@ class kb_service {
         } catch (\Throwable $e) {
             $transaction->rollback($e);
         }
+
+        \core\di::get(\core\hook\manager::class)->dispatch(new \local_moodesk\hook\kb_article_saved($id, false, $actorid));
     }
 
     /**

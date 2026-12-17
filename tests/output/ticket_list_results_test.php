@@ -265,6 +265,27 @@ final class ticket_list_results_test extends \advanced_testcase {
         $this->assertStringContainsString('id="mhd-select-all"', $html);
     }
 
+    public function test_an_ampersand_in_a_name_is_escaped_once(): void {
+        global $DB, $OUTPUT;
+
+        $ticketid = $this->make_ticket(ticket::STATUS_OPEN);
+        $categoryid = (int) $DB->get_field('local_moodesk_ticket', 'categoryid', ['id' => $ticketid]);
+        $DB->set_field('local_moodesk_category', 'name', 'Billing & Payments', ['id' => $categoryid]);
+        $DB->set_field('local_moodesk_ticket', 'subject', 'Fees & refunds', ['id' => $ticketid]);
+        $query = ticket_list_query::from_query_string('', true);
+
+        $results = ticket_list_results::create($query, (int) get_admin()->id, true);
+        $row = $results->get_context()['tickets'][0];
+        $html = $results->render($OUTPUT);
+
+        // The context holds plain text and the template escapes it. Escaping in
+        // both places showed "&amp;" on screen.
+        $this->assertSame('Billing & Payments', $row['categoryname']);
+        $this->assertSame('Fees & refunds', $row['subject']);
+        $this->assertStringContainsString('Billing &amp; Payments', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
     public function test_the_whole_list_still_renders_around_the_partial(): void {
         global $OUTPUT;
 

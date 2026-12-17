@@ -28,15 +28,7 @@
   width: 100%;
   padding-top: v.$mhd-space-md;
   padding-bottom: v.$mhd-space-xl;
-  padding-inline: v.$mhd-page-padding-desktop;
-
-  @include bp.mhd-respond-to('wide') {
-    padding-inline: v.$mhd-page-padding-wide;
-  }
-
-  @include bp.mhd-respond-to('below-desktop') {
-    padding-inline: v.$mhd-page-padding-tablet;
-  }
+  // No inline padding: the gutter is the shell's (redesign 2.3).
 
   @include bp.mhd-respond-to('mobile') {
     padding-inline: v.$mhd-page-padding-mobile;

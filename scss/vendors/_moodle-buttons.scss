@@ -67,6 +67,18 @@
 
   .btn-outline-danger { @include btn.mhd-button-outlined-danger; }
 
+  // Moodle's icon button — a form section's collapse chevron, a dialog's close.
+  // Boost draws it as a bare glyph in a square; through the base above it was
+  // a 64px outlined box beside the heading it collapses (found in 3.4, redesign
+  // 2.4). The component already has that shape: the icon-only square, text
+  // variant.
+  .btn.btn-icon {
+    @include btn.mhd-button-text;
+    @include btn.mhd-button-icon-only('small');
+
+    border-color: transparent;
+  }
+
   // The one call that is not a straight mapping. `btn-warning` was the upgrade
   // prompt's call to action until that template moved to the component; it is
   // kept for Moodle's own warning buttons, on the same reasoning that decided

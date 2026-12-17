@@ -50,6 +50,7 @@
 //                           so it is worn alongside one (see below)
 //   .mhd-btn__icon          a leading or trailing icon slot, sized by the size
 //   .mhd-btn__label         the label slot, for buttons that truncate
+//   .mhd-btn--collapsible   label alone, folding to the icon-only shape on a phone
 //
 // A screen picks a size. A screen never sets a height, padding, font-size,
 // line-height, weight, radius, gap or icon size — that is what put twenty-eight
@@ -60,7 +61,10 @@
 
 @use 'sass:map';
 @use '../abstracts/colors' as c;
+@use '../abstracts/palette' as p;
 @use '../abstracts/variables' as v;
+@use '../abstracts/breakpoints' as bp;
+@use '../abstracts/mixins' as m;
 
 // ── Shape and M3 state tokens ────────────────────────────────────────────────
 
@@ -340,6 +344,33 @@ $default-size: 'small';
   }
 }
 
+// The collapsible shape: a labelled button that becomes the icon-only square on
+// a phone. Phase 2.2 gave the "New <entity>" actions their label back; below the
+// mobile breakpoint the page title needs the width more than the label does, so
+// the label is hidden — but stays in the markup, which keeps it the accessible
+// name — and the button takes the same square the icon-only shape has. Only
+// the default size is folded: a collapsible button lives in the page header,
+// where every action is the default size. Emitted after the per-size block so
+// an explicit `.mhd-btn--small` cannot restore the label's padding.
+// Above the phone step the label stands alone: the Figma redesign page draws
+// "New ticket" as text only, and the glyph is what the label folds INTO, not
+// something it carries. The icon is in the markup for the phone.
+@media (min-width: bp.$mhd-bp-mobile) {
+  .mhd-btn.mhd-btn--collapsible .mhd-btn__icon {
+    display: none;
+  }
+}
+
+@include bp.mhd-respond-to('mobile') {
+  .mhd-btn.mhd-btn--collapsible {
+    @include mhd-button-icon-only($default-size);
+
+    .mhd-btn__label {
+      @include m.mhd-sr-only;
+    }
+  }
+}
+
 // A finger is not a mouse pointer. The small icon button is a 40px container,
 // which clears WCAG 2.2's 24px target minimum but sits under the 44-48px that
 // both Apple and Material ask for on a touch screen — and a table's action
@@ -384,7 +415,7 @@ $default-size: 'small';
     &.mhd-btn--filled,
     &.mhd-btn--tonal,
     &.mhd-btn--danger {
-      background-color: rgba(c.$mhd-color-text, $disabled-container-opacity);
+      background-color: c.tint('mhd-color-text', $disabled-container-opacity);
       color: c.$mhd-color-text;
     }
   }

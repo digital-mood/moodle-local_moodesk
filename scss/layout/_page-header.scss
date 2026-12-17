@@ -154,7 +154,7 @@
 .mhd-page-header__description {
   margin: v.$mhd-space-xs 0 0;
   font-size: var(--mhd-font-size-md, 0.9375rem);
-  color: var(--mhd-color-text-muted, #{c.$mhd-color-text-muted});
+  color: c.$mhd-color-text-muted;
   // Prose stops being readable somewhere past 75 characters, and the shell's
   // content area is wider than that on a desk.
   max-width: 72ch;

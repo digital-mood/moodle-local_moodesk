@@ -1,9 +1,18 @@
 // =============================================================================
 // components/_cards.scss
-// Base card shell used by ticket rows in mobile/tablet view.
-// On desktop, the same .mhd-ticket-row element renders as a horizontal flex row.
-// On mobile, CSS transforms it into a card via _ticket-list.scss breakpoints.
-// This file provides reusable card-shell utility for future modules.
+//
+// The one card (redesign 2.5, as in every frame of the Figma redesign page):
+// surface, a 1px border in the border role, a 12px radius, and NO shadow. A
+// shadow says "this floats above the page", which is true of a menu, a drawer,
+// a toast or a dialog and of nothing that sits in the page's flow, so in-flow
+// cards are flat and overlays keep theirs.
+//
+//   .mhd-card          the card
+//   .mhd-card__body    its padding, for a card with no layout of its own
+//
+// It replaces Bootstrap's `.card` / `.card-body` in the product's templates
+// (tests/output/card_markup_test.php keeps it that way). Unscoped, like
+// `.mhd-card-shell`, so it renders the same wherever a template is printed.
 // =============================================================================
 
 @use '../abstracts/variables' as v;
@@ -11,13 +20,25 @@
 
 .mhd-card-shell {
   background: c.$mhd-color-surface;
-  border: 1px solid c.$mhd-color-divider-soft;
+  border: 1px solid c.$mhd-color-border;
   border-radius: v.$mhd-radius-card;
-  box-shadow: v.$mhd-shadow-card;
-  transition: box-shadow v.$mhd-transition-fast, background-color v.$mhd-transition-fast;
+  transition: border-color v.$mhd-transition-fast, background-color v.$mhd-transition-fast;
 
+  // Flat at rest and under the pointer: the border answers the hover, not a
+  // shadow (2.5).
   &:hover,
   &:focus-within {
-    box-shadow: v.$mhd-shadow-card-hover;
+    border-color: c.$mhd-color-border-strong;
   }
+}
+
+.mhd-card {
+  min-width: 0;
+  background: c.$mhd-color-surface;
+  border: 1px solid c.$mhd-color-border;
+  border-radius: v.$mhd-radius-card;
+}
+
+.mhd-card__body {
+  padding: v.$mhd-space-md;
 }

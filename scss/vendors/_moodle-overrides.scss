@@ -7,6 +7,8 @@
 // Document the reason for each override.
 // =============================================================================
 
+@use '../abstracts/colors' as c;
+
 // Moodle's admin layout adds bottom padding to .main-inner that can create
 // excessive whitespace below the ticket list on the admin page layout.
 // Scope this override tightly to only the plugin's admin pages.
@@ -17,5 +19,24 @@
   // This prevents a large empty area below the ticket list.
   #page-content {
     padding-bottom: 0;
+  }
+}
+
+// Bootstrap's form controls inside the shell take mooDesk's field colours, the
+// same as the filter dropdowns and date fields (layout/_filters.scss): surface,
+// strong border, body text. Without this a `.form-control` outside a moodleform
+// (the date fields of Reports, KB analytics and Agent supervision) reads
+// Bootstrap's own `--bs-body-bg`, which in Boost's dark mode is a different
+// grey from every mooDesk control beside it (roadmap 3.4, O2).
+.moodesk-app {
+  :is(.form-control, .custom-select, .form-select) {
+    background-color: c.$mhd-color-surface;
+    color: c.$mhd-color-text;
+
+    // Only at rest: a focused or invalid field keeps the border its own rule
+    // gives it.
+    &:not(:focus):not(.is-invalid) {
+      border-color: c.$mhd-color-border-strong;
+    }
   }
 }

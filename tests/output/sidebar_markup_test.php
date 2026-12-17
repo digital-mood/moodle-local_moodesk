@@ -35,9 +35,10 @@ namespace local_moodesk\output;
  * could not see it, because the context was right the whole time.
  *
  * The footer is also the one part of the sidebar that must render for everyone.
- * Settings is gated on local/moodesk:managesettings, so an agent without it
- * exports an empty `footeritems`; while the footer was wrapped in that array's
- * own section, those users lost the way back to Moodle along with it.
+ * Until 3.4 it also held Settings, which is gated on
+ * local/moodesk:managesettings; while the footer was wrapped in that list's own
+ * section, agents without the capability lost the way back to Moodle with it.
+ * Settings is an item of System now, and the footer holds only the way back.
  *
  * @coversNothing
  */
@@ -143,16 +144,15 @@ final class sidebar_markup_test extends \advanced_testcase {
     }
 
     /**
-     * Settings follows "Return to Moodle", and shares its list.
+     * The footer holds the way back to Moodle and nothing else.
+     *
+     * Settings left it in 3.4 for the System section, as in the Figma redesign
+     * page. A second link here would be a second copy of an item already in the
+     * navigation.
      */
-    public function test_the_footer_keeps_return_above_settings(): void {
+    public function test_the_footer_holds_only_the_way_back(): void {
         $context = $this->shell_context();
         $xpath   = $this->xpath($context);
-
-        $this->assertNotEmpty(
-            $context['footeritems'],
-            'An admin must export Settings, or this test proves nothing.'
-        );
 
         $links = $xpath->query(
             "//div[{$this->has_class('moodesk-app__sidebar-footer')}]//li/a/@href"
@@ -162,36 +162,7 @@ final class sidebar_markup_test extends \advanced_testcase {
             $hrefs[] = $href->value;
         }
 
-        $this->assertSame(
-            [$context['returnurl'], $context['footeritems'][0]['url']],
-            $hrefs,
-            'The footer must list "Return to Moodle" first and Settings after it.'
-        );
-    }
-
-    /**
-     * Without Settings there is still a footer, and the way back is still in it.
-     *
-     * This is the regression the capability gate hides: every context test in
-     * the suite runs as an admin, and an admin always has Settings.
-     */
-    public function test_the_footer_renders_for_a_user_without_settings(): void {
-        $context = $this->shell_context();
-        $context['footeritems'] = [];
-
-        $xpath = $this->xpath($context);
-
-        $footer = $xpath->query("//div[{$this->has_class('moodesk-app__sidebar-footer')}]");
-        $this->assertSame(
-            1,
-            $footer->length,
-            'The footer must render even when the user cannot reach Settings.'
-        );
-
-        $links = $xpath->query(
-            "//div[{$this->has_class('moodesk-app__sidebar-footer')}]//a[@href='{$context['returnurl']}']"
-        );
-        $this->assertSame(1, $links->length, 'The way back to Moodle must survive an empty footer list.');
+        $this->assertSame([$context['returnurl']], $hrefs, 'The footer must hold "Return to Moodle" alone.');
     }
 
     /**

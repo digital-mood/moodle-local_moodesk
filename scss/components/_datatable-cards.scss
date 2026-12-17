@@ -21,6 +21,30 @@
   background: transparent;
   overflow: visible;
 
+  // A toolbar or a count that sits inside the panel on desktop (redesign 2.6)
+  // goes back to being a band above and a line below the stack: with no frame
+  // around the cards, an inset and a divider would be lines around nothing.
+  > .mhd-table-toolbar {
+    margin-bottom: v.$mhd-space-md;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  > .mhd-datatable-footer {
+    padding: v.$mhd-space-sm 0 0;
+    border-top: 0;
+  }
+
+  // A card has room for every value of a multi-value cell, and a touch screen
+  // has no hover to read the count's title: list them all.
+  .mhd-datatable .mhd-value--extra {
+    display: inline-flex;
+  }
+
+  .mhd-datatable .mhd-more {
+    display: none;
+  }
+
   // Plain selectors throughout, on purpose. The base rules these replace are
   // written with `:where()` and weigh nothing, so this wins wherever it is
   // included — and a module's own rules, written after the `@include`, win over

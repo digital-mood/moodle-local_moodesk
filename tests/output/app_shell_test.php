@@ -121,22 +121,30 @@ final class app_shell_test extends \advanced_testcase {
         $ctx = (new app_shell('', 'dashboard'))->export_for_template($this->renderer());
 
         $groupkeys = array_column($ctx['navgroups'], 'key');
-        $this->assertSame(['operation', 'administration', 'system'], $groupkeys);
+        $this->assertSame(['support', 'knowledge', 'manage', 'system'], $groupkeys);
         foreach ($ctx['navgroups'] as $group) {
             $this->assertNotSame('', $group['label'], "Group {$group['key']} must have a label.");
             $this->assertNotEmpty($group['items'], "Group {$group['key']} must have items for an admin.");
         }
     }
 
-    public function test_settings_is_pinned_to_footer_not_nav(): void {
+    /**
+     * Settings is the last item of System, as in the Figma redesign page (3.4).
+     */
+    public function test_settings_is_the_last_item_of_system(): void {
         $this->setAdminUser();
         $ctx = (new app_shell('', 'dashboard'))->export_for_template($this->renderer());
 
-        $navkeys = array_column($this->flatten_nav($ctx), 'key');
-        $footerkeys = array_column($ctx['footeritems'], 'key');
-
-        $this->assertNotContains('settings', $navkeys, 'Settings must not be in the main nav.');
-        $this->assertContains('settings', $footerkeys, 'Settings must be pinned to the footer.');
+        $system = null;
+        foreach ($ctx['navgroups'] as $group) {
+            if ($group['key'] === 'system') {
+                $system = $group;
+            }
+        }
+        $this->assertNotNull($system, 'An admin sees the System section.');
+        $keys = array_column($system['items'], 'key');
+        $this->assertSame('settings', end($keys), 'Settings closes the System section.');
+        $this->assertArrayNotHasKey('footeritems', $ctx, 'Nothing but "Return to Moodle" is pinned to the footer.');
     }
 
     public function test_user_block_has_identity_and_logout(): void {

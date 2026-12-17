@@ -190,8 +190,9 @@ final class navigation_service_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $valid = [
-            nav_item::GROUP_OPERATION,
-            nav_item::GROUP_ADMINISTRATION,
+            nav_item::GROUP_SUPPORT,
+            nav_item::GROUP_KNOWLEDGE,
+            nav_item::GROUP_MANAGE,
             nav_item::GROUP_SYSTEM,
         ];
         foreach (navigation_service::get_catalogue() as $item) {
@@ -236,8 +237,9 @@ final class navigation_service_test extends \advanced_testcase {
     /* ── KB-02: the Articles entry ───────────────────────────────────────────── */
 
     /**
-     * Articles sits right after Categories under Administration: the articles
-     * are filed under that taxonomy (roadmap decision, 2026-09-12).
+     * Articles is in the Knowledge section (redesign 2.1). In the catalogue it
+     * still comes right after Categories, the taxonomy the articles are filed
+     * under; the sidebar shows it after Knowledge base.
      */
     public function test_articles_follows_categories(): void {
         $this->setAdminUser();
@@ -255,7 +257,7 @@ final class navigation_service_test extends \advanced_testcase {
             navigation_service::get_catalogue(),
             static fn(nav_item $i): bool => $i->key === 'kb'
         ))[0];
-        $this->assertSame(nav_item::GROUP_ADMINISTRATION, $kb->group);
+        $this->assertSame(nav_item::GROUP_KNOWLEDGE, $kb->group);
         $this->assertStringEndsWith('/local/moodesk/kb_articles.php', $kb->url->out(false));
     }
 
@@ -314,10 +316,10 @@ final class navigation_service_test extends \advanced_testcase {
     }
 
     /**
-     * Knowledge sits in Operation right after Dashboard, for anyone with
-     * :viewkb — a plain user included — and goes with kb_enabled.
+     * Knowledge base sits in the Knowledge section right after Dashboard, for
+     * anyone with :viewkb — a plain user included — and goes with kb_enabled.
      */
-    public function test_knowledge_is_operation_for_every_reader(): void {
+    public function test_knowledge_is_in_the_knowledge_section_for_every_reader(): void {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
@@ -325,10 +327,64 @@ final class navigation_service_test extends \advanced_testcase {
         $keys  = $this->keys($items);
         $this->assertSame(['tickets', 'dashboard', 'knowledge'], $keys);
         $knowledge = $items[2];
-        $this->assertSame(nav_item::GROUP_OPERATION, $knowledge->group);
+        $this->assertSame(nav_item::GROUP_KNOWLEDGE, $knowledge->group);
         $this->assertStringEndsWith('/local/moodesk/kb.php', $knowledge->url->out(false));
 
         set_config('kb_enabled', 0, 'local_moodesk');
         $this->assertNotContains('knowledge', $this->keys(navigation_service::get_catalogue()));
+    }
+
+    /* ── Redesign 2.1: the four sidebar sections ───────────────────────────── */
+
+    /**
+     * Every section a 3.4 node can carry is kept as it is.
+     */
+    public function test_shell_group_keeps_the_current_sections(): void {
+        foreach ([nav_item::GROUP_SUPPORT, nav_item::GROUP_KNOWLEDGE, nav_item::GROUP_MANAGE, nav_item::GROUP_SYSTEM] as $group) {
+            $this->assertSame($group, navigation_service::shell_group($this->node('departments', $group)));
+        }
+    }
+
+    /**
+     * An add-on built for 3.3 sends the old sections: they map by key, so its
+     * entries land where the 3.4 add-on puts them.
+     *
+     * @dataProvider legacy_group_provider
+     * @param string $key
+     * @param string $legacygroup
+     * @param string $expected
+     */
+    public function test_shell_group_maps_the_sections_of_3_3(string $key, string $legacygroup, string $expected): void {
+        $this->assertSame($expected, navigation_service::shell_group($this->node($key, $legacygroup)));
+    }
+
+    /**
+     * Entries of the base and the add-on as 3.3 grouped them, and where they go now.
+     *
+     * @return array<string, string[]>
+     */
+    public static function legacy_group_provider(): array {
+        return [
+            'tickets'     => ['tickets', nav_item::GROUP_OPERATION, nav_item::GROUP_SUPPORT],
+            'knowledge'   => ['knowledge', nav_item::GROUP_OPERATION, nav_item::GROUP_KNOWLEDGE],
+            'articles'    => ['kb', nav_item::GROUP_ADMINISTRATION, nav_item::GROUP_KNOWLEDGE],
+            'teams'       => ['teams', nav_item::GROUP_ADMINISTRATION, nav_item::GROUP_MANAGE],
+            'apitokens'   => ['apitokens', nav_item::GROUP_ADMINISTRATION, nav_item::GROUP_MANAGE],
+            'reports'     => ['reports', nav_item::GROUP_SYSTEM, nav_item::GROUP_SUPPORT],
+            'license'     => ['license', nav_item::GROUP_SYSTEM, nav_item::GROUP_SYSTEM],
+            'unknown'     => ['something', 'nonsense', nav_item::GROUP_SUPPORT],
+            'ungrouped'   => ['something', '', nav_item::GROUP_SUPPORT],
+        ];
+    }
+
+    /**
+     * A bare node for the shell_group() tests.
+     *
+     * @param string $key
+     * @param string $group
+     * @return nav_item
+     */
+    private function node(string $key, string $group): nav_item {
+        return new nav_item($key, $key, new \moodle_url('/local/moodesk/index.php'), 'tickets', [], false, $group);
     }
 }

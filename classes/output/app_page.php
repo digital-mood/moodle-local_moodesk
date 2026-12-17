@@ -76,6 +76,9 @@ class app_page {
             'init',
             ['local_moodesk_sidebar_collapsed']
         );
+        // Own mooDesk calendar for every date field in the shell (roadmap
+        // 3.4): the browser's picker cannot be styled to match the dropdowns.
+        $this->page->requires->js_call_amd('local_moodesk/datepicker', 'init');
     }
 
     /**

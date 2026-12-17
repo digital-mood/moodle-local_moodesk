@@ -65,7 +65,7 @@ class set_ticket_category extends ticket_property_base {
             $service->set_category($ticketid, $p['categoryid'], $userid);
 
             $name = $DB->get_field('local_moodesk_category', 'name', ['id' => $p['categoryid']]) ?: '';
-            return ['categoryid' => $p['categoryid'], 'categoryname' => format_string($name)];
+            return ['categoryid' => $p['categoryid'], 'categoryname' => format_string($name, true, ['escape' => false])];
         });
     }
 

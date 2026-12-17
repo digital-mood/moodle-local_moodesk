@@ -69,7 +69,7 @@ class set_ticket_department extends ticket_property_base {
             if ($departmentid) {
                 $name = $DB->get_field('local_moodesk_department', 'name', ['id' => $departmentid]) ?: '';
             }
-            return ['departmentid' => $departmentid, 'departmentname' => format_string($name)];
+            return ['departmentid' => $departmentid, 'departmentname' => format_string($name, true, ['escape' => false])];
         });
     }
 

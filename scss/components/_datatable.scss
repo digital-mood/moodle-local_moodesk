@@ -130,6 +130,27 @@
   padding: v.$mhd-datatable-cell-pad-x;
 }
 
+// ── Toolbar and count inside the panel ───────────────────────────────────────
+// The Figma redesign (Agents frame, 2.6) draws a list as one card: the filters
+// across its top, the header row, the rows, and "Showing 9 of 9 agents" along
+// its foot. A `.mhd-table-toolbar` placed inside the surface becomes that top
+// band; `.mhd-datatable-footer` is the foot. The surface's `overflow: hidden`
+// is fine for the toolbar because its filters are native selects; a toolbar
+// with dropdown panels of its own stays outside the surface.
+
+.mhd-datatable-surface > .mhd-table-toolbar {
+  margin-bottom: 0;
+  padding: v.$mhd-space-sm v.$mhd-datatable-cell-pad-x;
+  border-bottom: 1px solid c.$mhd-color-border;
+}
+
+.mhd-datatable-footer {
+  padding: v.$mhd-space-sm v.$mhd-datatable-cell-pad-x;
+  border-top: 1px solid c.$mhd-color-border;
+  font-size: v.$mhd-font-size-sm;
+  color: c.$mhd-color-text-muted;
+}
+
 // ── The scrollport ───────────────────────────────────────────────────────────
 // A table that cannot fit is a table whose last columns simply are not there.
 // Letting it keep its width and scroll inside the panel is the one treatment
@@ -339,6 +360,23 @@
   flex-wrap: wrap;
   align-items: center;
   gap: v.$mhd-space-xs;
+}
+
+// "+N" after the first value of a multi-value cell (redesign 2.6, as the Figma
+// Agents frame draws a second department). Plain muted text, not a pill: it is
+// a count of what is left out, not one more value. The names it stands for are
+// in its title and, for a screen reader, in a visually hidden sentence.
+.mhd-more {
+  flex: 0 0 auto;
+  font-size: v.$mhd-font-size-xs;
+  color: c.$mhd-color-text-muted;
+  white-space: nowrap;
+}
+
+// In the table the values after the first stand down for the count; the card
+// form (components/_datatable-cards.scss) brings them back and drops the count.
+.mhd-datatable .mhd-value--extra {
+  display: none;
 }
 
 // The controls themselves sit in a flex row rather than carrying margins of

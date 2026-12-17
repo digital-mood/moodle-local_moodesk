@@ -11,8 +11,10 @@
 // Everything is scoped under `.moodesk-app`, so legacy mode is untouched.
 // =============================================================================
 
+@use '../abstracts/colors' as c;
 @use '../abstracts/variables' as v;
 @use 'moodleform' as mf;
+@use 'button' as btn;
 
 .moodesk-app {
   .mform {
@@ -103,6 +105,28 @@
 }
 
 // =============================================================================
+// Room for the sticky form footer (redesign 2.4)
+// =============================================================================
+// The footer covers the bottom of the window while a form is taller than it.
+// Whatever the browser scrolls into view — the field focus moves to, an element
+// a click lands on — is scrolled to the bottom edge of the window by default,
+// which is exactly under the footer (WCAG 2.4.11, focus not obscured). The
+// scroll padding moves that edge up by the footer's height. Scoped to pages
+// whose form has the footer, so nothing else scrolls differently.
+html:has(.moodesk-app .moodesk-form-card #fgroup_id_buttonar) {
+  scroll-padding-bottom: v.$mhd-form-footer-clearance;
+}
+
+// Behat runs: the footer is not sticky, as Boost does for its own sticky footer
+// (`body.behat-site .stickyfooter`, theme/boost/scss/moodle/debug.scss). The
+// WebDriver clicks an element that is already in the window without scrolling
+// it, so a field near the bottom of a form sat under the footer and the click
+// landed on Save instead.
+body.behat-site .moodesk-app .moodesk-form-card #fgroup_id_buttonar {
+  position: static;
+}
+
+// =============================================================================
 // Product form page — header + card wrapper for the showcase forms (submit /
 // reply). The page wraps Moodle's $form->render() output verbatim in a product
 // card; everything below RESTYLES Moodle's moodleform markup (no markup
@@ -114,8 +138,10 @@
 
 .moodesk-app {
 
+  // One column of 720px on every form page (2.4, the Figma "New department"
+  // frame). See $mhd-form-page-width in abstracts/_variables.scss.
   .moodesk-form-page {
-    max-width: 880px;
+    max-width: v.$mhd-form-page-width;
   }
 
   // The head of a form page — `__head` / `__title` / `__subtitle` — used to be
@@ -123,18 +149,22 @@
   // layout/_page-header.scss now, like every other screen's. What stays in this
   // file is the form: the page's width, and the card the moodleform sits in.
 
-  // ── The card hosting the moodleform ─────────────────────────────────────────
+  // ── The cards a moodleform is laid out in (redesign 2.4) ────────────────────
+  // As drawn in the Figma "New department" frame: a form is a column of CARDS,
+  // not one card. The fields before the first header are one card, each header
+  // section is another, and Save / Cancel sit in a card of their own at the end,
+  // 16px apart. `.moodesk-form-card` is therefore only the frame now: no
+  // background, no border, no overflow rule — the last one matters, because
+  // any `overflow` other than `visible` on an ancestor makes the sticky footer
+  // stick to that ancestor instead of the window.
+  //
+  // moodleform does not wrap the fields before its first header in anything,
+  // so that first card is drawn on the fields themselves: every direct child of
+  // the form that is not a section, the footer, the Required legend or one of
+  // moodleform's own helpers carries the card's surface and side borders, the
+  // first of them its top edge and the last its bottom edge.
   .moodesk-form-card {
-    background: var(--mhd-color-surface);
-    border: 1px solid var(--mhd-color-border);
-    border-radius: var(--mhd-radius-lg);
-    box-shadow: var(--mhd-shadow-card);
-    overflow: hidden;
-
-    // The card is the frame now — neutralise Moodle's fieldset chrome. The
-    // card carries the form's padding so the action bar below can bleed back
-    // out to the card's own edges.
-    @include mf.mhd-moodleform-reset(var(--mhd-space-lg));
+    @include mf.mhd-moodleform-reset(0);
 
     // ── Vertical layout: label on top, control full width ──
     // The shared reset. This screen used to carry a copy of it that had fallen
@@ -155,26 +185,52 @@
       max-width: 100%;
     }
 
-    // Custom-field section header → quiet divider subheading.
-    .mform .fheader {
-      margin: var(--mhd-space-md) 0 var(--mhd-space-sm);
-      padding-top: var(--mhd-space-md);
-      border-top: 1px solid var(--mhd-color-border);
-      font-size: var(--mhd-font-size-md);
-      font-weight: var(--mhd-font-weight-semibold);
-      color: var(--mhd-color-text);
+    // ── The card of the fields before the first header ──
+    .mform > :not(fieldset):not(#fgroup_id_buttonar):not(.fdescription):not(.collapsible-actions):not([style*='display: none']) {
+      margin-bottom: 0 !important; // Moodle's `.mb-3` utility: the gap would show the page between rows.
+      padding: 0 var(--mhd-space-md) var(--mhd-space-md);
+      background: var(--mhd-color-surface);
+      border-inline: 1px solid var(--mhd-color-border);
     }
 
-    // ── A section header → a quiet divider subheading ──
-    // moodleform opens a new `<fieldset>` at every `header` element. The first
-    // one a form emits carries no header at all (`<fieldset class="hidden">`,
-    // lib/formslib.php) and needs no rule; the ones that follow are a section
-    // break and read as one. Same treatment the drawer gives them, so a form
-    // with sections looks the same on a page as it does in a panel.
-    .mform > fieldset.collapsible {
-      margin-top: var(--mhd-space-md);
+    .mform > :is([style*='display: none'], .collapsible-actions) + :not(fieldset):not(#fgroup_id_buttonar):not(.fdescription):not(.collapsible-actions):not([style*='display: none']) {
       padding-top: var(--mhd-space-md);
       border-top: 1px solid var(--mhd-color-border);
+      border-start-start-radius: var(--mhd-radius-lg);
+      border-start-end-radius: var(--mhd-radius-lg);
+    }
+
+    .mform > :not(fieldset):not(#fgroup_id_buttonar):not(.fdescription):not(.collapsible-actions):not([style*='display: none']):has(+ :is(fieldset, #fgroup_id_buttonar, .fdescription)) {
+      border-bottom: 1px solid var(--mhd-color-border);
+      border-end-start-radius: var(--mhd-radius-lg);
+      border-end-end-radius: var(--mhd-radius-lg);
+    }
+
+    // "Collapse all", above the cards rather than inside the first one.
+    .mform > .collapsible-actions {
+      margin-bottom: var(--mhd-space-sm);
+    }
+
+    // ── A header section: a card of its own ──
+    // moodleform opens a new `<fieldset>` at every `header` element.
+    .mform > fieldset.collapsible {
+      margin-top: var(--mhd-space-md);
+      padding: var(--mhd-space-md);
+      background: var(--mhd-color-surface);
+      border: 1px solid var(--mhd-color-border);
+      border-radius: var(--mhd-radius-lg);
+    }
+
+    .mform > fieldset.collapsible:first-of-type {
+      margin-top: 0;
+    }
+
+    .mform > :is(:not(fieldset):not(#fgroup_id_buttonar):not(.fdescription):not(.collapsible-actions):not([style*='display: none'])) ~ fieldset.collapsible:first-of-type {
+      margin-top: var(--mhd-space-md);
+    }
+
+    .mform > fieldset .fcontainer > .fitem:last-child {
+      margin-bottom: 0 !important; // Moodle's `.mb-3` utility.
     }
 
     .mform > fieldset h3 {
@@ -226,14 +282,38 @@
       background: var(--mhd-color-surface-muted);
     }
 
-    // ── Action buttons → a clear card footer ──
-    // Full-bleed to the card edges (the .mform padding is the only horizontal
-    // padding between here and the card border).
+    // ── Save / Cancel: the last card, and it stays in reach (redesign 2.4) ──
+    // Cancel as a text button to the left of the primary, as in the Figma
+    // frame; Moodle prints them the other way round, so the row is reversed.
+    // Sticky to the bottom of the window while the form is taller than it, so
+    // a long form never has to be scrolled to its end to be saved.
+    //
+    // The form is a flex column so the footer can be its LAST row: moodleform
+    // prints the "Required" legend after the buttons, which would otherwise
+    // sit below the footer and scroll away under it.
+    .mform {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mform > .fdescription.required {
+      order: 1;
+      margin-top: var(--mhd-space-sm);
+      font-size: var(--mhd-font-size-sm);
+      color: var(--mhd-color-text-muted);
+    }
+
     #fgroup_id_buttonar {
-      margin: var(--mhd-space-lg) calc(-1 * var(--mhd-space-lg)) calc(-1 * var(--mhd-space-lg));
-      padding: var(--mhd-space-md) var(--mhd-space-lg);
-      background: var(--mhd-color-surface-muted);
-      border-top: 1px solid var(--mhd-color-border);
+      order: 2;
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      margin: var(--mhd-space-md) 0 0;
+      margin-bottom: 0 !important; // Moodle's `.mb-3` utility.
+      padding: var(--mhd-space-md);
+      background: var(--mhd-color-surface);
+      border: 1px solid var(--mhd-color-border);
+      border-radius: var(--mhd-radius-lg);
     }
 
     #fgroup_id_buttonar > .col-form-label {
@@ -245,23 +325,49 @@
       flex: 0 0 100%;
       max-width: 100%;
       width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      gap: var(--mhd-space-sm);
       margin: 0;
     }
 
-    // Cancel reads as a quiet secondary next to the brand primary.
-    #fgroup_id_buttonar .btn-secondary {
-      background: transparent;
-      border-color: var(--mhd-color-border-strong);
-      color: var(--mhd-color-text);
+    // The row is the group's inner `.d-flex`, two levels down. Reversed, so
+    // `flex-start` is the right-hand end. Each button is its own `.fitem` with
+    // Moodle's `mb-3`, which would leave the footer lopsided.
+    #fgroup_id_buttonar .felement .d-flex {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+      gap: var(--mhd-space-sm);
+    }
 
-      &:hover,
-      &:focus {
-        background: var(--mhd-color-surface);
-        border-color: var(--mhd-color-text-muted);
-      }
+    #fgroup_id_buttonar .felement .fitem {
+      margin-bottom: 0 !important; // Moodle's `.mb-3` utility.
+    }
+
+    #fgroup_id_buttonar .invalid-feedback:empty {
+      display: none;
+    }
+
+    // ── Inline errors (redesign 2.4) ──
+    // Moodle renders a failed field's message under the control. Same treatment
+    // as the new-ticket drawer: the box turns red and stays red under focus,
+    // which Moodle moves to the first failed field, and the message is small,
+    // red and close to the control it is about.
+    .is-invalid,
+    .form-control.is-invalid,
+    .is-invalid:focus,
+    .form-control.is-invalid:focus {
+      border-color: c.$mhd-color-danger;
+    }
+
+    .fitem .invalid-feedback {
+      margin-top: var(--mhd-space-xs, 4px);
+      font-size: var(--mhd-font-size-sm);
+      color: c.$mhd-color-danger-text;
+    }
+
+    // Cancel is a text button beside the primary (Figma "New department").
+    #fgroup_id_buttonar .btn-secondary {
+      @include btn.mhd-button-text;
+
+      border-color: transparent;
     }
   }
 }

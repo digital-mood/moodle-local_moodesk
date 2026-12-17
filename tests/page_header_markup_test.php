@@ -300,16 +300,47 @@ final class page_header_markup_test extends \advanced_testcase {
     }
 
     /**
-     * A "New <entity>" action is the plus glyph alone, and keeps its label as
-     * its accessible name.
+     * A "New <entity>" action shows the plus glyph and its label, and folds to
+     * the glyph alone on a phone (redesign phase 2.2).
      */
-    public function test_a_create_action_is_icon_only_and_keeps_its_label(): void {
+    public function test_a_create_action_is_labelled_and_collapsible(): void {
         $action = header_action::create_new('New department', new \moodle_url('/local/moodesk/department_edit.php'));
         $export = $action->export('filled');
 
-        $this->assertTrue($export['icononly'], 'A create action renders icon-only.');
+        $this->assertFalse($export['icononly'], 'A create action shows its label.');
+        $this->assertTrue($export['collapsible'], 'A create action folds to its icon on a phone.');
         $this->assertSame(header_action::ICON_PLUS, $export['icon']);
-        $this->assertSame('New department', $export['label'], 'The label survives as the accessible name.');
+        $this->assertSame('New department', $export['label']);
+    }
+
+    /**
+     * A collapsible action keeps its label in the markup when it folds.
+     *
+     * The label sits in `.mhd-btn__label`, which the phone rule hides visually
+     * but leaves in the accessibility tree, and the title repeats it for a
+     * pointer that hovers over the folded square.
+     */
+    public function test_a_collapsible_action_keeps_its_label_in_the_markup(): void {
+        global $OUTPUT;
+
+        $html = $OUTPUT->render_from_template(
+            'local_moodesk/page_header_action',
+            header_action::create_new('New department', new \moodle_url('/local/moodesk/department_edit.php'))
+                ->export('filled')
+        );
+
+        $this->assertStringContainsString('mhd-btn--collapsible', $html);
+        $this->assertStringNotContainsString('mhd-btn--icon', $html);
+        $this->assertStringContainsString('<span class="mhd-btn__label">New department</span>', $html);
+        $this->assertStringContainsString('title="New department"', $html);
+    }
+
+    /**
+     * A collapsible action without an icon would fold to nothing.
+     */
+    public function test_a_collapsible_action_needs_an_icon(): void {
+        $this->expectException(\coding_exception::class);
+        new header_action('Export', new \moodle_url('/local/moodesk/export.php'), null, [], false, null, false, true);
     }
 
     /**

@@ -115,6 +115,11 @@ class edition_service {
         // Same rule as above — registered before anything asks for it.
         'kb_multilingual'      => self::EDITION_PRO,
 
+        // Translations drafted by DeepL into the site's other languages (3.4).
+        // Builds on kb_multilingual: each translation is a draft row of the
+        // article's group, for a person to approve, edit or discard.
+        'kb_machine_translation' => self::EDITION_PRO,
+
         // The "Was this article helpful?" control on the article page and the vote it
         // stores (KB-07). The control is hidden and the write refused below
         // Pro; existing votes are kept through a downgrade.

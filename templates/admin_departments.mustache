@@ -175,14 +175,14 @@
                 and still cannot place it. Nothing else in the row says what
                 these do. }}
             <div class="mhd-action-group">
-              <a href="{{editurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon"
+              <a href="{{editurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon mhd-btn--xsmall"
                  aria-label="{{#str}} dept_edit_heading, local_moodesk {{/str}}"
                  title="{{#str}} dept_edit_heading, local_moodesk {{/str}}">
                 <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
                   <use href="#mhd-icon-edit"></use>
                 </svg>
               </a>
-              <a href="{{membersurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon"
+              <a href="{{membersurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon mhd-btn--xsmall"
                  aria-label="{{#str}} department_members, local_moodesk {{/str}}"
                  title="{{#str}} department_members, local_moodesk {{/str}}">
                 <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
@@ -197,7 +197,7 @@
                 <input type="hidden" name="action"  value="toggle">
                 <input type="hidden" name="deptid"  value="{{id}}">
                 <input type="hidden" name="sesskey" value="{{sesskey}}">
-                <button type="submit" class="mhd-btn mhd-btn--outlined mhd-btn--icon"
+                <button type="submit" class="mhd-btn mhd-btn--outlined mhd-btn--icon mhd-btn--xsmall"
                         aria-label="{{togglelabel}}" title="{{togglelabel}}">
                   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
                     <use href="{{#isactive}}#mhd-icon-archive{{/isactive}}{{^isactive}}#mhd-icon-restore{{/isactive}}"></use>

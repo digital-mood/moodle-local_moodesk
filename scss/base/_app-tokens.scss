@@ -14,62 +14,31 @@
 // ZERO effect on legacy screens — F1 is visually inert and fully reversible.
 //
 // SOURCE OF TRUTH: values come from the SCSS tokens in abstracts/ so there is
-// one place to change them. Raw hex lives only in abstracts/_colors.scss.
+// one place to change them. Raw hex lives only in abstracts/_palette.scss.
 // =============================================================================
 
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
+@use '../abstracts/palette' as p;
 @use '../abstracts/colors' as c;
 @use '../abstracts/variables' as v;
 
 .moodesk-app {
-  // ── Color: brand / primary ────────────────────────────────────────────────
-  --mhd-color-primary:        #{c.$mhd-color-primary};
-  --mhd-color-primary-strong: #{c.$mhd-color-primary-strong};
-  --mhd-color-primary-soft:   #{c.$mhd-color-primary-soft};
-
-  // ── Color: surfaces ───────────────────────────────────────────────────────
-  --mhd-color-canvas:         #{c.$mhd-color-canvas};
-  --mhd-color-surface:        #{c.$mhd-color-surface};
-  --mhd-color-surface-muted:  #{c.$mhd-color-surface-muted};
-
-  // ── Color: text ───────────────────────────────────────────────────────────
-  // `text` is the body; `text-strong` is for titles and values.
-  --mhd-color-text:             #{c.$mhd-color-text};
-  --mhd-color-text-strong:      #{c.$mhd-color-text-strong};
-  --mhd-color-text-secondary:   #{c.$mhd-color-text-secondary};
-  --mhd-color-text-muted:       #{c.$mhd-color-text-muted};
-  --mhd-color-text-placeholder: #{c.$mhd-color-text-placeholder};
-  --mhd-color-text-inverse:     #{c.$mhd-color-text-inverse};
-
-  // ── Color: icons ──────────────────────────────────────────────────────────
-  --mhd-color-icon:        #{c.$mhd-color-icon};
-  --mhd-color-icon-muted:  #{c.$mhd-color-icon-muted};
-  --mhd-color-icon-danger: #{c.$mhd-color-icon-danger};
-
-  // ── Color: borders ────────────────────────────────────────────────────────
-  --mhd-color-border:         #{c.$mhd-color-border};
-  --mhd-color-border-strong:  #{c.$mhd-color-border-strong};
-  --mhd-color-border-danger:  #{c.$mhd-color-border-danger};
-
-  // ── Color: feedback ───────────────────────────────────────────────────────
-  --mhd-color-success: #{c.$mhd-color-success};
-  --mhd-color-info:    #{c.$mhd-color-info};
-  --mhd-color-warning: #{c.$mhd-color-warning};
-  --mhd-color-danger:  #{c.$mhd-color-danger};
-  // Feedback as text, and the soft fills it sits on — see colors.
-  --mhd-color-success-text: #{c.$mhd-color-success-text};
-  --mhd-color-info-text:    #{c.$mhd-color-info-text};
-  --mhd-color-warning-text: #{c.$mhd-color-warning-text};
-  --mhd-color-danger-text:  #{c.$mhd-color-danger-text};
-  --mhd-color-violet-text:  #{c.$mhd-color-violet-text};
-  --mhd-color-orange-text:  #{c.$mhd-color-orange-text};
-  --mhd-color-success-soft: #{c.$mhd-color-success-soft};
-  --mhd-color-warning-soft: #{c.$mhd-color-warning-soft};
-  --mhd-color-danger-soft:  #{c.$mhd-color-danger-soft};
-  --mhd-color-info-soft:    #{c.$mhd-color-info-soft};
-  --mhd-color-violet-soft:  #{c.$mhd-color-violet-soft};
-
-  // ── Color: focus ring ─────────────────────────────────────────────────────
-  --mhd-color-focus: #{c.$mhd-color-focus};
+  // ── Colour roles ─────────────────────────────────────────────────────────
+  // One custom property per role of abstracts/_palette.scss, with its value.
+  // Components read them through abstracts/_colors.scss (var() with the same
+  // value as fallback). A colour mode redefines these properties and nothing
+  // else. The SLA roles are the exception: modules/_sla.scss emits them on
+  // :root, where the legacy SLA markup can see them.
+  @each $name, $value in meta.module-variables('p') {
+    @if not string.index($name, 'mhd-prim-') and not string.index($name, 'mhd-sla-') and not string.index($name, 'mhd-dark-') {
+      @if not map.has-key(meta.module-variables('c'), $name) {
+        @error 'Colour role $#{$name} is in abstracts/_palette.scss but not in abstracts/_colors.scss.';
+      }
+      #{c.property($name)}: #{$value};
+    }
+  }
 
   // ── Spacing scale ─────────────────────────────────────────────────────────
   --mhd-space-xs: #{v.$mhd-space-xs};
@@ -131,31 +100,47 @@
   --mhd-detail-drawer-pad:        #{v.$mhd-detail-drawer-pad};
 
   // ── Status and priority hues ──────────────────────────────────────────────
-  // Also read at runtime by the dashboard's chart module: Chart.js needs its
-  // colours in JavaScript, and a second palette hardcoded there would drift
-  // from this one the first time a hue changed. Keyed by the numeric value
-  // stored in the database so a lookup needs no translation table.
-  --mhd-status-0: #{c.$mhd-status-new};
-  --mhd-status-1: #{c.$mhd-status-open};
-  --mhd-status-2: #{c.$mhd-status-pending};
-  --mhd-status-3: #{c.$mhd-status-on-hold};
-  --mhd-status-4: #{c.$mhd-status-resolved};
-  --mhd-status-5: #{c.$mhd-status-closed};
-  --mhd-status-6: #{c.$mhd-status-inprogress};
-
-  --mhd-priority-0: #{c.$mhd-priority-low};
-  --mhd-priority-1: #{c.$mhd-priority-normal};
-  --mhd-priority-2: #{c.$mhd-priority-high};
-  --mhd-priority-3: #{c.$mhd-priority-urgent};
+  // Emitted by the loop above as --mhd-status-<n> and --mhd-priority-<n>, keyed
+  // by the numeric value stored in the database. The dashboard's chart module
+  // reads them at runtime: Chart.js needs its colours in JavaScript, and a
+  // second palette hardcoded there would drift from this one.
 
   // Ticket aging bands, keyed by bucket. They darken with age on purpose: the
   // older a ticket is, the more it should pull the eye, because age is the
   // problem the panel exists to surface. The hues are borrowed from the status
   // and priority scales rather than invented, and named here so the pie and the
   // bars cannot drift apart.
-  --mhd-aging-0: #{c.$mhd-status-resolved};
-  --mhd-aging-1: #{c.$mhd-status-inprogress};
-  --mhd-aging-2: #{c.$mhd-status-pending};
-  --mhd-aging-3: #{c.$mhd-priority-high};
-  --mhd-aging-4: #{c.$mhd-priority-urgent};
+  --mhd-aging-0: #{p.$mhd-status-resolved};
+  --mhd-aging-1: #{p.$mhd-status-inprogress};
+  --mhd-aging-2: #{p.$mhd-status-pending};
+  --mhd-aging-3: #{p.$mhd-priority-high};
+  --mhd-aging-4: #{p.$mhd-priority-urgent};
+}
+
+// ── Dark colour mode (roadmap 3.4, O2) ───────────────────────────────────────
+// Boost marks dark mode with `data-bs-theme="dark"` on <html>. The shell follows
+// it (decision E2: Moodle's mode, no setting of mooDesk's own), so the roles are
+// redefined for the shell and for <body>: modals, the new-ticket drawer and
+// toasts are appended to <body>, outside the shell, and read the same tokens.
+// `color-scheme` turns native controls (checkboxes, scrollbars) dark with them.
+@each $name, $value in p.$mhd-dark-roles {
+  @if not map.has-key(meta.module-variables('p'), $name) {
+    @error 'Dark role #{$name} in abstracts/_palette.scss is not a light role.';
+  }
+}
+
+html[data-bs-theme='dark'] :is(body, .moodesk-app) {
+  color-scheme: dark;
+
+  @each $name, $value in p.$mhd-dark-roles {
+    @if not string.index($name, 'mhd-sla-') {
+      #{c.property($name)}: #{$value};
+    }
+  }
+  // The aging buckets reuse status and priority colours.
+  --mhd-aging-0: #{map.get(p.$mhd-dark-roles, 'mhd-status-resolved')};
+  --mhd-aging-1: #{map.get(p.$mhd-dark-roles, 'mhd-status-inprogress')};
+  --mhd-aging-2: #{map.get(p.$mhd-dark-roles, 'mhd-status-pending')};
+  --mhd-aging-3: #{map.get(p.$mhd-dark-roles, 'mhd-priority-high')};
+  --mhd-aging-4: #{map.get(p.$mhd-dark-roles, 'mhd-priority-urgent')};
 }

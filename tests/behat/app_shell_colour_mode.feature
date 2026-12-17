@@ -1,14 +1,15 @@
 @local @local_moodesk
-Feature: mooDesk pages keep their light palette
-  In order to read mooDesk pages without dark controls on a light canvas
+Feature: mooDesk pages follow Moodle's colour mode
+  In order to read mooDesk in the colour mode I picked in Moodle
   As a user of mooDesk
-  I need the mooDesk shell to pin Bootstrap to its light colour mode
+  I need the mooDesk shell to follow the page instead of pinning a mode of its own
 
   # Moodle 5.3 Boost can switch the whole page to data-bs-theme="dark"
-  # (experimental setting enablecolourmodes). The mooDesk shell has its own light
-  # palette, so it sets data-bs-theme="light" on its root and Bootstrap 5.3 scopes
-  # every component inside it to the light variables. The attribute is plain
-  # markup, so this check needs no browser.
+  # (experimental setting enablecolourmodes). Since 3.4 the mooDesk shell has a
+  # dark palette keyed on that attribute of <html>, so its root must not carry a
+  # data-bs-theme of its own: 3.3.0 pinned "light" there, which kept Bootstrap
+  # light inside a dark page. The attribute is plain markup, so this check needs
+  # no browser.
 
   Background:
     Given the following "users" exist:
@@ -18,6 +19,7 @@ Feature: mooDesk pages keep their light palette
       | user   | role      | contextlevel | reference |
       | agent1 | mhd_agent | System       |           |
 
-  Scenario: The mooDesk shell asks Bootstrap for the light colour mode
+  Scenario: The mooDesk shell does not pin a colour mode
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
-    Then the "data-bs-theme" attribute of "[data-region=\"moodesk-app\"]" "css_element" should contain "light"
+    Then "[data-region=\"moodesk-app\"]" "css_element" should exist
+    And "[data-region=\"moodesk-app\"][data-bs-theme]" "css_element" should not exist

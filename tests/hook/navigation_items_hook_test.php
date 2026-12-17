@@ -58,7 +58,7 @@ final class navigation_items_hook_test extends \advanced_testcase {
             'tickets',
             [],
             false,
-            nav_item::GROUP_OPERATION,
+            nav_item::GROUP_SUPPORT,
         );
     }
 
@@ -123,8 +123,8 @@ final class navigation_items_hook_test extends \advanced_testcase {
 
         $ctx = (new \local_moodesk\output\app_shell('', 'dashboard'))->export_for_template($PAGE->get_renderer('core'));
 
-        $operation = array_values(array_filter($ctx['navgroups'], static fn(array $g): bool => $g['key'] === 'operation'))[0];
-        $this->assertContains('pro_entry', array_column($operation['items'], 'key'));
+        $support = array_values(array_filter($ctx['navgroups'], static fn(array $g): bool => $g['key'] === 'support'))[0];
+        $this->assertContains('pro_entry', array_column($support['items'], 'key'));
     }
 
     public function test_not_dispatched_without_access(): void {

@@ -4,6 +4,7 @@
 // =============================================================================
 
 @use 'colors' as c;
+@use 'palette' as p;
 
 // Spacing scale.
 $mhd-space-xs:  4px;
@@ -73,15 +74,17 @@ $mhd-filter-input-height: $mhd-control-md;  // decision Q8
 // The product's one table geometry, read by components/_datatable.scss. Every
 // table in mooDesk is the same object at the same size, whatever it lists.
 //
-// 52px is M3's data-table row: enough for a 32px Pill or a 36px avatar with
-// room to breathe, and short enough that a roster of forty agents is still one
-// screen of scrolling rather than three. The header is shorter on purpose — it
-// carries column names, not data, and should not weigh as much as a row.
+// 56px is the Figma redesign's row (Agents frame, redesign 2.6): a two-line
+// entity cell (name over email) or a 32px row action with 12px around it, and
+// short enough that a roster of forty agents is still one screen of scrolling
+// rather than three. Row actions are the 32px icon button, so they no longer
+// set the height themselves. The header is shorter on purpose — it carries
+// column names, not data, and should not weigh as much as a row.
 //
 // The vertical padding is a floor, not the height: `height` on a cell behaves
 // as a minimum, so a wrapped department name grows its own row and leaves the
 // others alone.
-$mhd-datatable-row-height:  52px;
+$mhd-datatable-row-height:  56px;
 $mhd-datatable-head-height: 44px;
 $mhd-datatable-cell-pad-x:  16px;
 $mhd-datatable-cell-pad-y:  10px;
@@ -99,11 +102,21 @@ $mhd-entity-avatar: 36px;
 $mhd-entity-gap:    12px;
 $mhd-entity-indent: $mhd-entity-avatar + $mhd-entity-gap;
 
-// Responsive page padding (used by .mhd-ticket-list and future full-width modules).
+// ── The page gutter ──────────────────────────────────────────────────────────
+// One gutter between the sidebar and the content, on every screen (redesign
+// 2.3). It belongs to the shell's <main> (layout/_app-shell.scss) and to nothing
+// else: until 3.4 the shell padded 24px and Tickets, Dashboard and Reports added
+// their own 20-32px on top, so a screen's content started at one of three x
+// positions depending on which module drew it.
+//
+// The content is capped at $mhd-page-max-width and stays left-aligned, so the
+// first column of every screen sits at the same x however wide the window is.
+$mhd-page-gutter:    32px;
+$mhd-page-max-width: 1320px;
+
+// Phones: the shell pads 8px; the dashboard alone adds this on top, because its
+// cards have no edge of their own to separate them from the screen.
 $mhd-page-padding-mobile:  16px;
-$mhd-page-padding-tablet:  20px;
-$mhd-page-padding-desktop: 24px;
-$mhd-page-padding-wide:    32px;
 
 // ── Product forms ────────────────────────────────────────────────────────────
 // The two numbers a mooDesk form page is laid out by. Both are widths of
@@ -119,10 +132,22 @@ $mhd-page-padding-wide:    32px;
 //
 // What it produces, against the shell's real content widths: two columns on a
 // laptop and on a tablet held sideways, one column on a tablet held upright and
-// on a phone. The form page caps at 880px, so the widest a column ever gets is
-// about 400px — a screen twice that size gets the same two columns, not two
-// columns of 700px.
-$mhd-form-field-min: 340px;
+// on a phone. The form page caps at 720px (2.4), so the widest a column ever
+// gets is about 330px — a screen twice that size gets the same two columns,
+// not two columns of 700px. 320px (340px until 3.4) is what lets two fit in a
+// 720px card; the longest label still needs only 240px of it.
+$mhd-form-field-min: 320px;
+
+// The width of a form page (redesign 2.4, the Figma "New department" frame):
+// one column of 720px on every form. Until 3.4 it was 880px; the field grid
+// still opens two columns inside 720px because $mhd-form-field-min fits twice
+// in a card's 686px of content.
+$mhd-form-page-width: 720px;
+
+// What the sticky form footer covers at the bottom of the window: its card
+// (16px padding twice, a 40px button, two 1px borders) and the 16px above it,
+// rounded up. Used as scroll padding so focus never lands under it.
+$mhd-form-footer-clearance: 96px;
 
 // A control whose value is a handful of characters — a count of hours, a sort
 // order — sized to what it holds rather than stretched to its column. The
@@ -131,8 +156,8 @@ $mhd-form-field-min: 340px;
 $mhd-form-control-narrow: 120px;
 
 // Elevation / shadows.
-$mhd-shadow-card:       0 1px 3px rgba(c.$mhd-color-shadow-ink, 0.08), 0 1px 2px rgba(c.$mhd-color-shadow-ink, 0.04);
-$mhd-shadow-card-hover: 0 4px 12px rgba(c.$mhd-color-shadow-ink, 0.10), 0 2px 4px rgba(c.$mhd-color-shadow-ink, 0.06);
+$mhd-shadow-card:       0 1px 3px rgba(p.$mhd-color-shadow-ink, 0.08), 0 1px 2px rgba(p.$mhd-color-shadow-ink, 0.04);
+$mhd-shadow-card-hover: 0 4px 12px rgba(p.$mhd-color-shadow-ink, 0.10), 0 2px 4px rgba(p.$mhd-color-shadow-ink, 0.06);
 $mhd-shadow-drawer:     -8px 0 24px c.$mhd-color-shadow-drawer;
 // A card that stays put while others scroll beneath it.
 $mhd-shadow-pinned:     0 1px 3px c.$mhd-color-shadow-soft;
@@ -156,7 +181,7 @@ $mhd-detail-drawer-pad:        20px;
 $mhd-detail-drawer-rail-width: $mhd-detail-rail-width + 2 * $mhd-detail-drawer-pad;
 
 // Application-shell dimensions (phase F1; consumed by the shell in F2).
-$mhd-sidebar-width:           256px;
+$mhd-sidebar-width:           240px;
 $mhd-sidebar-width-collapsed: 64px;
 $mhd-topbar-height:           60px;
 

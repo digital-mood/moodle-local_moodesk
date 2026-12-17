@@ -27,7 +27,8 @@
       * agents[]   - Array of agent rows:
                        {fullname, email, avatar, managed, managedlabel,
                         departments[], hasdepartments, groups[], hasgroups, groupsempty,
-                        openworkload, suspended, statuslabel}
+                        departmentlist, grouplist (output\value_list: first value
+                        then "+N"), openworkload, suspended, statuslabel}
       * hasagents  - True when at least one agent exists
       * nomembershiptext, nomembershiphint - The attention texts, naming plugin
                      groups when a plugin has them (agent_service::membership_text)
@@ -103,8 +104,18 @@
           "managedlabel": "Managed by mooDesk",
           "departments": ["Support", "Billing"],
           "hasdepartments": true,
+          "departmentlist": {
+            "values": [{"value": "Support", "extra": false}, {"value": "Billing", "extra": true}],
+            "hasvalues": true, "hasmore": true, "morecount": 1, "morelabel": "+1",
+            "moretitle": "Billing", "moresr": "and 1 more: Billing"
+          },
           "groups": ["Tier 1"],
           "hasgroups": true,
+          "grouplist": {
+            "values": [{"value": "Tier 1", "extra": false}],
+            "hasvalues": true, "hasmore": false, "morecount": 0, "morelabel": "",
+            "moretitle": "", "moresr": ""
+          },
           "openworkload": 4,
           "suspended": false,
           "statuslabel": "Active"
@@ -129,7 +140,13 @@
     {{#emptydepts}}<span class="mhd-pill mhd-pill--outline ml-1">{{{name}}}</span>{{/emptydepts}}
   </div>
   {{/hasemptydepts}}
+  {{/hastotal}}
 
+  {{! One card for the whole list, as the Figma Agents frame draws it
+      (redesign 2.6): the toolbar across its top, the table, and the count
+      along its foot. }}
+  <div class="mhd-datatable-surface">
+  {{#hastotal}}
   {{! The table toolbar: the shared band every table's controls sit in. The
       controls inside it are the search field and selects from
       layout/_filters.scss, which were always generic — nothing in either was
@@ -188,11 +205,9 @@
     </form>
   </div>
 
-  <p class="text-muted small mb-2">{{#str}} agents_count, local_moodesk, {"shown": {{shown}}, "total": {{total}}} {{/str}}</p>
   {{/hastotal}}
 
   {{#hasagents}}
-  <div class="mhd-datatable-surface">
     {{! Six columns plus the row's own actions: wider than a laptop at any
         sensible font size, so above the desktop step the panel scrolls rather
         than dropping the last columns off the edge. Below it the rows are cards
@@ -242,17 +257,16 @@
                 </span>
               </span>
             </th>
-            {{! No .mhd-cell-label on the pill columns: the pill says what it is,
-                and the word "Management" beside "Managed by mooDesk" would be a
-                label carrying no information. }}
+            {{! No .mhd-cell-label here: the value says what it is, and the word
+                "Management" beside "Managed by mooDesk" would be a label carrying
+                no information. Plain text since redesign 2.6, as in the Figma:
+                it is a fact about the account, not a status to scan for. }}
             <td class="mhd-agent-management">
               {{#managed}}
-              <span class="mhd-pill mhd-pill--primary">{{managedlabel}}</span>
+              <span class="mhd-agent-managed">{{managedlabel}}</span>
               {{/managed}}
               {{^managed}}
-              <span class="mhd-pill mhd-pill--outline" title="{{#str}} agents_managed_moodle_hint, local_moodesk {{/str}}">
-                {{managedlabel}}
-              </span>
+              <span class="mhd-agent-managed" title="{{#str}} agents_managed_moodle_hint, local_moodesk {{/str}}">{{managedlabel}}</span>
               {{/managed}}
             </td>
             {{! The flex list is a wrapper INSIDE the cell, never the cell
@@ -262,9 +276,12 @@
             <td class="mhd-agent-departments">
               <span class="mhd-tag-list">
                 <span class="mhd-cell-label">{{#str}} agents_col_departments, local_moodesk {{/str}}</span>
-                {{#hasdepartments}}
-                {{#departments}}<span class="mhd-pill mhd-pill--outline">{{{.}}}</span>{{/departments}}
-                {{/hasdepartments}}
+                {{#departmentlist}}
+                {{#hasvalues}}
+                {{#values}}<span class="mhd-pill mhd-pill--outline{{#extra}} mhd-value--extra{{/extra}}">{{{value}}}</span>{{/values}}
+                {{#hasmore}}<span class="mhd-more" title="{{moretitle}}"><span aria-hidden="true">{{morelabel}}</span><span class="mhd-sr-only">{{moresr}}</span></span>{{/hasmore}}
+                {{/hasvalues}}
+                {{/departmentlist}}
                 {{^hasdepartments}}
                 <span class="text-muted small">{{#str}} agents_none, local_moodesk {{/str}}</span>
                 {{/hasdepartments}}
@@ -275,9 +292,12 @@
             <td class="mhd-agent-teams">
               <span class="mhd-tag-list">
                 <span class="mhd-cell-label">{{groupslabel}}</span>
-                {{#hasgroups}}
-                {{#groups}}<span class="mhd-pill mhd-pill--outline">{{{.}}}</span>{{/groups}}
-                {{/hasgroups}}
+                {{#grouplist}}
+                {{#hasvalues}}
+                {{#values}}<span class="mhd-pill mhd-pill--outline{{#extra}} mhd-value--extra{{/extra}}">{{{value}}}</span>{{/values}}
+                {{#hasmore}}<span class="mhd-more" title="{{moretitle}}"><span aria-hidden="true">{{morelabel}}</span><span class="mhd-sr-only">{{moresr}}</span></span>{{/hasmore}}
+                {{/hasvalues}}
+                {{/grouplist}}
                 {{^hasgroups}}
                 <span class="text-muted small">{{groupsempty}}</span>
                 {{/hasgroups}}
@@ -311,7 +331,7 @@
                   buttons is a page that looks like a warning. }}
               <div class="mhd-action-group">
                 {{#detailurl}}
-                <a href="{{detailurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon"
+                <a href="{{detailurl}}" class="mhd-btn mhd-btn--outlined mhd-btn--icon mhd-btn--xsmall"
                    aria-label="{{#str}} agents_detail_action, local_moodesk {{/str}}"
                    title="{{#str}} agents_detail_action, local_moodesk {{/str}}">
                   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
@@ -320,7 +340,7 @@
                 </a>
                 {{/detailurl}}
                 {{#managed}}
-                <a href="{{offboardurl}}" class="mhd-btn mhd-btn--outlined-danger mhd-btn--icon"
+                <a href="{{offboardurl}}" class="mhd-btn mhd-btn--outlined-danger mhd-btn--icon mhd-btn--xsmall"
                    aria-label="{{#str}} agents_remove, local_moodesk {{/str}}"
                    title="{{#str}} agents_remove, local_moodesk {{/str}}">
                   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
@@ -334,7 +354,7 @@
                     absent on some rows and present on others reads as an
                     inconsistency, while a disabled one with a reason attached
                     reads as an explanation. }}
-                <button type="button" class="mhd-btn mhd-btn--outlined mhd-btn--icon" disabled
+                <button type="button" class="mhd-btn mhd-btn--outlined mhd-btn--icon mhd-btn--xsmall" disabled
                         aria-label="{{#str}} agents_remove, local_moodesk {{/str}}"
                         title="{{#str}} agents_managed_moodle_hint, local_moodesk {{/str}}">
                   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
@@ -349,14 +369,13 @@
         </tbody>
       </table>
     </div>
-  </div>
+    <p class="mhd-datatable-footer mb-0">{{#str}} agents_count, local_moodesk, {"shown": {{shown}}, "total": {{total}}} {{/str}}</p>
   {{/hasagents}}
 
   {{^hasagents}}
   {{! One empty state, inside the surface, exactly as on Departments: the panel
       is where the table would have been, so the page does not change shape when
       there is nothing to list. }}
-  <div class="mhd-datatable-surface">
     <div class="mhd-datatable-empty">
       <div class="mhd-empty-state">
         <svg class="mhd-empty-state-icon" aria-hidden="true" focusable="false">
@@ -382,7 +401,7 @@
         {{/hasfilters}}
       </div>
     </div>
-  </div>
   {{/hasagents}}
+  </div>
 
 </div>

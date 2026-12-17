@@ -25,15 +25,7 @@
 .mhd-ticket-list {
   width: 100%;
   padding-top: v.$mhd-space-md;
-  padding-inline: v.$mhd-page-padding-desktop;
-
-  @include bp.mhd-respond-to('wide') {
-    padding-inline: v.$mhd-page-padding-wide;
-  }
-
-  @include bp.mhd-respond-to('below-desktop') {
-    padding-inline: v.$mhd-page-padding-tablet;
-  }
+  // No inline padding: the gutter is the shell's (redesign 2.3).
 
   // The shell already pads the content region on phones; a second gutter here
   // would cost width the rows need.
@@ -166,7 +158,6 @@
     border-bottom: 1px solid c.$mhd-color-divider-soft;
     border-radius: v.$mhd-radius-md;
     background: c.$mhd-color-surface;
-    box-shadow: v.$mhd-shadow-card;
     gap: v.$mhd-space-xs v.$mhd-space-sm;
     min-height: 0;
 
@@ -176,7 +167,6 @@
 
     &:hover {
       background-color: c.$mhd-color-card-hover;
-      box-shadow: v.$mhd-shadow-card-hover;
 
       .mhd-row-quick-actions {
         opacity: 0;       // hide quick actions on touch/tablet

@@ -12,6 +12,7 @@
 @use '../abstracts/variables' as v;
 @use '../abstracts/zindex' as z;
 @use '../abstracts/colors' as c;
+@use '../abstracts/palette' as p;
 
 .mhd-toast-region {
   position: fixed;
@@ -37,7 +38,7 @@
   border-radius: var(--mhd-radius-lg, 12px);
   background: c.$mhd-color-surface-inverse;
   color: c.$mhd-color-text-inverse;
-  box-shadow: 0 4px 12px rgba(c.$mhd-color-shadow-ink, 0.18);
+  box-shadow: 0 4px 12px rgba(p.$mhd-color-shadow-ink, 0.18);
   font-size: var(--mhd-font-size-sm, 0.8125rem);
   font-weight: var(--mhd-font-weight-medium, 500);
   pointer-events: auto;
@@ -55,7 +56,7 @@
   }
 
   &--error {
-    background: var(--mhd-color-danger, #{c.$mhd-color-danger});
+    background: c.$mhd-color-danger;
   }
 
   &--warning {

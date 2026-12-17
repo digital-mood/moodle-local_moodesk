@@ -51,7 +51,7 @@ $ticketservice = ticket_service::create();
 // title needs the subject before anything is rendered.
 $ticketobj = $ticketservice->get_ticket($ticketid, $USER->id);
 
-$PAGE->set_title(get_string('pluginname', 'local_moodesk') . ': ' . format_string($ticketobj->subject));
+$PAGE->set_title(get_string('pluginname', 'local_moodesk') . ': ' . format_string($ticketobj->subject, true, ['escape' => false]));
 $PAGE->set_heading(get_string('page_global_heading', 'local_moodesk'));
 
 // Layout, assets and chrome are owned by app_page (the mooDesk application

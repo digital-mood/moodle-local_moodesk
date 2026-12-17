@@ -14,6 +14,7 @@
 // =============================================================================
 
 @use '../abstracts/variables'    as v;
+@use '../abstracts/colors'       as c;
 @use '../abstracts/breakpoints'  as bp;
 @use '../components/datatable'   as dt;
 
@@ -146,4 +147,12 @@
       padding-left: 0;
     }
   }
+}
+
+// Managed by is plain text since redesign 2.6 (Figma Agents frame): a fact about
+// the account, read when needed, not a status to scan for.
+.mhd-admin-agents .mhd-agent-managed {
+  font-size: v.$mhd-font-size-sm;
+  color: c.$mhd-color-text-muted;
+  white-space: nowrap;
 }

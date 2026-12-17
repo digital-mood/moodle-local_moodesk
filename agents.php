@@ -31,6 +31,7 @@ require_once(__DIR__ . '/../../config.php');
 
 use local_moodesk\output\header_action;
 use local_moodesk\output\page_header;
+use local_moodesk\output\value_list;
 use local_moodesk\service\agent_service;
 use local_moodesk\service\department_service;
 
@@ -127,7 +128,11 @@ foreach ($agents as $agent) {
             : get_string('agents_managed_moodle', 'local_moodesk'),
         'departments'  => $agent->departments,
         'hasdepartments' => !empty($agent->departments),
+        // The first value and "+N" (redesign 2.6); every value stays in the
+        // context so the card layout can list them all.
+        'departmentlist' => value_list::export($agent->departments),
         'groups'       => $agent->groups,
+        'grouplist'    => value_list::export($agent->groups),
         'hasgroups'    => !empty($agent->groups),
         'groupsempty'  => $groupscolumn['empty'] ?? '',
         'nomembership' => $agent->nomembership,

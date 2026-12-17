@@ -33,22 +33,41 @@ namespace local_moodesk\service;
  * stays visually independent of the active theme. The Moodle hook ignores it.
  *
  * The {@see $group} places the node in one of the shell sidebar's sections
- * (operation / administration / system); it is metadata for the shell
- * projection only and is ignored by the single-node Moodle crossing point.
+ * (support / knowledge / manage / system, redesign 2.1); it is metadata for the
+ * shell projection only and is ignored by the single-node Moodle crossing point.
  *
  * @package   local_moodesk
  * @copyright 2026 Digital Mood
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class nav_item {
-    /** Section group: end-user / agent operation screens. */
+    /** Section group: working the queue (tickets, dashboard, reports). */
+    public const GROUP_SUPPORT = 'support';
+
+    /** Section group: the knowledge base, read and written. */
+    public const GROUP_KNOWLEDGE = 'knowledge';
+
+    /** Section group: who and what the desk is made of (departments, agents, categories, rules). */
+    public const GROUP_MANAGE = 'manage';
+
+    /** Section group: system / cross-cutting screens (health, licence, settings). */
+    public const GROUP_SYSTEM = 'system';
+
+    /**
+     * Section group of mooDesk 3.3 and earlier.
+     *
+     * @deprecated since 3.4.0. Kept so an add-on built for 3.3 still loads; the shell
+     *             maps it with {@see \local_moodesk\service\navigation_service::shell_group()}.
+     */
     public const GROUP_OPERATION = 'operation';
 
-    /** Section group: administration / configuration screens. */
+    /**
+     * Section group of mooDesk 3.3 and earlier.
+     *
+     * @deprecated since 3.4.0. Kept so an add-on built for 3.3 still loads; the shell
+     *             maps it with {@see \local_moodesk\service\navigation_service::shell_group()}.
+     */
     public const GROUP_ADMINISTRATION = 'administration';
-
-    /** Section group: system / cross-cutting screens (reports, license, settings). */
-    public const GROUP_SYSTEM = 'system';
 
     /**
      * Build a navigation item.

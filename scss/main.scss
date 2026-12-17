@@ -149,6 +149,7 @@
 @use 'components/moodleform';
 @use 'components/forms-controls';
 @use 'components/toast';
+@use 'components/datepicker';
 // After forms-controls: the drawers restyle the same moodleform markup and must
 // win over the shared rules. drawer-base carries only mixins plus the shared
 // scroll lock, so its position in the cascade does not matter.

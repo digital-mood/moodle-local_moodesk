@@ -51,7 +51,7 @@ $pageurl = new moodle_url('/local/moodesk/department_members.php', ['id' => $dep
 $PAGE->set_context($context);
 $PAGE->set_url($pageurl);
 
-$pagetitle = get_string('dept_members_heading', 'local_moodesk', format_string($dept->name));
+$pagetitle = get_string('dept_members_heading', 'local_moodesk', format_string($dept->name, true, ['escape' => false]));
 $PAGE->set_title(get_string('pluginname', 'local_moodesk') . ': ' . $pagetitle);
 $PAGE->set_heading(get_string('page_global_heading', 'local_moodesk'));
 
@@ -60,7 +60,7 @@ $PAGE->navbar->add(
     get_string('dept_admin_heading', 'local_moodesk'),
     new moodle_url('/local/moodesk/departments.php')
 );
-$PAGE->navbar->add(format_string($dept->name));
+$PAGE->navbar->add(format_string($dept->name, true, ['escape' => false]));
 
 // Layout, assets and chrome are owned by app_page (the mooDesk application
 // shell on the embedded layout).
@@ -136,7 +136,7 @@ foreach ($available as $a) {
 
 $templatectx = [
     'deptid'       => $deptid,
-    'deptname'     => format_string($dept->name),
+    'deptname'     => format_string($dept->name, true, ['escape' => false]),
     'members'      => $memberrows,
     'hasmembers'   => !empty($memberrows),
     'available'    => $availablerows,

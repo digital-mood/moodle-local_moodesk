@@ -20,6 +20,7 @@
 
 @use '../abstracts/variables' as v;
 @use '../abstracts/colors' as c;
+@use '../abstracts/palette' as p;
 @use '../abstracts/breakpoints' as bp;
 
 // The explanatory line under the title — present so the active window is
@@ -141,7 +142,7 @@
   }
 
   &--error {
-    background: rgba(c.$mhd-priority-high, 0.16);
+    background: c.tint('mhd-priority-high', 0.16);
     color: c.$mhd-color-orange-text;
   }
 

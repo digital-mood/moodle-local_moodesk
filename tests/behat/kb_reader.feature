@@ -101,7 +101,7 @@ Feature: Reading and searching the knowledge base
     And I should see "Elena Editora"
     And I should see "Open a ticket"
 
-  Scenario: Knowledge sits in Operation and goes with the kb_enabled switch
+  Scenario: Knowledge base sits in the Knowledge section and goes with the kb_enabled switch
     When I am on the "local_moodesk > Tickets" page logged in as "requester1"
     Then I should see "Knowledge" in the ".moodesk-app__sidebar" "css_element"
     And I should not see "Articles" in the ".moodesk-app__sidebar" "css_element"

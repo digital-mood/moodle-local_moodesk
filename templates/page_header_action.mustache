@@ -29,6 +29,10 @@
     name. They are four lines each and they sit next to each other, which is a
     better trade than a third partial for the inside of a button.
 
+    A collapsible action shows its label and folds to the icon alone on a phone
+    (components/_button.scss). The label stays in a span, hidden but read out,
+    and the title carries it for a pointer that hovers.
+
     An icon-only action keeps its label. It moves from the element's text to its
     accessible name and its tooltip, so nothing is lost to a screen reader or to
     a pointer that hovers — only to the eye, which has the glyph.
@@ -42,6 +46,7 @@
       * icon          - Sprite id without the `mhd-icon-` prefix
       * hasicon       - True when an icon is present
       * icononly      - True to hide the label and use it as the accessible name
+      * collapsible   - True to show the label, folding to the icon alone on a phone
       * variant       - Button colour variant: 'filled' (primary) or 'outlined' (secondary),
                         or their danger counterparts 'danger' / 'outlined-danger'
       * attributes    - [{name, value}] extra HTML attributes (data-action, target, rel)
@@ -54,7 +59,8 @@
       "hasurl": true,
       "icon": "plus",
       "hasicon": true,
-      "icononly": true,
+      "icononly": false,
+      "collapsible": true,
       "variant": "filled",
       "attributes": [],
       "hasattributes": false
@@ -62,15 +68,15 @@
 }}
 {{#hasurl}}
 <a href="{{url}}"
-   class="mhd-btn mhd-btn--{{variant}}{{#icononly}} mhd-btn--icon{{/icononly}}"
-   {{#icononly}}aria-label="{{label}}" title="{{label}}"{{/icononly}}
+   class="mhd-btn mhd-btn--{{variant}}{{#icononly}} mhd-btn--icon{{/icononly}}{{#collapsible}} mhd-btn--collapsible{{/collapsible}}"
+   {{#icononly}}aria-label="{{label}}" title="{{label}}"{{/icononly}}{{#collapsible}}title="{{label}}"{{/collapsible}}
    {{#attributes}}{{name}}="{{value}}" {{/attributes}}>
   {{#hasicon}}
   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
     <use href="#mhd-icon-{{icon}}"></use>
   </svg>
   {{/hasicon}}
-  {{^icononly}}{{label}}{{/icononly}}
+  {{^icononly}}{{#collapsible}}<span class="mhd-btn__label">{{label}}</span>{{/collapsible}}{{^collapsible}}{{label}}{{/collapsible}}{{/icononly}}
 </a>
 {{/hasurl}}
 {{^hasurl}}
@@ -79,14 +85,14 @@
     a state change the screen spelled out as a <form> in its own template. The
     header carries the control, the screen keeps the request. }}
 <button {{#hasform}}type="submit" form="{{form}}"{{/hasform}}{{^hasform}}type="button"{{/hasform}}
-        class="mhd-btn mhd-btn--{{variant}}{{#icononly}} mhd-btn--icon{{/icononly}}"
-        {{#icononly}}aria-label="{{label}}" title="{{label}}"{{/icononly}}
+        class="mhd-btn mhd-btn--{{variant}}{{#icononly}} mhd-btn--icon{{/icononly}}{{#collapsible}} mhd-btn--collapsible{{/collapsible}}"
+        {{#icononly}}aria-label="{{label}}" title="{{label}}"{{/icononly}}{{#collapsible}}title="{{label}}"{{/collapsible}}
         {{#attributes}}{{name}}="{{value}}" {{/attributes}}>
   {{#hasicon}}
   <svg class="mhd-btn__icon" aria-hidden="true" focusable="false">
     <use href="#mhd-icon-{{icon}}"></use>
   </svg>
   {{/hasicon}}
-  {{^icononly}}{{label}}{{/icononly}}
+  {{^icononly}}{{#collapsible}}<span class="mhd-btn__label">{{label}}</span>{{/collapsible}}{{^collapsible}}{{label}}{{/collapsible}}{{/icononly}}
 </button>
 {{/hasurl}}

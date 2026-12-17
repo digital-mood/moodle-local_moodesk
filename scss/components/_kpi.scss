@@ -18,6 +18,7 @@
 
 @use '../abstracts/variables'   as v;
 @use '../abstracts/colors'      as c;
+@use '../abstracts/palette'      as p;
 
 .mhd-kpi-grid {
   display: grid;
@@ -115,11 +116,11 @@
 
 // Semantic accents on the icon tile, aligned with what the KPI means.
 .mhd-kpi-blue   .mhd-kpi-icon { background: var(--mhd-color-primary-soft);   color: var(--mhd-color-primary); }
-.mhd-kpi-amber  .mhd-kpi-icon { background: rgba(c.$mhd-status-pending, 0.15);         color: var(--mhd-color-warning); }
-.mhd-kpi-red    .mhd-kpi-icon { background: rgba(c.$mhd-priority-urgent, 0.12);         color: var(--mhd-color-danger); }
-.mhd-kpi-green  .mhd-kpi-icon { background: rgba(c.$mhd-status-resolved, 0.12);         color: var(--mhd-color-success); }
-.mhd-kpi-purple .mhd-kpi-icon { background: rgba(c.$mhd-status-on-hold, 0.12);        color: c.$mhd-status-on-hold; }
-.mhd-kpi-teal   .mhd-kpi-icon { background: rgba(c.$mhd-status-inprogress, 0.14);        color: c.$mhd-status-inprogress; }
-.mhd-kpi-indigo .mhd-kpi-icon { background: rgba(c.$mhd-status-open, 0.10);        color: var(--mhd-color-primary-strong); }
-.mhd-kpi-gold   .mhd-kpi-icon { background: rgba(c.$mhd-priority-high, 0.14);        color: c.$mhd-priority-high; }
+.mhd-kpi-amber  .mhd-kpi-icon { background: c.tint('mhd-status-pending', 0.15);         color: var(--mhd-color-warning); }
+.mhd-kpi-red    .mhd-kpi-icon { background: c.tint('mhd-priority-urgent', 0.12);         color: var(--mhd-color-danger); }
+.mhd-kpi-green  .mhd-kpi-icon { background: c.tint('mhd-status-resolved', 0.12);         color: var(--mhd-color-success); }
+.mhd-kpi-purple .mhd-kpi-icon { background: c.tint('mhd-status-on-hold', 0.12);        color: c.$mhd-status-on-hold; }
+.mhd-kpi-teal   .mhd-kpi-icon { background: c.tint('mhd-status-inprogress', 0.14);        color: c.$mhd-status-inprogress; }
+.mhd-kpi-indigo .mhd-kpi-icon { background: c.tint('mhd-status-open', 0.10);        color: var(--mhd-color-primary-strong); }
+.mhd-kpi-gold   .mhd-kpi-icon { background: c.tint('mhd-priority-high', 0.14);        color: c.$mhd-priority-high; }
 

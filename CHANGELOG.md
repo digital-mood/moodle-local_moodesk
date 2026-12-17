@@ -16,6 +16,104 @@ Nothing yet.
 
 ---
 
+## [3.4.0] — 2026-12-17
+
+### Added
+
+- **Knowledge base machine translation with DeepL (Pro).** When an editor saves an
+  article (automatically) or asks for it (on demand), mooDesk sends its title and body to DeepL in
+  the background and saves each translation as a draft of the article in the target language, for
+  a person to approve, edit or discard. A language the article already has is never translated
+  into. A translation a person has edited is never overwritten. When the original changes, its
+  machine drafts are refreshed and published or edited translations are marked out of date.
+  Failures caused by DeepL being busy or down are retried every 30 minutes; nothing is sent past
+  the monthly character cap, which counts the characters DeepL bills (the text, not the HTML
+  markup). The settings (API key, target languages, when to translate, cap)
+  appear only on Pro and Enterprise; without a key nothing is sent. The article editor shows a
+  "Machine translation (DeepL)" panel: on the original, each target language with its state and
+  a "Translate now" button; on a translation, a note that it is machine-made (and, on a draft, that
+  it needs review), whether the original has changed, and "Publish translation" and "Discard" for managers. Readers see a
+  "Machine translation" label in the article's details, with a link to the original when they
+  can open it, until a person edits the translation. The privacy declaration names DeepL as a
+  place article titles and bodies are sent to.
+
+### Changed
+
+- **mooDesk's own calendar for date fields.** The date fields (ticket list date range, Reports,
+  KB analytics, Agent supervision, date custom fields) open a calendar drawn like mooDesk's filter
+  dropdowns, in light and dark mode, instead of the browser's own picker, which no stylesheet can
+  match. The field itself is unchanged: it can still be typed into. The calendar works from the
+  keyboard (arrows, Home/End, Page Up/Down, Enter, Escape) and names months and weekdays in the
+  page language.
+
+- **Dark mode** (Moodle 5.3 with Boost's colour modes on). mooDesk now follows the colour mode
+  the user picks in Moodle: every screen, the drawers, modals and toasts switch to a dark palette
+  checked against WCAG AA (body text 13.5:1, muted text 6.6:1, links 6.6:1). Checkboxes, the editor
+  and Bootstrap components follow the same mode. 3.3.0 kept mooDesk light inside a dark Moodle;
+  that pin is gone. On Moodle 4.5, or with colour modes off, nothing changes.
+
+- **Administration lists** (redesign 2.6, as in the Figma "Agents" frame). Rows are 56 px and
+  their actions are 32 px icon buttons. On Agents the filters sit across the top of the list's card
+  and "Showing N of M agents" along its foot; "Managed by" is plain text; a cell with several
+  departments or teams shows the first and "+N", with the rest named in its tooltip and for screen
+  readers. On phones every value is still listed in the card.
+
+- **Flat cards** (redesign 2.5, as in the Figma frames). Cards are drawn with a 1 px border and
+  12 px corners and no shadow; hovering a clickable card darkens its border instead of lifting it.
+  The ticket list's phone cards and the pinned SLA panel lose their shadow too. Shadows are kept
+  only for things that float over the page (menus, the sidebar drawer, toasts). The agent removal,
+  supervision, agent detail, teams and merge preview screens use mooDesk's own card instead of
+  Bootstrap's, so they match the rest of the app.
+
+- **Forms** (redesign 2.4, as in the Figma "New department" frame). Form pages are one 720 px
+  column. A form is a column of cards: the fields before the first section, each section, and a
+  last card with Cancel (a text button) and the primary action at its right end, which stays at
+  the bottom of the window while the form is taller than it. A field that fails validation turns
+  red and shows its message under it in small red text. Field grids open two columns from 320 px
+  per column (was 340), so they keep two columns inside 720 px. Moodle's icon buttons (a
+  section's collapse chevron) are drawn as a bare glyph instead of an outlined box.
+
+- **One page gutter on every screen** (redesign 2.3). The content starts 32 px from the sidebar on
+  every screen; Tickets, Dashboard and Reports no longer add an inset of their own, so their title
+  lines up with the notices above it and with every other screen. The content is capped at 1320 px
+  and stays left-aligned on wide windows. Phones are unchanged.
+
+- **Create actions show their label** (redesign 2.2). "New ticket", "New department", "Add agent"
+  and the other create actions in a page header show their label instead of the plus glyph alone,
+  as in the Figma redesign page. Below 576 px they fold back to the square plus button; the label
+  stays the button's accessible name and tooltip.
+
+- **The sidebar has four sections: Support, Knowledge, Manage and System** (redesign 2.1). Tickets,
+  Dashboard and Reports are under Support; Knowledge base and Articles under Knowledge; departments,
+  agents, categories and the add-on's configuration screens under Manage; System health, License
+  and Settings under System. The sidebar is 240 px wide (was 256). The reader's entry is now called
+  "Knowledge base".
+
+- **Colours reach the stylesheet as CSS custom properties.** Every colour role is now emitted as a
+  `--mhd-*` property on the mooDesk shell and read through `var()`, with the same value as fallback
+  outside the shell. Nothing changes on screen: the resolved value of every rule is the same as in
+  3.3.0. This is groundwork for Boost's dark mode on Moodle 5.3, which can then redefine the
+  properties instead of every rule.
+
+### Fixed
+
+- **Names with "&" showed "&amp;".** A category, department, team or custom field name, or a
+  ticket subject, that contained "&" (or another character HTML escapes) was escaped twice and
+  showed as "&amp;" in the ticket list, the ticket detail, the department and team member pages,
+  the agent detail, the merge screens, CSAT comments and the email health page. It now shows as
+  typed. Admin lists that already showed it correctly are unchanged.
+
+### Upgrade notes
+
+- Version 2026121500. The upgrade only records the new version: no table, field or setting
+  changes. Theme caches are purged on upgrade, so the new stylesheet is served at once.
+- Base version 2026121600 adds the `kb_article_saved` hook; no data changes. Add-on version
+  2026121601 requires it, creates the table `local_moodeskpro_kb_mt` (empty), adds four settings
+  under "Knowledge base machine translation (DeepL)" and the scheduled task "Retry knowledge base
+  machine translations". No existing data changes.
+
+---
+
 ## [3.3.0] — 2026-12-14
 
 ### Added

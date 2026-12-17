@@ -16,15 +16,27 @@
 // CSS custom properties — SLA color palette.
 // Override these in a theme if needed.
 // -----------------------------------------------------------------------------
+@use 'sass:string';
 @use '../abstracts/colors' as c;
+@use '../abstracts/palette' as p;
 
 :root {
-    --mhd-sla-ok:      #{c.$mhd-sla-ok}; // success
-    --mhd-sla-warning: #{c.$mhd-sla-warning}; // warning (dark amber)
-    --mhd-sla-danger:  #{c.$mhd-sla-danger}; // orange
-    --mhd-sla-breach:  #{c.$mhd-sla-breach}; // danger
-    --mhd-sla-none:    #{c.$mhd-sla-none}; // border grey
-    --mhd-sla-paused:  #{c.$mhd-sla-paused}; // muted grey — the clock is stopped
+    --mhd-sla-ok:      #{p.$mhd-sla-ok}; // success
+    --mhd-sla-warning: #{p.$mhd-sla-warning}; // warning (dark amber)
+    --mhd-sla-danger:  #{p.$mhd-sla-danger}; // orange
+    --mhd-sla-breach:  #{p.$mhd-sla-breach}; // danger
+    --mhd-sla-none:    #{p.$mhd-sla-none}; // border grey
+    --mhd-sla-paused:  #{p.$mhd-sla-paused}; // muted grey — the clock is stopped
+}
+
+// Boost's dark mode (roadmap 3.4, O2): the dark values from the palette's
+// $mhd-dark-roles. Outweighs :root by the attribute selector.
+html[data-bs-theme='dark'] {
+    @each $name, $value in p.$mhd-dark-roles {
+        @if string.index($name, 'mhd-sla-') == 1 {
+            --#{$name}: #{$value};
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------

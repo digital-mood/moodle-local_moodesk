@@ -559,14 +559,14 @@ class ticket_detail {
 
         return [
             'ticketid'       => $this->ticketid,
-            'subject'        => format_string($this->ticket->subject),
+            'subject'        => format_string($this->ticket->subject, true, ['escape' => false]),
             'statuslabel'    => $statuslabels[$currentstatus] ?? $currentstatus,
             'status'         => $currentstatus,
             'prioritylabel'  => $prioritylabels[$currentpriority] ?? $currentpriority,
             'priority'       => $currentpriority,
-            'categoryname'   => format_string($this->ticket->categoryname ?? ''),
+            'categoryname'   => format_string($this->ticket->categoryname ?? '', true, ['escape' => false]),
             'departmentname' => isset($this->ticket->departmentname)
-                ? format_string($this->ticket->departmentname)
+                ? format_string($this->ticket->departmentname, true, ['escape' => false])
                 : '',
             'hasdepartment'  => !empty($this->ticket->departmentname),
             'assigneename'   => $assigneename,
@@ -754,7 +754,7 @@ class ticket_detail {
             foreach (category_service::create()->get_active_menu() as $catid => $catname) {
                 $categoryoptions[] = [
                     'value'    => (int) $catid,
-                    'label'    => format_string($catname),
+                    'label'    => format_string($catname, true, ['escape' => false]),
                     'selected' => ((int) $catid === $currentcategoryid),
                 ];
             }
@@ -770,7 +770,7 @@ class ticket_detail {
             foreach (department_service::create()->get_all_active() as $dept) {
                 $departmentoptions[] = [
                     'value'    => (int) $dept->id,
-                    'label'    => format_string($dept->name),
+                    'label'    => format_string($dept->name, true, ['escape' => false]),
                     'selected' => ((int) $dept->id === $currentdeptid),
                 ];
             }

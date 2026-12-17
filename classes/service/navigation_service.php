@@ -103,7 +103,7 @@ class navigation_service {
 
         $items = [];
 
-        /* ── Operation ─────────────────────────────────────────────────────── */
+        /* ── Support ───────────────────────────────────────────────────────── */
         // Ticket list — closes the F3 gap where index/view highlighted no node.
         $items[] = new nav_item(
             'tickets',
@@ -112,7 +112,7 @@ class navigation_service {
             'tickets',
             [],
             false,
-            nav_item::GROUP_OPERATION,
+            nav_item::GROUP_SUPPORT,
         );
 
         // Dashboard with the nested "New ticket" action.
@@ -125,7 +125,7 @@ class navigation_service {
                 'newticket',
                 [],
                 false,
-                nav_item::GROUP_OPERATION,
+                nav_item::GROUP_SUPPORT,
             );
         }
         $items[] = new nav_item(
@@ -135,13 +135,12 @@ class navigation_service {
             'dashboard',
             $dashchildren,
             false,
-            nav_item::GROUP_OPERATION,
+            nav_item::GROUP_SUPPORT,
         );
 
-        // Knowledge — reading and searching the knowledge base. Operation,
-        // because it is what a requester does instead of opening a ticket;
-        // Administration → Articles (below) is where the same articles are
-        // written. Two words, two verbs. :viewkb is every authenticated user's,
+        // Knowledge base — reading and searching the knowledge base. The
+        // Knowledge section holds it and Articles (below), where the same
+        // articles are written (redesign 2.1). Two words, two verbs. :viewkb is every authenticated user's,
         // so the switch that matters here is the site's `kb_enabled`.
         if (kb_ui::is_enabled() && has_capability('local/moodesk:viewkb', $context)) {
             $items[] = new nav_item(
@@ -151,11 +150,11 @@ class navigation_service {
                 'kb',
                 [],
                 false,
-                nav_item::GROUP_OPERATION,
+                nav_item::GROUP_KNOWLEDGE,
             );
         }
 
-        /* ── Administration ────────────────────────────────────────────────── */
+        /* ── Manage ────────────────────────────────────────────────────────── */
         if (has_capability('local/moodesk:managedepartment', $context)) {
             $items[] = new nav_item(
                 'departments',
@@ -164,7 +163,7 @@ class navigation_service {
                 'departments',
                 [],
                 false,
-                nav_item::GROUP_ADMINISTRATION,
+                nav_item::GROUP_MANAGE,
             );
         }
 
@@ -179,7 +178,7 @@ class navigation_service {
                 'users',
                 [],
                 false,
-                nav_item::GROUP_ADMINISTRATION,
+                nav_item::GROUP_MANAGE,
             );
         }
 
@@ -191,13 +190,13 @@ class navigation_service {
                 'categories',
                 [],
                 false,
-                nav_item::GROUP_ADMINISTRATION,
+                nav_item::GROUP_MANAGE,
             );
         }
 
-        // Articles — the knowledge base's authoring screens. Under
-        // Administration, right after Categories, because articles are filed
-        // under that same taxonomy (roadmap decision, 2026-09-12). Starter and
+        // Articles — the knowledge base's authoring screens. In the Knowledge
+        // section, after Knowledge base (redesign 2.1; until 3.3 it sat under
+        // Administration, right after Categories). Starter and
         // up, so no edition gate; `kb_enabled` is the site's own switch for
         // whether the screens appear at all.
         if (
@@ -212,7 +211,7 @@ class navigation_service {
                 'kb',
                 [],
                 false,
-                nav_item::GROUP_ADMINISTRATION,
+                nav_item::GROUP_KNOWLEDGE,
             );
         }
 
@@ -264,6 +263,39 @@ class navigation_service {
      */
     public static function get_shell_items(?\context $context = null): array {
         return self::get_catalogue($context);
+    }
+
+    /**
+     * The sidebar section a node is shown in.
+     *
+     * A node built for 3.4 carries one of the four sections. An add-on built for
+     * 3.3 still sends the old ones (operation / administration / system); they are
+     * mapped by key so the sidebar comes out the same, and anything unknown lands
+     * in Support rather than disappearing.
+     *
+     * @param nav_item $item A catalogue node.
+     * @return string One of nav_item::GROUP_SUPPORT, GROUP_KNOWLEDGE, GROUP_MANAGE, GROUP_SYSTEM.
+     */
+    public static function shell_group(nav_item $item): string {
+        $bykey = [
+            'knowledge' => nav_item::GROUP_KNOWLEDGE,
+            'kb'        => nav_item::GROUP_KNOWLEDGE,
+            'reports'   => nav_item::GROUP_SUPPORT,
+        ];
+        switch ($item->group) {
+            case nav_item::GROUP_SUPPORT:
+            case nav_item::GROUP_KNOWLEDGE:
+            case nav_item::GROUP_MANAGE:
+                return $item->group;
+            case nav_item::GROUP_SYSTEM:
+                return $item->key === 'reports' ? nav_item::GROUP_SUPPORT : nav_item::GROUP_SYSTEM;
+            case nav_item::GROUP_OPERATION:
+                return $bykey[$item->key] ?? nav_item::GROUP_SUPPORT;
+            case nav_item::GROUP_ADMINISTRATION:
+                return $bykey[$item->key] ?? nav_item::GROUP_MANAGE;
+            default:
+                return nav_item::GROUP_SUPPORT;
+        }
     }
 
     /**

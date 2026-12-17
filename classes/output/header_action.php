@@ -63,6 +63,8 @@ final class header_action {
      * @param bool           $destructive Whether the action destroys or withdraws something.
      *                                   The slot still picks filled or outlined; this only
      *                                   moves the pick to the danger colour of that slot.
+     * @param bool           $collapsible Show the label, but fold to the icon alone on a phone.
+     *                                   Requires an icon; ignored when $icononly is set.
      */
     public function __construct(
         /** @var string Already-localised label. */
@@ -79,9 +81,14 @@ final class header_action {
         public readonly ?string $form = null,
         /** @var bool Whether the action is destructive. */
         public readonly bool $destructive = false,
+        /** @var bool Whether the label folds away on a phone, leaving the icon. */
+        public readonly bool $collapsible = false,
     ) {
         if ($this->url !== null && $this->form !== null) {
             throw new \coding_exception('A header action either navigates or submits a form, not both.');
+        }
+        if ($this->collapsible && $this->icon === null) {
+            throw new \coding_exception('A collapsible header action needs an icon to fold to.');
         }
     }
 
@@ -113,17 +120,24 @@ final class header_action {
     }
 
     /**
-     * A "create a new <entity>" action: the plus glyph alone, no visible label.
+     * A "create a new <entity>" action: a visible label, the plus glyph on a phone.
      *
      * Every screen that creates something goes through here, so the product has
-     * one answer to "what does a New button look like" instead of nine. The
-     * label is not discarded — it becomes the button's accessible name and its
-     * tooltip, so the control still announces "New department" to a screen
-     * reader and still says so on hover.
+     * one answer to "what does a New button look like" instead of nine.
+     *
+     * Until 3.4 the answer was the plus glyph alone. Phase 2 of the redesign
+     * (2.2) gives it its label back: the primary action of a screen is the one
+     * control a person should not have to hover to identify, and "New ticket"
+     * beside a title reads at a glance where a lone "+" has to be learnt. As in
+     * the Figma redesign page, the label stands alone. On a phone it folds away
+     * and the button becomes the square plus, because there the title needs
+     * the width more than the button does.
+     * The label is never discarded: folded, it stays in the markup as the
+     * button's accessible name and its tooltip.
      *
      * Use this ONLY for actions that create a new entity. An action that merely
      * opens a form, navigates, or edits something existing is an ordinary
-     * action and keeps its visible label.
+     * action and keeps its visible label at every width.
      *
      * @param string     $label      Already-localised label, e.g. "New department".
      * @param moodle_url $url        Where the action goes.
@@ -131,7 +145,7 @@ final class header_action {
      * @return self
      */
     public static function create_new(string $label, moodle_url $url, array $attributes = []): self {
-        return new self($label, $url, self::ICON_PLUS, $attributes, true);
+        return new self($label, $url, self::ICON_PLUS, $attributes, false, null, false, true);
     }
 
     /**
@@ -162,6 +176,7 @@ final class header_action {
             'icon' => $this->icon,
             'hasicon' => $this->icon !== null,
             'icononly' => $this->icononly,
+            'collapsible' => $this->collapsible && !$this->icononly,
             'variant' => $variant,
             'attributes' => $attributes,
             'hasattributes' => !empty($attributes),

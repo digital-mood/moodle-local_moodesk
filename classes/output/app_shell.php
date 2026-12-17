@@ -68,30 +68,24 @@ class app_shell implements renderable, templatable {
         $activekey = navigation_service::resolve_active_key($this->activekey);
 
         // The full internal navigation, grouped into the shell's sections.
-        // Settings is pinned to the sidebar footer (matching the design
-        // reference); everything else is rendered under its section header.
+        // Settings is an ordinary item of System, as in the Figma redesign page
+        // (3.4); until then it was pinned to the sidebar footer.
         $grouped = [
-            nav_item::GROUP_OPERATION      => [],
-            nav_item::GROUP_ADMINISTRATION => [],
-            nav_item::GROUP_SYSTEM         => [],
+            nav_item::GROUP_SUPPORT   => [],
+            nav_item::GROUP_KNOWLEDGE => [],
+            nav_item::GROUP_MANAGE    => [],
+            nav_item::GROUP_SYSTEM    => [],
         ];
-        $footeritems = [];
         foreach (navigation_service::get_shell_items() as $item) {
             $exported = $this->export_item($item, $activekey);
-            if ($item->key === 'settings') {
-                $footeritems[] = $exported;
-                continue;
-            }
-            $group = array_key_exists($item->group, $grouped)
-                ? $item->group
-                : nav_item::GROUP_OPERATION;
-            $grouped[$group][] = $exported;
+            $grouped[navigation_service::shell_group($item)][] = $exported;
         }
 
         $grouplabels = [
-            nav_item::GROUP_OPERATION      => get_string('shell_group_operation', 'local_moodesk'),
-            nav_item::GROUP_ADMINISTRATION => get_string('shell_group_administration', 'local_moodesk'),
-            nav_item::GROUP_SYSTEM         => get_string('shell_group_system', 'local_moodesk'),
+            nav_item::GROUP_SUPPORT   => get_string('shell_group_support', 'local_moodesk'),
+            nav_item::GROUP_KNOWLEDGE => get_string('shell_group_knowledge', 'local_moodesk'),
+            nav_item::GROUP_MANAGE    => get_string('shell_group_manage', 'local_moodesk'),
+            nav_item::GROUP_SYSTEM    => get_string('shell_group_system', 'local_moodesk'),
         ];
         $notices = $this->export_notices($output);
 
@@ -115,7 +109,6 @@ class app_shell implements renderable, templatable {
             ],
             'navlabel' => get_string('shell_nav_label', 'local_moodesk'),
             'navgroups' => $navgroups,
-            'footeritems' => $footeritems,
             'returnurl' => (new \moodle_url('/'))->out(false),
             'returnlabel' => get_string('shell_return_to_moodle', 'local_moodesk'),
             'togglelabel' => get_string('shell_toggle_nav', 'local_moodesk'),

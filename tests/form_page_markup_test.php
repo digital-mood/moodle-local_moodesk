@@ -234,6 +234,32 @@ final class form_page_markup_test extends \advanced_testcase {
     }
 
     /**
+     * The form footer stays in reach, and the frame does not trap it.
+     *
+     * Redesign 2.4 pins Save/Cancel to the bottom of the window while a form is
+     * taller than it. `position: sticky` only works if no ancestor between the
+     * footer and the page is a scroll container, and any `overflow` other than
+     * `visible` makes one: the footer then sticks to a box that never scrolls
+     * and nothing visibly breaks — it just stops sticking. `.moodesk-form-card`
+     * is only the frame of the form's cards, so it declares no overflow at all.
+     */
+    public function test_the_form_footer_is_sticky_and_the_frame_does_not_trap_it(): void {
+        $source = (string) preg_replace('|//.*$|m', '', file_get_contents(
+            self::PLUGIN_DIR . '/scss/components/_forms-controls.scss'
+        ));
+
+        $start = strpos($source, '.moodesk-form-card {');
+        $this->assertNotFalse($start, 'The form frame rule exists.');
+        $frame = substr($source, $start, (int) strpos($source, '@include mf.mhd-moodleform-reset', $start) - $start);
+        $this->assertStringNotContainsString('overflow', $frame);
+
+        // The footer rule inside the form frame, not the Behat override above it.
+        $footer = substr($source, (int) strpos($source, '#fgroup_id_buttonar {', $start), 400);
+        $this->assertStringContainsString('position: sticky;', $footer);
+        $this->assertStringContainsString('bottom: 0;', $footer);
+    }
+
+    /**
      * Every stylesheet in the plugin.
      *
      * @return string[] Absolute paths.

@@ -22,20 +22,16 @@
         brand      fixed at the top, intrinsic height
         nav        takes the space that is left, and is the ONLY band that
                    scrolls (see layout/_app-sidebar.scss)
-        footer     pinned at the bottom: "Return to Moodle" + Settings
+        footer     pinned at the bottom: "Return to Moodle"
 
     Navigation is provided by navigation_service::get_shell_items() via
-    app_shell, grouped into sections (Operation / Administration / System).
+    app_shell, grouped into sections (Support / Knowledge / Manage / System, redesign 2.1).
 
     Context variables:
       * navlabel       - Accessible label for the <nav> region
       * brand          - {url, name, tagline}
       * navgroups[]    - {key, label, items[]} where items[] are
                          {key, label, url, icon, active, external}
-      * footeritems[]  - same item shape as a group's items (e.g. Settings).
-                         MAY BE EMPTY: Settings is capability-gated, whereas the
-                         footer element itself always renders because "Return to
-                         Moodle" lives in it and is available to every user.
       * returnurl      - URL back to Moodle
       * returnlabel    - "Return to Moodle"
       * closedrawerlabel - Accessible name for the drawer's close control. Shared
@@ -52,16 +48,13 @@
       },
       "navgroups": [
         {
-          "key": "operation",
-          "label": "Operation",
+          "key": "support",
+          "label": "Support",
           "items": [
             {"key": "dashboard", "label": "Dashboard", "url": "/local/moodesk/dashboard.php", "icon": "dashboard", "active": true, "external": false},
             {"key": "tickets", "label": "Tickets", "url": "/local/moodesk/index.php", "icon": "tickets", "active": false, "external": false}
           ]
         }
-      ],
-      "footeritems": [
-        {"key": "settings", "label": "Settings", "url": "/admin/settings.php", "icon": "settings", "active": false, "external": true}
       ],
       "returnurl": "/my/",
       "returnlabel": "Return to Moodle",
@@ -112,9 +105,9 @@
         {{/navgroups}}
     </nav>
 
-    {{! One list, not two: "Return to Moodle" and Settings are the same band of
-        actions, so a single <ul> gives them the list's own row spacing and
-        keeps their order fixed whether or not Settings is present. }}
+    {{! The way back to Moodle, for every user. A list of one, so it takes the
+        navigation's own row spacing. Settings used to share it; since 3.4 it
+        is an item of System, as in the Figma redesign page. }}
     <div class="moodesk-app__sidebar-footer">
         <ul class="moodesk-app__nav-list">
             <li class="moodesk-app__nav-item">
@@ -123,14 +116,6 @@
                     <span class="moodesk-app__nav-text">{{returnlabel}}</span>
                 </a>
             </li>
-            {{#footeritems}}
-                <li class="moodesk-app__nav-item{{#active}} is-active{{/active}}">
-                    <a class="moodesk-app__nav-link" href="{{url}}"{{#active}} aria-current="page"{{/active}}>
-                        <svg class="moodesk-app__icon" aria-hidden="true" focusable="false"><use href="#mhd-icon-{{icon}}"></use></svg>
-                        <span class="moodesk-app__nav-text">{{label}}</span>
-                    </a>
-                </li>
-            {{/footeritems}}
         </ul>
     </div>
 

@@ -23,7 +23,7 @@
   line-height: 1.75rem;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--mhd-color-text-strong, #{c.$mhd-color-text-strong});
+  color: c.$mhd-color-text-strong;
 }
 
 @mixin mhd-title-section {
@@ -32,5 +32,5 @@
   line-height: 1.375rem;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--mhd-color-text-strong, #{c.$mhd-color-text-strong});
+  color: c.$mhd-color-text-strong;
 }
