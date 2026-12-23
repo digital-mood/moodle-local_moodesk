@@ -25,6 +25,7 @@
 @use '../abstracts/breakpoints' as bp;
 @use '../abstracts/zindex'    as z;
 @use '../abstracts/typography' as t;
+@use '../components/avatar' as av;
 
 // The SLA band is ~162px tall. Below this viewport height it would cover most of
 // the rail's scrollport and hide the Properties card behind itself, so it stops
@@ -79,29 +80,35 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   min-width: 0;
 }
 
-.mhd-detail__pills {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--mhd-space-sm, 8px);
-  margin-bottom: var(--mhd-space-sm, 8px);
-}
-
 .mhd-detail__title {
-  margin: 0 0 var(--mhd-space-xs, 4px);
+  margin: 0;
   @include t.mhd-title-page;
   overflow-wrap: anywhere;
 }
 
+// Status, priority and who opened the ticket when, on one line under the title
+// (redesign 3.2). It wraps as a whole rather than truncating: every part of it
+// is something an agent reads.
 .mhd-detail__meta {
-  margin: 0;
-  font-size: var(--mhd-font-size-xs, 0.75rem);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mhd-space-xs, 4px) 12px;
+  margin: var(--mhd-space-sm, 8px) 0 0;
+  font-size: var(--mhd-font-size-sm, 0.8125rem);
   color: c.$mhd-color-text-muted;
 
   // The separators are decoration; the parts stay legible when they wrap.
   .mhd-detail__meta-sep {
     padding: 0 var(--mhd-space-xs, 4px);
   }
+}
+
+.mhd-detail__priority {
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--mhd-font-weight-medium, 500);
+  color: c.$mhd-color-text;
 }
 
 // The header's actions (KB-05: "Create article from this ticket"). One
@@ -134,22 +141,15 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   }
 }
 
-// ── Sub-bar ──────────────────────────────────────────────────────────────────
-// Where this screen sits: back to the list. The canonical page only — the
-// drawer renders no sub-bar, because it never sends the user anywhere.
-
-.mhd-detail__subbar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  padding: var(--mhd-space-sm, 8px) var(--mhd-space-lg, 24px);
-  background: c.$mhd-color-surface;
-  border-bottom: 1px solid c.$mhd-color-border;
-  font-size: var(--mhd-font-size-xs, 0.75rem);
-}
+// ── Back to the list ─────────────────────────────────────────────────────────
+// The canonical page only, above the title. The drawer renders no link back,
+// because it never sends the user anywhere.
 
 .mhd-detail__back {
-  color: c.$mhd-color-text-muted;
+  align-self: flex-start;
+  margin-bottom: var(--mhd-space-md, 16px);
+  font-size: var(--mhd-font-size-sm, 0.8125rem);
+  font-weight: var(--mhd-font-weight-medium, 500);
 }
 
 // ── Section switch ───────────────────────────────────────────────────────────
@@ -260,13 +260,25 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   background: c.$mhd-color-surface;
   overflow: hidden;
 
+  // Avatar, name and tags on the left, the time on the right, and the message
+  // straight under them: one block per message, with no rule between its head
+  // and its body (redesign 3.2).
   &__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--mhd-space-sm, 8px);
-    padding: 10px var(--mhd-space-md, 16px);
-    border-bottom: 1px solid c.$mhd-color-border;
+    padding: 12px var(--mhd-space-md, 16px) 0;
+  }
+
+  &__avatar {
+    @include av.mhd-avatar-frame(24px);
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-weight: var(--mhd-font-weight-medium, 500);
   }
 
   &__author {
@@ -287,7 +299,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   }
 
   &__body {
-    padding: 12px var(--mhd-space-md, 16px);
+    padding: var(--mhd-space-sm, 8px) var(--mhd-space-md, 16px) 12px;
     font-size: var(--mhd-font-size-md, 0.9375rem);
     color: c.$mhd-color-text;
     overflow-wrap: anywhere;
@@ -301,13 +313,13 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // mistake for a reply while scanning.
   &.mhd-thread-note {
     border-left: 3px solid c.$mhd-note-border;
+    background: c.$mhd-color-warning-soft;
   }
 
-  // The viewer's own messages sit inset, as in every support tool.
-  &.mhd-thread-own {
-    margin-left: var(--mhd-space-xl, 32px);
-    background: c.$mhd-own-bg;
-  }
+  // The viewer's own messages are no longer inset (redesign 3.2): the avatar
+  // and the name say whose message it is, and every message keeps the full
+  // width of the column. The class stays for anything that wants to tell them
+  // apart.
 
   &.mhd-thread-system {
     background: c.$mhd-color-surface-muted;
@@ -358,14 +370,14 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // Q11): a shadow is for overlays, and the sticky band's own surface already
   // covers what scrolls beneath it.
 
+  // Title and its tag or action on one line, with no band behind them and no
+  // rule under them: the card is one surface (redesign 3.2).
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--mhd-space-sm, 8px);
-    padding: var(--mhd-space-sm, 8px) 12px;
-    background: v.$mhd-control-card-header-bg;
-    border-bottom: 1px solid c.$mhd-color-border;
+    padding: var(--mhd-space-md, 16px) var(--mhd-space-md, 16px) 0;
   }
 
   &__title {
@@ -376,7 +388,7 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 12px;
+    padding: 12px var(--mhd-space-md, 16px) var(--mhd-space-md, 16px);
   }
 
   &__desc {
@@ -394,6 +406,98 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 // (components/_button.scss) at the xsmall size the rail's density calls for.
 // Merge opens the flow rather than performing it, so it is outlined-danger;
 // the filled danger belongs on the confirmation page.
+
+// ── Details ──────────────────────────────────────────────────────────────────
+// Where the ticket is filed, as label and value. "Edit" is the summary of a
+// native disclosure, drawn in the card's header; opening it swaps the rows for
+// the selects (redesign 3.2).
+
+.mhd-details {
+  position: relative;
+}
+
+.mhd-details__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.mhd-details__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mhd-space-md, 16px);
+  font-size: var(--mhd-font-size-sm, 0.8125rem);
+
+  dt {
+    font-weight: normal;
+    color: c.$mhd-color-text-muted;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    text-align: right;
+    color: c.$mhd-color-text;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mhd-details__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &:not([open]) {
+    display: block;
+  }
+}
+
+// The summary is placed in the header row, opposite the title.
+.mhd-details__toggle {
+  position: absolute;
+  top: var(--mhd-space-md, 16px);
+  right: var(--mhd-space-md, 16px);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--mhd-font-size-sm, 0.8125rem);
+  font-weight: var(--mhd-font-weight-medium, 500);
+  line-height: 1.6;
+  color: c.$mhd-color-primary;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid c.$mhd-color-primary;
+    outline-offset: 2px;
+    border-radius: var(--mhd-radius-sm, 4px);
+  }
+}
+
+.mhd-details__toggle-done {
+  display: none;
+}
+
+.mhd-details__edit[open] {
+  .mhd-details__toggle-edit {
+    display: none;
+  }
+
+  .mhd-details__toggle-done {
+    display: inline;
+  }
+}
+
+// While the selects are out, the rows they edit step aside.
+.mhd-details:has(.mhd-details__edit[open]) .mhd-details__rows {
+  display: none;
+}
 
 // ── Properties ───────────────────────────────────────────────────────────────
 
@@ -528,18 +632,35 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // an empty auto column, which is no width at all. The warning row is the R1
   // safeguard's line (kb_insert.js); it is `hidden` and costs nothing until
   // it is not.
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  //
+  // Since redesign 3.2 the message box has a row of its own and the controls
+  // sit in a footer under it, as in the Figma frame: the tools on the left,
+  // "Send and set Pending" and Send on the right. The footer's surface is the
+  // `::before` below, painted across the whole row behind the cells.
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "head   head   head   head"
-    "warn   warn   warn   warn"
-    "panel  panel  panel  panel"
-    "attach kb     input  send"
-    ".      .      error  .";
+    "head   head   head   head   head"
+    "warn   warn   warn   warn   warn"
+    "panel  panel  panel  panel  panel"
+    "input  input  input  input  input"
+    "error  error  error  error  error"
+    "attach kb     .      pend   send";
   border: 1px solid c.$mhd-color-border-strong;
   border-left: 3px solid c.$mhd-color-border-strong;
   border-radius: var(--mhd-radius-md, 8px);
   background: c.$mhd-color-surface;
   overflow: hidden;
+
+  // The footer's surface. A pseudo-element is a grid item like any other, and
+  // being the composer's first child it paints under the cells that share its
+  // row, so the strip is one surface whichever of them a composer renders.
+  &::before {
+    content: "";
+    grid-row: 6;
+    grid-column: 1 / -1;
+    border-top: 1px solid c.$mhd-color-border;
+    background: c.$mhd-color-surface-muted;
+  }
 
   // The chain that lets the form's own fields be placed on the grid above.
   //
@@ -572,24 +693,32 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     border-bottom: 1px solid c.$mhd-color-border;
   }
 
+  // Underlined tabs, as in the Figma frame: the active mode is marked by a
+  // 2px rule that sits on the row's own border.
   &__tab {
-    padding: var(--mhd-space-sm, 8px) 14px;
+    margin: 0 0 -1px 16px;
+    padding: 12px 0 10px;
     border: 0;
+    border-bottom: 2px solid transparent;
     background: transparent;
     color: c.$mhd-color-text-muted;
     font-size: var(--mhd-font-size-sm, 0.8125rem);
     font-weight: var(--mhd-font-weight-medium, 500);
     cursor: pointer;
 
+    &:hover {
+      color: c.$mhd-color-text;
+    }
+
     &.active {
-      background: v.$mhd-control-card-header-bg;
+      border-bottom-color: c.$mhd-color-primary;
       color: c.$mhd-color-text;
       font-weight: var(--mhd-font-weight-semibold, 600);
     }
   }
 
   &.is-note &__tab[data-replytype="1"].active {
-    background: c.$mhd-note-border;
+    border-bottom-color: c.$mhd-note-border;
     color: c.$mhd-color-text-strong;
   }
 
@@ -628,8 +757,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   &__attach-cell {
     grid-area: attach;
     display: flex;
-    align-items: flex-end;
-    padding: var(--mhd-space-xs, 4px) 0 var(--mhd-space-xs, 4px) var(--mhd-space-xs, 4px);
+    align-items: center;
+    padding: 12px 0 12px 12px;
   }
 
   // The knowledge base tool's cell (KB-05): the same cell as attach, one
@@ -638,8 +767,8 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   &__kb-cell {
     grid-area: kb;
     display: flex;
-    align-items: flex-end;
-    padding: var(--mhd-space-xs, 4px) 0 var(--mhd-space-xs, 4px) var(--mhd-space-xs, 4px);
+    align-items: center;
+    padding: 12px 0 12px 4px;
   }
 
   // R1: "review this message" under the tabs, only while the module says so.
@@ -657,21 +786,27 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     }
   }
 
+  // A text button in the footer since redesign 3.2: icon and label, no frame.
+  // The knowledge base's "Insert article" is the same control.
   &__attach {
     display: inline-flex;
     align-items: center;
-    gap: var(--mhd-space-xs, 4px);
-    height: 34px;
-    padding: 0 10px;
-    border: 1px solid c.$mhd-color-border-strong;
+    gap: 6px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
     border-radius: var(--mhd-radius-md, 8px);
-    background: c.$mhd-color-surface;
-    color: c.$mhd-color-text-muted;
+    background: transparent;
+    color: c.$mhd-color-primary;
+    font-size: var(--mhd-font-size-sm, 0.8125rem);
+    font-weight: var(--mhd-font-weight-medium, 500);
+    white-space: nowrap;
     cursor: pointer;
 
-    &:hover {
-      border-color: c.$mhd-color-text-muted;
-      color: c.$mhd-color-text;
+    &:hover,
+    &[aria-expanded="true"] {
+      background: c.$mhd-color-primary-soft;
+      color: c.$mhd-color-primary-strong;
     }
 
     &:focus-visible {
@@ -829,9 +964,9 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // in the drawer that row is the composer's only flexible one.
   textarea[data-region="mhd-composer-input"] {
     grid-area: input;
-    // Keeps the box off the composer's own border; the attach cell and the send
-    // button carry the matching inset on their own sides.
-    margin: var(--mhd-space-xs, 4px) 0;
+    // The box spans the composer from edge to edge; its own padding is the
+    // inset, and the footer below is where the controls live.
+    margin: 0;
   }
 
   // The validation message, in the row below the box rather than inside it.
@@ -853,22 +988,23 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   // its own control for the same reason, and these two are a pair.
   &__send {
     grid-area: send;
-    align-self: end;
+    align-self: center;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     flex: 0 0 auto;
-    width: $composer-send-size;
-    height: $composer-send-size;
-    margin: var(--mhd-space-xs, 4px) var(--mhd-space-xs, 4px) var(--mhd-space-xs, 4px) 0;
-    padding: 0;
+    // Since redesign 3.2 Send is a labelled button in the footer, at the
+    // footer's 32px. Below the mobile breakpoint it goes back to the icon,
+    // square at the size a thumb should be asked to hit.
+    min-width: $composer-send-size;
+    height: 32px;
+    margin: 12px 16px 12px 0;
+    padding: 0 14px;
     border: 0;
-    // Round on the right only. The button is the end of the message box, not a
-    // second control beside it: the box is square and ends where the button
-    // begins, and a radius on the button's left corners let the composer's own
-    // background show through at the join — two white notches, top and bottom,
-    // cut out of the blue. The frame around both carries the outer radius.
-    border-radius: 0 var(--mhd-radius-md, 8px) var(--mhd-radius-md, 8px) 0;
+    border-radius: var(--mhd-radius-md, 8px);
+    font-size: var(--mhd-font-size-sm, 0.8125rem);
+    font-weight: var(--mhd-font-weight-semibold, 600);
     background: c.$mhd-color-primary;
     color: c.$mhd-color-text-inverse;
     cursor: pointer;
@@ -907,8 +1043,25 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   }
 
   &__send-icon {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &__send-label {
+    white-space: nowrap;
+  }
+
+  // "Send and set Pending": the shared outlined button, in the footer cell
+  // before Send. A public reply only, so it leaves with the Internal Note tab.
+  &__send-pending {
+    grid-area: pend;
+    align-self: center;
+    margin: 12px 8px 12px 0;
+    white-space: nowrap;
+  }
+
+  &.is-note .mhd-composer__send-pending {
+    display: none;
   }
 
   // The message label is the composer's own tab row; keeping Moodle's label
@@ -982,18 +1135,18 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     // anything it restated would silently become the reply composer's private
     // copy of a shared decision.
     //
-    // One line, and exactly as tall as the send button beside it. The padding
-    // is derived from that button rather than typed as a number, so the row
-    // stays a row: one line of text plus the space left over once the button's
-    // height has had its line taken out of it. The min-height is the floor that
-    // survives sub-pixel rounding — nothing more, and it is never what a box
-    // with text in it is sized by.
+    // Two lines at rest. Since redesign 3.2 the box has a row of its own above
+    // the footer, and one line there read as a search field rather than as a
+    // place to write a reply. The padding is still derived from the send
+    // button's size, so the box keeps the inset it always had; the min-height
+    // is the floor that survives sub-pixel rounding, and it is never what a
+    // box with text in it is sized by.
     //
     // Growth is untouched. composer_autogrow.js still sets an inline height
     // from scrollHeight on every keystroke, and every line after the first adds
     // its own line-height on top of this.
-    min-height: $composer-send-size;
-    padding: $composer-input-pad-y 12px;
+    min-height: calc(#{$composer-send-size} + #{$composer-input-line});
+    padding: $composer-input-pad-y 16px;
     border: 0;
     border-radius: 0;
     background: c.$mhd-color-surface;
@@ -1090,16 +1243,19 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 // the canvas rather than a panel with pinned edges.
 
 .moodesk-app__content > .mhd-detail {
+  // On the page the header sits on the canvas, not on a card: title and meta
+  // line, with the header's actions to the right (redesign 3.2).
   .mhd-detail__header {
-    border-radius: var(--mhd-radius-lg, 12px) var(--mhd-radius-lg, 12px) 0 0;
-    border: 1px solid c.$mhd-color-border;
-    border-bottom: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
   }
 
-  .mhd-detail__subbar {
-    border: 1px solid c.$mhd-color-border;
-    border-top: 0;
-    border-radius: 0 0 var(--mhd-radius-lg, 12px) var(--mhd-radius-lg, 12px);
+  // The section switch sits on the canvas too, under the meta line.
+  .mhd-detail__tabs {
+    margin-top: var(--mhd-space-md, 16px);
+    padding: 0;
+    background: transparent;
   }
 
   .mhd-detail__body {
@@ -1111,9 +1267,16 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     top: calc(var(--mhd-topbar-height, 60px) + var(--mhd-space-md, 16px));
   }
 
+  // The composer belongs to the conversation column, under the thread, and
+  // stays at the bottom of the window while the thread scrolls past it. The
+  // rail keeps its own column beside both.
   .mhd-detail__composer {
-    padding: 0;
-    background: transparent;
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-right: calc(var(--mhd-detail-rail-width, #{v.$mhd-detail-rail-width}) + var(--mhd-space-md, 16px));
+    padding: 0 0 var(--mhd-space-md, 16px);
+    background: c.$mhd-color-canvas;
     border-top: 0;
   }
 }
@@ -1270,10 +1433,28 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 // This is the one thing the page mount must NOT inherit — there the composer
 // has no ceiling and the message row should simply be as tall as it is.
 //
-// Five rows, matching the areas declared on .mhd-composer: tabs, the R1
-// warning line, the disclosed panel, the message row, the validation row.
+// Six rows, matching the areas declared on .mhd-composer: tabs, the R1
+// warning line, the disclosed panel, the message row, the validation row and
+// the footer.
 .moodesk-app .mhd-detail-drawer .mhd-composer {
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax($composer-send-size, 1fr) auto auto;
+}
+
+// The message box may not outgrow its row. autogrow sets an inline height up
+// to the shared ceiling, and on a short panel that is more than the row the
+// composer's own ceiling leaves it: the box then spilled over the footer and
+// sat on top of Send. A percentage max-height on a grid item resolves against
+// its grid area, so the box stops at the row (or at the shared ceiling, if
+// that comes first) and scrolls from there.
+//
+// The floor comes down to one line with it. With a panel open (attachments,
+// Insert article) the row can be left with only its minimum, and a min-height
+// wins over a max-height: a two-line floor spilled over the footer and took
+// the clicks meant for its controls. The row's minimum above is that one line.
+.moodesk-app .mhd-detail-drawer .mhd-composer textarea[data-region="mhd-composer-input"] {
+  min-height: $composer-send-size;
+  // The shared ceiling still holds where the row is taller than it.
+  max-height: min(#{v.$mhd-composer-input-max}, 100%);
 }
 
 // The knowledge base panel inside the drawer (KB-05): the composer there has
@@ -1292,8 +1473,34 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     grid-template-columns: 1fr;
   }
 
+  // One column: the composer spans it.
+  .moodesk-app__content > .mhd-detail .mhd-detail__composer {
+    margin-right: 0;
+  }
+
   .mhd-detail__rail {
     position: static;
+  }
+}
+
+// The composer footer on a phone: the tools and Send go back to icons, so
+// "Send and set Pending" keeps its words and the row still fits at 320px.
+@include bp.mhd-respond-to('mobile') {
+  .moodesk-app .mhd-composer__attach-label,
+  .moodesk-app .mhd-composer__send-label {
+    display: none;
+  }
+
+  .moodesk-app .mhd-composer__send {
+    width: $composer-send-size;
+    height: $composer-send-size;
+    padding: 0;
+  }
+}
+
+@include bp.mhd-respond-to('mobile-up') {
+  .moodesk-app .mhd-composer__send-icon {
+    display: none;
   }
 }
 
@@ -1330,7 +1537,6 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
 @include bp.mhd-respond-to('tablet') {
   .mhd-detail__header,
-  .mhd-detail__subbar,
   .mhd-detail__composer {
     padding-left: var(--mhd-space-md, 16px);
     padding-right: var(--mhd-space-md, 16px);
@@ -1342,11 +1548,5 @@ $detail-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
   .moodesk-app__content > .mhd-detail .mhd-detail__body {
     padding: var(--mhd-space-md, 16px) 0;
-  }
-
-  // The inset on the viewer's own messages costs more than it says at this
-  // width.
-  .mhd-thread-entry.mhd-thread-own {
-    margin-left: 0;
   }
 }

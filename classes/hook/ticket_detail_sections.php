@@ -27,7 +27,8 @@ namespace local_moodesk\hook;
  *    base puts the custom fields;
  *  - composer: tools in the reply composer, after the knowledge base tool;
  *  - banner: notices above the conversation;
- *  - header: actions in the detail's header.
+ *  - header: actions in the detail's header;
+ *  - menu: items of the "More" menu in the detail's header.
  *
  * A callback adds a section as a template and its context, and the detail
  * renders it in the order added (design rule d of
@@ -65,6 +66,14 @@ final class ticket_detail_sections {
     /** Among the pills under the ticket's subject. */
     const SLOT_BADGES = 'badges';
 
+    /**
+     * Items of the "More" menu in the detail's header (redesign 3.2). A section
+     * renders one item: a link or a button with the class `mhd-menu__item`. The
+     * menu renders only when a section is added, so a detail with none has no
+     * "More" control at all.
+     */
+    const SLOT_MENU = 'menu';
+
     /** @var array<string, array<int, array{template: string, context: array}>> Sections per slot, in order. */
     private array $sections = [
         self::SLOT_SIDEBAR => [],
@@ -75,6 +84,7 @@ final class ticket_detail_sections {
         self::SLOT_FIELDS => [],
         self::SLOT_ACTIONS => [],
         self::SLOT_BADGES => [],
+        self::SLOT_MENU => [],
     ];
 
     /** @var array<int, array{label: string, value: string}> Rows of the read-only property list. */

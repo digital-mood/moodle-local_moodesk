@@ -287,4 +287,51 @@ final class submit_reply_test extends \advanced_testcase {
         $this->assertSame('ajax_permission_denied', $this->refusal($this->form()));
         $this->assertCount($before, $this->replies());
     }
+
+    /**
+     * The ticket's status as stored.
+     *
+     * @return int
+     */
+    private function ticket_status(): int {
+        global $DB;
+        return (int) $DB->get_field('local_moodesk_ticket', 'status', ['id' => $this->ticketid]);
+    }
+
+    public function test_send_and_set_pending_saves_the_reply_then_moves_the_ticket(): void {
+        $before = count($this->replies());
+
+        $result = $this->call($this->form(['setpending' => '1']));
+
+        $this->assertCount($before + 1, $this->replies());
+        $this->assertSame(ticket::STATUS_PENDING, $this->ticket_status());
+        $this->assertSame(
+            get_string('detail_toast_reply_sent_pending', 'local_moodesk', $this->ticketid),
+            $result['message']
+        );
+    }
+
+    public function test_a_plain_send_leaves_the_status_alone(): void {
+        $this->call($this->form());
+
+        $this->assertSame(ticket::STATUS_OPEN, $this->ticket_status());
+    }
+
+    public function test_set_pending_is_ignored_on_an_internal_note(): void {
+        $this->call($this->form(['replytype' => (string) reply::TYPE_INTERNAL_NOTE, 'setpending' => '1']));
+
+        $this->assertSame(ticket::STATUS_OPEN, $this->ticket_status());
+    }
+
+    public function test_set_pending_is_ignored_without_the_manage_permission(): void {
+        $this->setUser($this->user_with(['local/moodesk:viewall', 'local/moodesk:reply']));
+        $_GET['sesskey'] = sesskey();
+        $before = count($this->replies());
+
+        $this->call($this->form(['setpending' => '1']));
+
+        // The reply still goes out; only the status change is refused.
+        $this->assertCount($before + 1, $this->replies());
+        $this->assertSame(ticket::STATUS_OPEN, $this->ticket_status());
+    }
 }

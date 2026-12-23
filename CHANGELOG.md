@@ -16,6 +16,58 @@ Nothing yet.
 
 ---
 
+## [3.5.0] — 2026-12-23
+
+### Changed
+
+- **The ticket list is a table** (redesign 3.1). One card holds the views, the filters and the
+  tickets. Each ticket is a 56 px row with columns for subject (with the ticket number, requester
+  and department under it), status, priority (a signal-bars icon and its label), assignee (avatar
+  and name), SLA and last update, under a column header; the SLA column header sorts by urgency.
+  Saved views are tabs beside All, Mine, Unassigned and My departments, with Save view at the end
+  of that bar. The filter bar is one line: search, status, priority, assignee and More filters,
+  which now opens as a panel at every width (department, SLA, category, the add-on's filters and
+  the date range). Under the page title the list says how many tickets it holds and, for agents,
+  how many are past their SLA. A footer shows the range of the page ("1 to 30 of 250") beside the
+  pages. Between 992 and 1199 px the Updated column is left out and priority shows as its icon.
+  Below 992 px each ticket is still a card.
+- **The ticket detail follows the new layout** (redesign 3.2, first part). The link back to the
+  list sits above the title, and the line under the title shows the status, the priority as its
+  signal-bars icon, the ticket number, the requester and when the ticket was opened. Each message
+  shows its author's picture or initials and a compact time; internal notes have a yellow fill.
+  The side column's cards lose their grey header band. Category and department move from
+  Properties to a new Details card, where they read as label and value until you choose Edit. On
+  the ticket page the reply box sits under the conversation and stays at the bottom of the window.
+- **The reply box has a footer** (redesign 3.2, second part). Public Reply and Internal Note are
+  underlined tabs. Under the message, Attach (and the add-on's Insert article) sit on the left and
+  Send, now a labelled button, on the right. Agents who may set the ticket to Pending also get
+  **Send and set Pending**, which sends a public reply and moves the ticket to Pending in one step.
+  On a phone the tools and Send show their icons only.
+- **A "More" menu in the ticket header** collects occasional actions. It appears only when there is
+  something in it; the add-on puts Merge ticket there. Plugins add items through the new `menu`
+  slot of the `ticket_detail_sections` hook.
+- **The dashboard follows the new layout** (redesign 3.3). From 1200 px the summary cards sit four
+  to a row. Tickets over time and Tickets by status share the first row of charts. The add-on's
+  SLA performance comes next, beside Tickets by department; then Tickets by priority, Ticket aging
+  and the add-on's Top categories share a row, followed by Agent workload and Recent activity, each
+  at full width. Without the add-on, Tickets by department takes the whole row and priority and
+  aging share the next one. Recent activity shows priority with the same signal-bars icon as the
+  ticket list. Plugins can place a panel after Tickets by status through the new `afterstatus`
+  slot of the `dashboard_panels` hook.
+
+### Fixed
+
+- **Browsers no longer translate the product name.** The "mooDesk" name in the sidebar is marked
+  `translate="no"`, so a browser's automatic page translation (Chrome, Edge) leaves it as is
+  instead of rendering it as, for example, "Escritorio moo".
+
+### Upgrade notes
+
+- Version 2026121801. The upgrade only records the new version: no table, field or setting
+  changes.
+
+---
+
 ## [3.4.0] — 2026-12-17
 
 ### Added

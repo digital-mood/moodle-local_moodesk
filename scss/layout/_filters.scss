@@ -21,15 +21,20 @@
   @include tb.mhd-toolbar-row;
 
   position: relative; // Required: dropdown panels use position: absolute inside this container.
-  margin-bottom: v.$mhd-space-md;
-  padding: v.$mhd-space-xs 0;
+  // A band of the list card (redesign 3.1), under the view tabs: the card's own
+  // inline padding, and a rule between it and what follows.
+  padding: v.$mhd-space-sm v.$mhd-space-md;
+  border-bottom: 1px solid c.$mhd-color-border;
 }
 
 // ---- Search input -----------------------------------------------------------
 
 .mhd-filter-search {
   position: relative;
-  flex: 2 1 220px;
+  // One line on a desktop (Figma "Tickets", 261:3): the search keeps a fixed
+  // share and the filters size to their labels, rather than stretching to fill.
+  flex: 1 1 200px;
+  max-width: 320px;
   min-width: 0;
 }
 
@@ -41,6 +46,7 @@
   pointer-events: none;
   display: flex;
   align-items: center;
+  color: c.$mhd-color-text-faint;
 }
 
 .mhd-filter-search-input {
@@ -83,11 +89,12 @@
 // ---- Dropdown selects -------------------------------------------------------
 
 .mhd-filter-select {
-  flex: 1 1 130px;
+  flex: 0 1 auto;
   min-width: 0;
 
   select {
     width: 100%;
+    max-width: 220px;
     height: v.$mhd-filter-input-height;
     padding: 0 28px 0 v.$mhd-control-pad-x;
     font-size: v.$mhd-font-size-sm;
@@ -115,6 +122,8 @@
 
 .mhd-filter-apply {
   flex: 0 0 auto;
+  // Apply and Clear all close the line at its right edge.
+  margin-left: auto;
 }
 
 // ---- Active filter chips ----------------------------------------------------
@@ -129,7 +138,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: v.$mhd-space-xs;
-  margin-bottom: v.$mhd-space-sm;
+  padding: v.$mhd-space-sm v.$mhd-space-md;
+  border-bottom: 1px solid c.$mhd-color-border;
 }
 
 // ---- Below desktop: two controls to a row -----------------------------------
@@ -139,6 +149,11 @@
   .mhd-filter-select,
   .mhd-filter-item {
     flex: 1 1 calc(50% - #{v.$mhd-space-sm});
+  }
+
+  .mhd-filter-search,
+  .mhd-filter-select select {
+    max-width: none;
   }
 
   // Trigger button takes the full slot it now sits in so it visually matches
@@ -168,27 +183,78 @@
 }
 
 // ---- Secondary filters ("More filters") -------------------------------------
-// A <details> holding the six narrower filters. It ships open — the state that
-// survives without JavaScript — and filters.js folds it below the mobile
-// breakpoint. Above that width the summary is hidden and the group is simply
-// part of the bar, so one markup serves both.
+// A <details> holding the narrower filters (redesign 3.1). It ships folded at
+// every width, so the bar stays one line. Its summary looks like the dropdown
+// triggers beside it. Open, the body is a panel under the bar's right end from
+// 576 px up, and a block in the bar's flow on a phone, where a floating panel
+// would have nowhere to go.
 
 .mhd-filter-more {
-  flex: 1 1 100%;
+  // Not a positioning context: the open panel is placed against the bar, so it
+  // lines up with the bar's right edge wherever the summary has wrapped to.
+  flex: 0 0 auto;
   min-width: 0;
 }
 
-// Folded, the summary is a short link and leaves room beside it for Apply.
-// Open, the group needs the full row back, which pushes Apply below it.
-@include bp.mhd-respond-to('mobile') {
-  .mhd-filter-more:not([open]) {
-    flex: 0 1 auto;
+.mhd-filter-more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$mhd-space-xs;
+  height: v.$mhd-filter-input-height;
+  padding: 0 v.$mhd-control-pad-x;
+  font-size: v.$mhd-font-size-sm;
+  white-space: nowrap;
+  background-color: c.$mhd-color-surface;
+  border: 1px solid c.$mhd-color-border-strong;
+  border-radius: v.$mhd-radius-md;
+  cursor: pointer;
+  list-style: none; // Firefox draws its own marker; the caret below replaces it.
+  user-select: none;
+  transition: border-color v.$mhd-transition-fast, box-shadow v.$mhd-transition-fast;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    border-color: c.$mhd-color-border-hover;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: c.$mhd-color-focus-border;
+    box-shadow: 0 0 0 3px c.$mhd-color-focus-glow;
   }
 }
 
+.mhd-filter-more-caret {
+  transition: transform v.$mhd-transition-fast;
+}
+
+.mhd-filter-more[open] .mhd-filter-more-caret {
+  transform: rotate(180deg);
+}
+
+// Folded filters still narrow the list, so the count says how many are on.
+// It reads as a number on a button, which is why the sentence version is in
+// the markup for screen readers.
+.mhd-filter-more-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: v.$mhd-radius-full;
+  background: c.$mhd-color-primary;
+  color: c.$mhd-color-text-inverse;
+  font-size: v.$mhd-font-size-xs;
+  font-weight: v.$mhd-font-weight-semibold;
+  line-height: 1;
+}
+
 // The body re-creates the bar's own layout: the controls inside are the same
-// selects, and they should wrap the same way they did before the wrapper
-// existed.
+// selects, and they wrap the same way.
 .mhd-filter-more-body {
   display: flex;
   flex-wrap: wrap;
@@ -196,60 +262,50 @@
   gap: v.$mhd-space-sm;
 }
 
-.mhd-filter-more-summary {
-  // Only phones ever see this control; everywhere else the group is open and
-  // the summary would be a toggle for something already on screen.
-  display: none;
+// From 576 px up: a panel under the bar, an overlay (so it is one of the
+// few things that keeps a shadow). Wide enough for two selects to a row; the
+// date range inside it opens in place rather than as a second panel.
+@include bp.mhd-respond-to('mobile-up') {
+  .mhd-filter-more[open] .mhd-filter-more-body {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: v.$mhd-space-md;
+    z-index: z.$mhd-z-dropdown;
+    width: min(480px, calc(100% - #{v.$mhd-space-md * 2}));
+    padding: v.$mhd-space-sm;
+    background-color: c.$mhd-color-surface;
+    border: 1px solid c.$mhd-color-divider;
+    border-radius: v.$mhd-radius-md;
+    box-shadow: v.$mhd-shadow-card-hover;
+
+    .mhd-filter-select,
+    .mhd-filter-item {
+      flex: 1 1 calc(50% - #{v.$mhd-space-sm});
+    }
+
+    .mhd-filter-select select {
+      max-width: none;
+    }
+
+    .mhd-filter-dropdown-trigger {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .mhd-daterange-block {
+      position: static;
+      margin-top: v.$mhd-space-xs;
+      box-shadow: none;
+    }
+  }
 }
 
+// On a phone the open group takes the row, below the summary.
 @include bp.mhd-respond-to('mobile') {
-  .mhd-filter-more-summary {
-    display: inline-flex;
-    align-items: center;
-    gap: v.$mhd-space-xs;
-    padding: v.$mhd-space-xs 0;
-    color: c.$mhd-color-primary;
-    font-size: v.$mhd-font-size-sm;
-    cursor: pointer;
-    list-style: none; // Firefox draws its own marker; the caret below replaces it.
-    user-select: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &:hover {
-      text-decoration: underline;
-    }
+  .mhd-filter-more[open] {
+    flex: 1 1 100%;
   }
 
-  .mhd-filter-more-caret {
-    transition: transform v.$mhd-transition-fast;
-  }
-
-  .mhd-filter-more[open] .mhd-filter-more-caret {
-    transform: rotate(180deg);
-  }
-
-  // Folded filters still narrow the list, so the count says how many are on.
-  // It reads as a number on a link, which is why the sentence version is in
-  // the markup for screen readers.
-  .mhd-filter-more-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: v.$mhd-radius-full;
-    background: c.$mhd-color-primary;
-    color: c.$mhd-color-text-inverse;
-    font-size: v.$mhd-font-size-xs;
-    font-weight: v.$mhd-font-weight-semibold;
-    line-height: 1;
-  }
-
-  // The body needs breathing room from the summary once it is open.
   .mhd-filter-more[open] .mhd-filter-more-body {
     padding-top: v.$mhd-space-sm;
   }
@@ -438,17 +494,17 @@
   }
 }
 
-// ---- Saved views panel ------------------------------------------------------
-// Rendered below the filter form, agents only.
+// ---- Saved views ------------------------------------------------------------
+// Saved views are tabs of the list card's view bar (redesign 3.1); see
+// modules/_ticket-list.scss for the bar. What is here is the save control at
+// the bar's right end and the delete control of each saved tab.
 
 .mhd-savedviews-panel {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: v.$mhd-space-sm;
-  margin-bottom: v.$mhd-space-sm;
-  padding: v.$mhd-space-xs 0;
-  border-top: 1px solid c.$mhd-color-separator;
+  gap: v.$mhd-space-xs;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .mhd-saveview-inline {
@@ -463,8 +519,6 @@
 
 .mhd-savedviews-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: v.$mhd-space-xs;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -473,19 +527,19 @@
 .mhd-saved-view-item {
   display: flex;
   align-items: center;
-  gap: 2px;
 }
 
-// The saved view itself is an interactive Pill (components/_pill.scss). Its
-// delete control is the sibling button below — a button, not a chip, and left
-// as one: nesting it inside the link would be invalid and unreachable.
-
+// The delete control is a sibling button of the tab's link — nesting it inside
+// the link would be invalid and unreachable. Faint until the tab is hovered or
+// either control has focus, so a row of saved views does not read as a row of
+// crosses.
 .mhd-saved-view-delete {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  margin-left: -6px;
   padding: 0;
   font-size: 0.875rem;
   line-height: 1;
@@ -494,23 +548,41 @@
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  transition: color v.$mhd-transition-fast, background-color v.$mhd-transition-fast;
+  opacity: 0.5;
+  transition: color v.$mhd-transition-fast, background-color v.$mhd-transition-fast, opacity v.$mhd-transition-fast;
+
+  .mhd-saved-view-item:hover &,
+  .mhd-saved-view-item:focus-within &,
+  &:focus-visible {
+    opacity: 1;
+  }
 
   &:hover {
     color: c.$mhd-color-danger;
     background-color: c.tint('mhd-color-danger', 0.1);
   }
+
+  // Touch screens have no hover to reveal it.
+  @media (hover: none) {
+    opacity: 1;
+  }
 }
 
 // ---- SLA sort link ----------------------------------------------------------
+// In the SLA column's header on a desktop: an icon beside the label, its name in
+// the link's text, visually hidden there. Below the desktop step the header
+// labels go and the link says what it does in words. See modules/_ticket-list.scss.
 
-.mhd-sla-sort-link {
+// Two classes: the shell colours every link at more than one class's weight.
+.mhd-ticket-rows .mhd-sla-sort-link {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$mhd-space-xs;
   font-size: v.$mhd-font-size-xs;
   color: c.$mhd-color-text-subtle;
   text-decoration: none;
 
   &:hover {
     color: c.$mhd-color-accent;
-    text-decoration: underline;
   }
 }

@@ -42,6 +42,7 @@ $mhd-bp-ultrawide:  1800px;
 /// Emit a media query block for the named step.
 ///
 ///  'mobile'        — max-width: 575px  (phones)
+///  'mobile-up'     — min-width: 576px  (exact complement of 'mobile')
 ///  'tablet'        — max-width: 768px  (phones + tablets, iPad upright included)
 ///  'tablet-up'     — min-width: 769px  (exact complement of 'tablet')
 ///  'below-desktop' — max-width: 991px  (everything under the desktop layout)
@@ -53,6 +54,8 @@ $mhd-bp-ultrawide:  1800px;
 @mixin mhd-respond-to($bp) {
   @if $bp == 'mobile' {
     @media (max-width: calc(#{$mhd-bp-mobile} - 1px)) { @content; }
+  } @else if $bp == 'mobile-up' {
+    @media (min-width: #{$mhd-bp-mobile}) { @content; }
   } @else if $bp == 'tablet' {
     @media (max-width: #{$mhd-bp-tablet-max}) { @content; }
   } @else if $bp == 'tablet-up' {
@@ -66,7 +69,7 @@ $mhd-bp-ultrawide:  1800px;
   } @else if $bp == 'ultrawide' {
     @media (min-width: #{$mhd-bp-ultrawide}) { @content; }
   } @else {
-    @error 'Unknown breakpoint "#{$bp}". Expected one of: mobile, tablet, ' +
+    @error 'Unknown breakpoint "#{$bp}". Expected one of: mobile, mobile-up, tablet, ' +
            'tablet-up, below-desktop, desktop, wide, ultrawide.';
   }
 }

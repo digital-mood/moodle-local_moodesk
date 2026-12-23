@@ -17,14 +17,15 @@
 {{!
     @template local_moodesk/composer_send
 
-    The reply composer's send control.
+    The reply composer's send controls.
 
-    An icon button, sitting to the right of the message box as one unit with it,
-    the way a messaging app puts it. There is no action bar under the composer
-    any more: with Cancel gone — the drawer's own close control is the way out of
-    a ticket, and a second one inside the conversation was duplicating it — the
-    only thing left to put there was this, and a whole strip for one button was
-    height the conversation could have had.
+    Since redesign 3.2 they sit at the right end of the composer's footer, under
+    the message box, with the composer's tools on the left. Send shows its label
+    from the mobile breakpoint up and its icon below it. "Send and set Pending"
+    sends a public reply and moves the ticket to Pending in one go; it is offered
+    only to someone who may make that move from the ticket's current status, and
+    hidden while the composer is on Internal Note. Cancel stays gone — the
+    drawer's own close control is the way out of a ticket.
 
     It is a real submit inside the moodleform, not a control that drives one.
     The form is submitted the same way it always was: natively on the canonical
@@ -41,14 +42,25 @@
       * label     - Accessible name for the current mode
       * replylabel - Accessible name while the composer is on Public Reply
       * notelabel - Accessible name while it is on Internal Note
+      * cansetpending - True to offer "Send and set Pending"
 
     Example context (json):
     {
       "label": "Send reply",
       "replylabel": "Send reply",
-      "notelabel": "Add internal note"
+      "notelabel": "Add internal note",
+      "cansetpending": true
     }
 }}
+{{#cansetpending}}
+<button type="submit"
+        name="setpending"
+        value="1"
+        class="mhd-btn mhd-btn--outlined mhd-btn--xsmall mhd-composer__send-pending"
+        data-region="mhd-composer-send-pending">
+    {{#str}} reply_send_pending, local_moodesk {{/str}}
+</button>
+{{/cansetpending}}
 <button type="submit"
         class="mhd-composer__send"
         data-region="mhd-composer-send"
@@ -59,4 +71,5 @@
     <svg class="mhd-composer__send-icon" aria-hidden="true" focusable="false">
         <use href="#mhd-icon-send"></use>
     </svg>
+    <span class="mhd-composer__send-label" aria-hidden="true">{{label}}</span>
 </button>

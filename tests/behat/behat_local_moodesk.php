@@ -803,7 +803,7 @@ class behat_local_moodesk extends behat_base {
     public function the_moodesk_ticket_should_be_assigned_to(string $subject, string $assignee): void {
         $this->execute('behat_general::assert_element_contains_text', [
             $assignee,
-            $this->ticket_row_xpath($subject) . "//span[contains(@class,'mhd-meta-assignee')]",
+            $this->ticket_row_xpath($subject) . "//span[contains(@class,'mhd-row-assignee__name')]",
             'xpath_element',
         ]);
     }
@@ -913,7 +913,7 @@ class behat_local_moodesk extends behat_base {
     public function the_moodesk_ticket_should_show_the_priority(string $subject, string $priority): void {
         $this->execute('behat_general::assert_element_contains_text', [
             $priority,
-            $this->ticket_row_xpath($subject) . "//span[contains(@class,'mhd-pill--priority-')]",
+            $this->ticket_row_xpath($subject) . "//span[contains(concat(' ', normalize-space(@class), ' '), ' mhd-priority ')]",
             'xpath_element',
         ]);
     }
@@ -1597,68 +1597,51 @@ class behat_local_moodesk extends behat_base {
     }
 
     /**
-     * Assert that the send button is still beside the message box, not under it.
+     * Assert that the send button sits in the footer under the message box.
      *
-     * The composer is one row — attach, message, send — and it has to stay one
-     * row at every width the product supports. Wrapping is not something
-     * visibility can report: a send button that has dropped below the box is
-     * perfectly visible, it is just no longer the layout that was designed.
+     * Since redesign 3.2 the composer is the box across its whole width and a
+     * footer under it: the tools on the left, Send on the right. Visibility
+     * cannot report that layout — a send button beside the box is perfectly
+     * visible, it is just not the one that was designed.
      *
-     * @Then /^the mooDesk composer should keep its send button beside the message box$/
+     * @Then /^the mooDesk composer should keep its send button under the message box$/
      * @throws ExpectationException
      */
-    public function the_composer_should_keep_its_send_button_beside_the_box(): void {
-        $seen = $this->evaluate_script(
-            "(function() {
-                var composer = document.querySelector('#mhd-reply-editor');
-                var box = composer ? composer.querySelector('[data-region=\"mhd-composer-input\"]') : null;
-                var send = composer ? composer.querySelector('[data-region=\"mhd-composer-send\"]') : null;
-                if (!box || !send) {
-                    return null;
-                }
-                var b = box.getBoundingClientRect();
-                var s = send.getBoundingClientRect();
-                return {
-                    boxleft: Math.round(b.left), boxright: Math.round(b.right),
-                    boxtop: Math.round(b.top), boxbottom: Math.round(b.bottom),
-                    sendleft: Math.round(s.left), sendright: Math.round(s.right),
-                    sendtop: Math.round(s.top), sendbottom: Math.round(s.bottom),
-                    sendwidth: Math.round(s.width), sendheight: Math.round(s.height)
-                };
-            })()"
-        );
+    public function the_composer_should_keep_its_send_button_under_the_box(): void {
+        $seen = $this->measure_composer();
 
-        if ($seen === null) {
+        if ($seen === null || empty($seen['box']) || empty($seen['send'])) {
             throw new ExpectationException(
                 'The composer, its message box or its send button is not on screen.',
                 $this->getSession()
             );
         }
+        $box  = $seen['box'];
+        $send = $seen['send'];
 
-        // Same row: the two overlap vertically.
-        if ((int) $seen['sendtop'] >= (int) $seen['boxbottom'] || (int) $seen['sendbottom'] <= (int) $seen['boxtop']) {
+        // Under it, not beside it.
+        if ((int) $send['top'] < (int) $box['bottom']) {
             throw new ExpectationException(
-                'The send button spans ' . $seen['sendtop'] . '-' . $seen['sendbottom'] .
-                    'px and the message box spans ' . $seen['boxtop'] . '-' . $seen['boxbottom'] .
-                    'px, so they share no line: the button has wrapped.',
+                'The send button starts at ' . $send['top'] . 'px, above the bottom of the message box at ' .
+                    $box['bottom'] . 'px. It belongs in the footer under the box.',
                 $this->getSession()
             );
         }
 
-        // To the right of it, not on top of it.
-        if ((int) $seen['sendleft'] < (int) $seen['boxright']) {
+        // At the right end of the footer, inside the composer's width.
+        if ((int) $send['right'] > (int) $box['right'] || (int) $send['left'] < ((int) $box['left'] + (int) $box['width'] / 2)) {
             throw new ExpectationException(
-                'The send button starts at ' . $seen['sendleft'] . 'px, inside the message box, ' .
-                    'which ends at ' . $seen['boxright'] . 'px. The two must sit side by side.',
+                'The send button spans ' . $send['left'] . '-' . $send['right'] . 'px under a box spanning ' .
+                    $box['left'] . '-' . $box['right'] . 'px. It belongs at the right end of the footer.',
                 $this->getSession()
             );
         }
 
-        // Big enough to hit.
-        if ((int) $seen['sendwidth'] < 44 || (int) $seen['sendheight'] < 44) {
+        // Big enough to hit: a 32px labelled button, or a 44px square icon.
+        if ((int) $send['width'] < 44 || (int) $send['height'] < 32) {
             throw new ExpectationException(
-                'The send button is ' . $seen['sendwidth'] . 'x' . $seen['sendheight'] .
-                    'px, under the 44x44px a touch target needs.',
+                'The send button is ' . $send['width'] . 'x' . $send['height'] .
+                    'px, under the 44x32px it is drawn at.',
                 $this->getSession()
             );
         }
@@ -1709,129 +1692,37 @@ class behat_local_moodesk extends behat_base {
     }
 
     /**
-     * Assert that a one-line message box is exactly as tall as the send button.
+     * Assert the send button sits under the validation message, in the footer.
      *
-     * They are the two halves of one row, and a box even a few pixels off the
-     * button beside it shows the seam at every width.
+     * moodleform renders a field and its validation message inside one
+     * wrapper. The composer dissolves that wrapper so the message takes a row of
+     * its own between the box and the footer, and the footer — Send with it —
+     * stays whole under it rather than being overlapped by it.
      *
-     * @Then /^the mooDesk composer should size its message box to its send button$/
+     * @Then /^the mooDesk send button should sit under the validation message$/
      * @throws ExpectationException
      */
-    public function the_composer_should_size_its_box_to_its_send_button(): void {
+    public function the_send_button_should_sit_under_the_validation_message(): void {
         $seen = $this->measure_composer();
 
-        if ($seen === null) {
-            throw new ExpectationException('There is no composer on screen.', $this->getSession());
-        }
-
-        $box  = (int) $seen['box']['height'];
-        $send = (int) $seen['send']['height'];
-
-        // A pixel of tolerance, and no more: sub-pixel line-height rounds, a
-        // whole line does not.
-        if (abs($box - $send) > 1) {
+        if ($seen === null || empty($seen['error']) || empty($seen['send'])) {
             throw new ExpectationException(
-                'A one-line message box is ' . $box . 'px tall beside a ' . $send .
-                    'px send button. They are one row and have to match.',
+                'The send button or the validation message is not on screen.',
                 $this->getSession()
             );
         }
 
-        if ($send < 44) {
+        if ((int) $seen['send']['top'] < (int) $seen['error']['bottom']) {
             throw new ExpectationException(
-                'The send button is ' . $send . 'px tall, under the 44px a touch target needs.',
-                $this->getSession()
-            );
-        }
-    }
-
-    /** @var array|null How the send button sat against the box, last time it was noted. */
-    protected ?array $sendoffset = null;
-
-    /**
-     * Note how the send button sits against the message box.
-     *
-     * Recorded as the offset between the two rather than as a position on
-     * screen, because the composer is pinned to the bottom of the panel: when it
-     * grows a row, the whole block moves up and every absolute coordinate in it
-     * changes. What must not change is where the button sits relative to the box
-     * it belongs to.
-     *
-     * @Given /^I note how the mooDesk send button sits against the message box$/
-     * @throws ExpectationException
-     */
-    public function i_note_how_the_send_button_sits(): void {
-        $seen = $this->measure_composer();
-
-        if ($seen === null) {
-            throw new ExpectationException('There is no composer on screen.', $this->getSession());
-        }
-
-        $this->sendoffset = $this->send_offset($seen);
-    }
-
-    /**
-     * The send button's placement relative to the message box.
-     *
-     * @param array $seen A measure_composer() reading.
-     * @return array
-     */
-    protected function send_offset(array $seen): array {
-        return [
-            'top'    => (int) $seen['send']['top'] - (int) $seen['box']['top'],
-            'bottom' => (int) $seen['send']['bottom'] - (int) $seen['box']['bottom'],
-            'left'   => (int) $seen['send']['left'] - (int) $seen['box']['right'],
-            'height' => (int) $seen['send']['height'],
-            'width'  => (int) $seen['send']['width'],
-        ];
-    }
-
-    /**
-     * Assert the send button still sits against the box exactly as it did.
-     *
-     * The case this exists for: moodleform renders a field and its validation
-     * message inside one wrapper, so a refused reply made that wrapper taller
-     * and took the button down with it. The button belongs beside the BOX, not
-     * beside the box and whatever the server said about it — and that is a
-     * statement about the gap between the two, which is why the whole composer
-     * being pushed up the panel by the new row does not count as moving.
-     *
-     * @Then /^the mooDesk send button should still sit against the message box$/
-     * @throws ExpectationException
-     */
-    public function the_send_button_should_still_sit_against_the_box(): void {
-        if ($this->sendoffset === null) {
-            throw new ExpectationException(
-                'Nothing noted how the send button sat, so there is nothing to compare against.',
-                $this->getSession()
-            );
-        }
-
-        $seen = $this->measure_composer();
-        if ($seen === null) {
-            throw new ExpectationException('There is no composer on screen.', $this->getSession());
-        }
-
-        $now   = $this->send_offset($seen);
-        $moved = [];
-
-        foreach ($this->sendoffset as $edge => $was) {
-            if ($now[$edge] !== $was) {
-                $moved[] = $edge . ' ' . $was . 'px to ' . $now[$edge] . 'px';
-            }
-        }
-
-        if ($moved !== []) {
-            throw new ExpectationException(
-                'The send button shifted against the message box: ' . implode(', ', $moved) .
-                    '. The validation message must not be part of what positions it.',
+                'The send button starts at ' . $seen['send']['top'] . 'px, above the bottom of the ' .
+                    'validation message at ' . $seen['error']['bottom'] . 'px. They overlap.',
                 $this->getSession()
             );
         }
     }
 
     /**
-     * Assert the validation message is under the box and clear of the button.
+     * Assert the validation message is under the box, across the composer.
      *
      * @Then /^the mooDesk validation message should sit below the message box$/
      * @throws ExpectationException
@@ -1854,15 +1745,6 @@ class behat_local_moodesk extends behat_base {
             throw new ExpectationException(
                 'The validation message starts at ' . $seen['error']['top'] . 'px, above the bottom of ' .
                     'the message box at ' . $seen['box']['bottom'] . 'px.',
-                $this->getSession()
-            );
-        }
-
-        // Clear of the button: its own column, not underneath it.
-        if ((int) $seen['error']['right'] > (int) $seen['send']['left']) {
-            throw new ExpectationException(
-                'The validation message reaches ' . $seen['error']['right'] . 'px, past the send ' .
-                    'button\'s left edge at ' . $seen['send']['left'] . 'px. They overlap.',
                 $this->getSession()
             );
         }
@@ -1897,7 +1779,8 @@ class behat_local_moodesk extends behat_base {
                     height: Math.round(r.height),
                     width: Math.round(r.width),
                     lineheight: Math.round(parseFloat(cs.lineHeight)),
-                    maxheight: Math.round(parseFloat(cs.maxHeight) || 0),
+                    maxheight: Math.round(parseFloat((cs.maxHeight.match(/[0-9.]+px/) || [cs.maxHeight])[0]) || 0),
+                    maxheightrow: /%/.test(cs.maxHeight),
                     resize: cs.resize,
                     overflowy: cs.overflowY,
                     scrollheight: box.scrollHeight,
@@ -1984,7 +1867,14 @@ class behat_local_moodesk extends behat_base {
             );
         }
 
-        if (abs($height - $ceiling) > 2) {
+        // In the drawer the ceiling is the lower of the shared one and the box's
+        // own grid row (max-height: min(..., 100%)), so the box may stop short
+        // of the pixel figure. That it stays inside the row is what the footer
+        // step that follows checks; here it must not pass the shared ceiling.
+        $stopped = empty($box['maxheightrow'])
+            ? abs($height - $ceiling) <= 2
+            : $height <= $ceiling + 2;
+        if (!$stopped) {
             throw new ExpectationException(
                 'The message box is ' . $height . 'px tall against a ' . $ceiling .
                     'px ceiling, holding ' . $box['lines'] . ' lines in ' . $box['scrollheight'] .
@@ -2025,99 +1915,6 @@ class behat_local_moodesk extends behat_base {
             throw new ExpectationException(
                 'The message box is ' . $height . 'px tall around ' . $content .
                     'px of content. Auto-grow has to leave the box the height of what is in it.',
-                $this->getSession()
-            );
-        }
-    }
-
-    /**
-     * Assert the send button and the message box meet with nothing between them.
-     *
-     * The two are one control drawn in two colours: the box is square and ends
-     * where the button begins, and the button's left corners are square too, so
-     * none of the composer's own background shows at the join. The frame around
-     * both is what carries the outer radius; the button keeps only its right one.
-     *
-     * With the suffix, the box has to be the focused element as well. It draws
-     * its ring inside itself, and the join has to hold under it — the ring must
-     * not spill over the button, no second ring may be painted outside the box,
-     * and nothing may open between the two.
-     *
-     * @Then /^the mooDesk send button should be joined to the message box( while the box has focus)?$/
-     * @param string|null $focused The suffix, when the focused state is the one being asserted.
-     * @throws ExpectationException
-     */
-    public function the_send_button_should_be_joined_to_the_box(?string $focused = null): void {
-        $seen = $this->evaluate_script(
-            "(function() {
-                var composer = document.querySelector('#mhd-reply-editor');
-                var box = composer ? composer.querySelector('[data-region=\"mhd-composer-input\"]') : null;
-                var send = composer ? composer.querySelector('[data-region=\"mhd-composer-send\"]') : null;
-                if (!box || !send) {
-                    return null;
-                }
-                var b = box.getBoundingClientRect();
-                var s = send.getBoundingClientRect();
-                var bs = window.getComputedStyle(box);
-                var ss = window.getComputedStyle(send);
-                return {
-                    gap: Math.round(s.left - b.right),
-                    drift: Math.round(s.bottom - b.bottom),
-                    sendleft: ss.borderTopLeftRadius + ' / ' + ss.borderBottomLeftRadius,
-                    boxright: bs.borderTopRightRadius + ' / ' + bs.borderBottomRightRadius,
-                    focused: document.activeElement === box,
-                    ringwidth: bs.outlineStyle === 'none' ? 0 : (parseFloat(bs.outlineWidth) || 0),
-                    ringoffset: parseFloat(bs.outlineOffset) || 0,
-                    halo: bs.boxShadow
-                };
-            })()"
-        );
-
-        if ($seen === null) {
-            throw new ExpectationException(
-                'The composer, its message box or its send button is not on screen.',
-                $this->getSession()
-            );
-        }
-
-        $faults = [];
-
-        if (abs((int) $seen['gap']) > 1) {
-            $faults[] = 'the button starts ' . $seen['gap'] . 'px from the box\'s edge';
-        }
-
-        if (abs((int) $seen['drift']) > 1) {
-            $faults[] = 'the button\'s bottom edge is ' . $seen['drift'] . 'px off the box\'s';
-        }
-
-        if ($seen['sendleft'] !== '0px / 0px') {
-            $faults[] = 'the button\'s left corners are rounded (' . $seen['sendleft'] . ')';
-        }
-
-        if ($seen['boxright'] !== '0px / 0px') {
-            $faults[] = 'the box\'s right corners are rounded (' . $seen['boxright'] . ')';
-        }
-
-        if ($focused !== null) {
-            if (!$seen['focused']) {
-                $faults[] = 'the box does not have focus';
-            } else if ((float) $seen['ringwidth'] <= 0) {
-                $faults[] = 'the focused box draws no ring';
-            } else if ((float) $seen['ringoffset'] + (float) $seen['ringwidth'] > 0) {
-                $faults[] = 'the box\'s ring reaches ' . ((float) $seen['ringoffset'] + (float) $seen['ringwidth']) .
-                    'px outside it, over the join';
-            }
-
-            // Bootstrap's focus glow is a second ring, outside the box, and it
-            // ends where the button begins. The inset outline is the only ring.
-            if ($seen['halo'] !== 'none') {
-                $faults[] = 'the focused box also paints a halo outside itself (box-shadow: ' . $seen['halo'] . ')';
-            }
-        }
-
-        if ($faults !== []) {
-            throw new ExpectationException(
-                'The send button is not joined to the message box: ' . implode('; ', $faults) . '.',
                 $this->getSession()
             );
         }

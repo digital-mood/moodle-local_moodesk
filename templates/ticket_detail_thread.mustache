@@ -26,8 +26,9 @@
     at a glance whose message this is and who can see it.
 
     Context variables:
-      * thread[]    - Array of thread entries. Each entry has: authorname, isnote, isown,
-                      issystem, timecreated, message, hasattachments, and attachments[] where
+      * thread[]    - Array of thread entries. Each entry has: authorname, authoravatar
+                      (24px picture HTML, empty for system entries), isnote, isown,
+                      issystem, timecreated (full), timeshort (compact), message, hasattachments, and attachments[] where
                       each attachment exposes url, filename, and size. Entries that came from a
                       ticket merged into this one also carry islinked, linkedfrom (source ticket
                       id) and linkedurl.
@@ -62,7 +63,8 @@
   <article class="mhd-thread-entry{{#isnote}} mhd-thread-note{{/isnote}}{{#isown}} mhd-thread-own{{/isown}}{{#issystem}} mhd-thread-system{{/issystem}}{{#islinked}} mhd-thread-linked{{/islinked}}">
     <div class="mhd-thread-entry__head">
       <span class="mhd-thread-entry__author">
-        <strong>{{authorname}}</strong>
+        {{#authoravatar}}<span class="mhd-thread-entry__avatar" aria-hidden="true">{{{authoravatar}}}</span>{{/authoravatar}}
+        <strong class="mhd-thread-entry__name">{{authorname}}</strong>
         {{#isnote}}
         <span class="mhd-pill mhd-pill--warning">
           {{#str}} reply_internal_note_label, local_moodesk {{/str}}
@@ -79,7 +81,7 @@
         </a>
         {{/islinked}}
       </span>
-      <small class="mhd-thread-entry__time">{{timecreated}}</small>
+      <small class="mhd-thread-entry__time" title="{{timecreated}}">{{timeshort}}{{^timeshort}}{{timecreated}}{{/timeshort}}</small>
     </div>
     <div class="mhd-thread-entry__body">
       {{{message}}}

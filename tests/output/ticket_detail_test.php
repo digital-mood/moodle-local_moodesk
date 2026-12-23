@@ -142,6 +142,57 @@ final class ticket_detail_test extends \advanced_testcase {
     }
 
     /**
+     * Redesign 3.2: the meta line carries the priority icon and when the ticket
+     * was opened, and each message its author's picture and a compact time.
+     */
+    public function test_the_header_and_thread_carry_the_redesigned_parts(): void {
+        global $OUTPUT;
+
+        $this->setAdminUser();
+
+        $detail  = ticket_detail::create($this->ticketid, (int) get_admin()->id);
+        $context = $detail->export_for_template();
+
+        $this->assertCount(4, $context['prioritybars']);
+        $this->assertStringStartsWith(
+            explode('{$a}', get_string('detail_opened', 'local_moodesk'))[0],
+            $context['openedlabel']
+        );
+
+        $first = $context['thread'][0];
+        $this->assertNotSame('', $first['timeshort']);
+        $this->assertNotSame('', $first['authoravatar']);
+
+        $html = $OUTPUT->render_from_template('local_moodesk/ticket_detail', $context);
+        $this->assertStringContainsString('id="mhd-priority-badge"', $html);
+        $this->assertStringContainsString('mhd-priority__bar', $html);
+        $this->assertStringContainsString('mhd-thread-entry__avatar', $html);
+    }
+
+    /**
+     * Category and department are read in the Details card and changed behind
+     * its Edit disclosure, with the same autosaving forms as before.
+     */
+    public function test_category_and_department_live_in_the_details_card(): void {
+        global $OUTPUT;
+
+        $this->setAdminUser();
+
+        $html = $OUTPUT->render_from_template(
+            'local_moodesk/ticket_detail',
+            ticket_detail::create($this->ticketid, (int) get_admin()->id)->export_for_template()
+        );
+
+        $this->assertStringContainsString('class="mhd-rail-card mhd-details"', $html);
+        $details = substr($html, strpos($html, 'mhd-rail-card mhd-details'));
+        $this->assertStringContainsString('<details class="mhd-details__edit">', $details);
+        $this->assertStringContainsString('data-mhd-autosave="updatecategory"', $details);
+        $properties = substr($html, strpos($html, 'mhd-rail-card mhd-properties'));
+        $properties = substr($properties, 0, strpos($properties, 'mhd-rail-card mhd-details'));
+        $this->assertStringNotContainsString('data-mhd-autosave="updatecategory"', $properties);
+    }
+
+    /**
      * A user holding exactly the capabilities named, and nothing else.
      *
      * @param string[] $capabilities Capability names to allow at system context.
@@ -453,6 +504,51 @@ final class ticket_detail_test extends \advanced_testcase {
         // The draft is read through core/ajax and the session: no endpoint or sesskey of its own.
         $this->assertArrayNotHasKey('ajaxurl', $config);
         $this->assertArrayNotHasKey('sesskey', $config);
+    }
+
+    public function test_send_and_set_pending_follows_the_status_it_would_leave(): void {
+        global $DB;
+        $this->setAdminUser();
+
+        $render = fn() => ticket_detail::create($this->ticketid, (int) get_admin()->id)
+            ->get_reply_form()
+            ->render();
+
+        // An open ticket may move to Pending: the second submit is offered,
+        // and it names itself so the server can tell the two sends apart.
+        $html = $render();
+        $this->assertMatchesRegularExpression(
+            '/<button[^>]*name="setpending"[^>]*value="1"/s',
+            $html
+        );
+        $this->assertStringContainsString(get_string('reply_send_pending', 'local_moodesk'), $html);
+
+        // A resolved ticket may not: no second submit.
+        $DB->set_field('local_moodesk_ticket', 'status', ticket::STATUS_RESOLVED, ['id' => $this->ticketid]);
+        $this->assertStringNotContainsString('name="setpending"', $render());
+    }
+
+    public function test_the_more_menu_renders_only_with_an_item(): void {
+        global $OUTPUT;
+        $this->setAdminUser();
+
+        $detail = ticket_detail::create($this->ticketid, (int) get_admin()->id);
+        $context = $detail->export_for_template();
+
+        // No item, no "More" control at all. Emptied here rather than assumed:
+        // with the add-on installed, Merge ticket is an item for an admin.
+        $context['pluginsectionsmenu'] = [];
+        $context['haspluginsectionsmenu'] = false;
+        $html = $OUTPUT->render_from_template('local_moodesk/ticket_detail', $context);
+        $this->assertStringNotContainsString('mhd-detail__more', $html);
+
+        $context['pluginsectionsmenu'] = [['html' => '<a class="mhd-menu__item" href="#">Item</a>']];
+        $context['haspluginsectionsmenu'] = true;
+        $html = $OUTPUT->render_from_template('local_moodesk/ticket_detail', $context);
+        $this->assertMatchesRegularExpression(
+            '/<details[^>]*class="mhd-menu mhd-detail__more"[^>]*data-mhd-menu.*?mhd-menu__item.*?<\/details>/s',
+            $html
+        );
     }
 
     public function test_two_tickets_never_share_a_file_picker_client_id(): void {

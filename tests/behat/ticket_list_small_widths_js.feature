@@ -13,9 +13,9 @@ Feature: The ticket list holds together on phones and tablets
   # ~500px, so a window step asking for 360 would quietly test 500. Each
   # scenario reloads after emulating because filters.js reads the width on load.
   #
-  # Below 992px every row is a card. Below 576px the secondary filters fold
-  # behind a "More filters" summary; at 576 and above they are always open and
-  # the summary is not rendered.
+  # Below 992px every row is a card. The secondary filters fold behind a
+  # "More filters" summary at every width (redesign 3.1): in place on a phone,
+  # as a panel under the filter bar from 576px up.
 
   Background:
     Given the following "users" exist:
@@ -68,19 +68,17 @@ Feature: The ticket list holds together on phones and tablets
       | width |
       | 360   |
       | 390   |
-
-  Scenario Outline: At <width>px the secondary filters stay open and need no summary
-    Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
-    When I emulate a mooDesk viewport <width> pixels wide
-    And I reload the page
-    Then the "open" attribute of "[data-region='mhd-filter-more']" "css_element" should be set
-    And ".mhd-filter-more-summary" "css_element" should not be visible
-    And the mooDesk element ".mhd-filter-bar" should not scroll sideways
-
-    Examples:
-      | width |
       | 576   |
       | 768   |
+
+  Scenario: From 576px up the open panel closes on Escape, as a menu does
+    Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
+    When I emulate a mooDesk viewport 1280 pixels wide
+    And I reload the page
+    And I click on ".mhd-filter-more-summary" "css_element"
+    Then the "open" attribute of "[data-region='mhd-filter-more']" "css_element" should be set
+    And I press the escape key
+    Then the "open" attribute of "[data-region='mhd-filter-more']" "css_element" should not be set
 
   Scenario Outline: At <width>px an active filter shows as a chip that fits
     Given I log in as "agent1"

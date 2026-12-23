@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_moodesk/priority_indicator
+
+    A ticket's priority as a four-bar signal icon and its label (redesign 3.1,
+    Figma "Tickets" frame 261:3): Low lights one bar, Normal two, High three,
+    Urgent four. The bars repeat the label for the eye; the label is what is
+    read, so the icon is hidden from assistive technology. Lit bars and the
+    label take the priority's role colour (--mhd-priority-N); unlit bars take
+    --mhd-priority-track.
+
+    Context variables:
+      * priority      - Priority value, 0 (low) to 3 (urgent)
+      * prioritylabel - Localised label
+      * prioritybars  - Four entries, left to right: [{lit, x, y, height}]
+
+    Example context (json):
+    {
+      "priority": 2,
+      "prioritylabel": "High",
+      "prioritybars": [
+        {"lit": true, "x": 0, "y": 9, "height": 5},
+        {"lit": true, "x": 4, "y": 6, "height": 8},
+        {"lit": true, "x": 8, "y": 3, "height": 11},
+        {"lit": false, "x": 12, "y": 0, "height": 14}
+      ]
+    }
+}}
+<span class="mhd-priority mhd-priority--{{priority}}" title="{{prioritylabel}}">
+  <svg class="mhd-priority__icon" width="15" height="14" viewBox="0 0 15 14" aria-hidden="true" focusable="false">
+    {{#prioritybars}}
+    <rect class="mhd-priority__bar{{#lit}} is-lit{{/lit}}" x="{{x}}" y="{{y}}" width="3" height="{{height}}" rx="1"/>
+    {{/prioritybars}}
+  </svg>
+  <span class="mhd-priority__label">{{prioritylabel}}</span>
+</span>

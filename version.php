@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_moodesk';
-$plugin->version   = 2026121600;         // YYYYMMDDXX — bump on every release.
+$plugin->version   = 2026121801;         // YYYYMMDDXX — bump on every release.
 $plugin->requires  = 2024100700;         // Moodle 4.5 LTS minimum (2024-10-07); 4.1–4.4 are EOL.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->supported = [405, 503];        // Moodle 4.5 LTS to 5.3 LTS, the range CI tests.
-$plugin->release   = '3.4.0';            // Dark mode, the new layout and DeepL drafts in the knowledge base; see CHANGELOG.
+$plugin->release   = '3.5.0';            // The redesigned ticket list, ticket page, dashboard and reports; see CHANGELOG.

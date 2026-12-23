@@ -44,6 +44,8 @@
       * requestername   - Requester full name (empty when unresolvable)
       * hasrequester    - True when the requester name is shown in the meta line
       * timecreated     - Formatted creation timestamp
+      * openedlabel     - "opened <date>", for the meta line
+      * prioritybars[]  - The priority icon's bars (local_moodesk/priority_indicator)
       * isdrawer/ispage - Which mount is rendering
       * viewurl         - Canonical URL of this ticket (view.php?id=N)
       * listurl         - URL back to the ticket list
@@ -82,6 +84,7 @@
       "requestername": "Marta Ruiz",
       "hasrequester": true,
       "timecreated": "8 May 2026, 10:30",
+      "prioritybars": [],
       "isdrawer": false,
       "ispage": true,
       "viewurl": "/local/moodesk/view.php?id=42",
@@ -95,28 +98,60 @@
 }}
 <div class="mhd-detail" data-region="mhd-detail" data-ticketid="{{ticketid}}">
 
-  {{! ── Header: identity of the ticket ── }}
+  {{! ── Back to the list ──
+      The page only, and above the title (redesign 3.2): where this screen sits
+      reads before what it is. The drawer never sends anyone anywhere, so it has
+      nothing to say here. }}
+  {{#ispage}}
+  <a href="{{listurl}}" class="mhd-detail__back">&larr; {{#str}} page_list_heading, local_moodesk {{/str}}</a>
+  {{/ispage}}
+
+  {{! ── Header: identity of the ticket ──
+      Title first, then one meta line: status, priority, and who opened it when.
+      The ids on the status pill and the priority icon are what sidebar_actions.js
+      updates after a property is saved. }}
   <header class="mhd-detail__header">
     <div class="mhd-detail__heading">
-      <div class="mhd-detail__pills" id="mhd-ticket-badges">
+      <h2 class="mhd-detail__title" id="mhd-detail-title">{{subject}}</h2>
+      <div class="mhd-detail__meta" id="mhd-ticket-badges">
         <span class="mhd-pill mhd-pill--status-{{status}}" id="mhd-status-badge">{{statuslabel}}</span>
-        <span class="mhd-pill mhd-pill--priority-{{priority}}" id="mhd-priority-badge">{{prioritylabel}}</span>
+        <span class="mhd-detail__priority" id="mhd-priority-badge">{{> local_moodesk/priority_indicator }}</span>
         {{! Agents only, and only for a ticket an email opened while sender
             verification was on. Absence therefore means "not from email, or not
             evaluated" — never "verified", which is why the verified case is
             shown too rather than left implicit. }}
         {{#pluginsectionsbadges}}{{{html}}}{{/pluginsectionsbadges}}
+        <span class="mhd-detail__meta-text">
+          <span class="mhd-detail__meta-id">#{{ticketid}}</span>
+          {{#hasrequester}}<span class="mhd-detail__meta-sep" aria-hidden="true">&middot;</span>
+          <span class="mhd-detail__meta-requester">{{requestername}}</span>{{/hasrequester}}
+          <span class="mhd-detail__meta-sep" aria-hidden="true">&middot;</span>
+          <span class="mhd-detail__meta-created">{{openedlabel}}</span>
+        </span>
       </div>
-      <h2 class="mhd-detail__title" id="mhd-detail-title">{{subject}}</h2>
-      <p class="mhd-detail__meta">
-        <span class="mhd-detail__meta-id">#{{ticketid}}</span>
-        {{#hasrequester}}<span class="mhd-detail__meta-sep" aria-hidden="true">&middot;</span>
-        <span class="mhd-detail__meta-requester">{{requestername}}</span>{{/hasrequester}}
-        <span class="mhd-detail__meta-sep" aria-hidden="true">&middot;</span>
-        <span class="mhd-detail__meta-created">{{timecreated}}</span>
-      </p>
     </div>
     {{#pluginsectionsheader}}{{{html}}}{{/pluginsectionsheader}}
+    {{! "More": the actions a ticket needs now and then, out of the way of the
+        ones it needs every time. A disclosure with a list of links and buttons
+        rather than an ARIA menu, so it needs no arrow-key handling to be
+        honest about what it is; local_moodesk/details_menu closes it on a
+        click outside, on Escape and after a choice. Only when a plugin adds
+        an item. }}
+    {{#haspluginsectionsmenu}}
+    <details class="mhd-menu mhd-detail__more" data-mhd-menu>
+      <summary class="mhd-btn mhd-btn--outlined mhd-btn--xsmall mhd-menu__toggle"
+               aria-label="{{#str}} detail_more_label, local_moodesk {{/str}}"
+               title="{{#str}} detail_more_label, local_moodesk {{/str}}">
+        <svg class="mhd-menu__toggle-icon" aria-hidden="true" focusable="false">
+          <use href="#mhd-icon-more"></use>
+        </svg>
+        <span class="mhd-menu__toggle-label" aria-hidden="true">{{#str}} detail_more, local_moodesk {{/str}}</span>
+      </summary>
+      <div class="mhd-menu__list">
+        {{#pluginsectionsmenu}}{{{html}}}{{/pluginsectionsmenu}}
+      </div>
+    </details>
+    {{/haspluginsectionsmenu}}
     {{#isdrawer}}
     <button type="button"
             class="mhd-drawer__close"
@@ -128,16 +163,6 @@
     </button>
     {{/isdrawer}}
   </header>
-
-  {{! ── Sub-bar: where this screen sits ──
-      The page only. The drawer is where a ticket is worked on now — every
-      action inside it stays inside it — so it has nothing to say here, and an
-      empty strip under the header is not worth its own line. }}
-  {{#ispage}}
-  <div class="mhd-detail__subbar">
-    <a href="{{listurl}}" class="mhd-detail__back">&larr; {{#str}} page_list_heading, local_moodesk {{/str}}</a>
-  </div>
-  {{/ispage}}
 
   {{! ── Section switch ──
       Narrow viewports have no room for two columns, so the conversation and the
@@ -262,6 +287,7 @@
             <svg class="mhd-composer__attach-icon" aria-hidden="true" focusable="false">
               <use href="#mhd-icon-paperclip"></use>
             </svg>
+            <span class="mhd-composer__attach-label" aria-hidden="true">{{#str}} attachment_attach, local_moodesk {{/str}}</span>
             <span class="mhd-composer__attach-count" data-region="mhd-attach-count" hidden></span>
           </button>
         </div>

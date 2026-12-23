@@ -57,6 +57,19 @@
     flex-direction: column;
     gap: 2px;
   }
+
+  // Redesign 3.3: the filters share the row equally, as in the Figma frame,
+  // with Apply at its end. Below the tablet step layout/_filters.scss pairs
+  // them two to a row, which stays.
+  @include bp.mhd-respond-to('tablet-up') {
+    .mhd-filter-select {
+      flex: 1 1 160px;
+
+      select {
+        max-width: none;
+      }
+    }
+  }
 }
 
 .mhd-filter-label {
@@ -98,41 +111,50 @@
   }
 }
 
+// The arrangement of the Figma "Dashboard" frame (redesign 3.3), from 992px:
+//
+//   Tickets over time 8 | Tickets by status 4
+//   SLA performance 4   | Tickets by department 8
+//   Tickets by priority 4 | Ticket aging 4 | Top categories 4   (from 1200px)
+//   Agent workload 12
+//   Recent activity 12
+//
+// SLA performance and Top categories come from the add-on. Without them the
+// panels beside them take the row: `:has()` widens Tickets by department when
+// there is no SLA panel, and keeps priority and aging at half the row each
+// when there is no categories panel. A browser without `:has()` gets those
+// same fallbacks, which is the Starter layout.
 @include bp.mhd-respond-to('desktop') {
   .mhd-dash-cell {
-    // A time series is the one panel that reads better the wider it gets: more
-    // days fit before the axis starts skipping labels. A ring does not — it is
-    // drawn at the smaller of the panel's two dimensions and the rest is empty
-    // panel. So the trend takes what the doughnut has no use for.
-    &--trend    { grid-column: span 9; }
-    &--status   { grid-column: span 3; }
+    &--trend    { grid-column: span 8; }
+    &--status   { grid-column: span 4; }
+    &--sla      { grid-column: span 4; }
     &--priority { grid-column: span 6; }
-    &--sla      { grid-column: span 6; }
+    &--aging    { grid-column: span 6; }
+  }
+
+  .mhd-dash-sections:has(> .mhd-dash-cell--sla) > .mhd-dash-cell--dept {
+    grid-column: span 8;
   }
 }
 
-// The workload table carries six columns of its own; below 1200 it needs the
-// full width, or the last of them falls off the panel's edge.
+// Three abreast needs the width: at 992px a third of the content column is
+// too narrow for a pie and its legend.
 @include bp.mhd-respond-to('wide') {
-  .mhd-dash-cell {
-    &--workload { grid-column: span 8; }
-    &--aging    { grid-column: span 4; }
+  .mhd-dash-sections:has(> .mhd-dash-cell--categories) > :is(
+    .mhd-dash-cell--priority,
+    .mhd-dash-cell--aging,
+    .mhd-dash-cell--categories
+  ) {
+    grid-column: span 4;
   }
 }
 
-@include bp.mhd-respond-to('ultrawide') {
-  .mhd-dash-cell {
-    &--trend      { grid-column: span 7; }
-    &--status     { grid-column: span 2; }
-    &--priority   { grid-column: span 3; }
-    // The gauge needs the least width of anything on the page; the department
-    // stack, which is seven labelled bars, takes what it gives up.
-    &--sla        { grid-column: span 3; }
-    &--dept       { grid-column: span 9; }
-    &--workload   { grid-column: span 8; }
-    &--aging      { grid-column: span 4; }
-    &--categories { grid-column: span 6; }
-    &--activity   { grid-column: span 6; }
+// KPI cards four to a row from 1200px, as in the Figma frame; below that the
+// shared auto-fit grid of components/_kpi.scss.
+@include bp.mhd-respond-to('wide') {
+  .mhd-dashboard .mhd-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

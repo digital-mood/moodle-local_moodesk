@@ -203,6 +203,10 @@ class ticket_detail {
                     'maxbytes'            => $this->maxbytes,
                     'maxfiles'            => $this->maxfiles,
                     'can_add_note'        => $this->canadnote,
+                    // Send and set Pending: a manager who can reply, on a
+                    // ticket that may move to Pending from where it is.
+                    'can_set_pending'     => $this->canmanage && $this->canreply
+                        && ticket::is_valid_transition((int) $this->ticket->status, ticket::STATUS_PENDING),
                     // A fresh key per render; a re-render after a refused POST
                     // keeps the submitted one, as moodleform does for every
                     // hidden field.
@@ -359,6 +363,12 @@ class ticket_detail {
         // releases the details that went with the old markup.
         $page->requires->js_call_amd('local_moodesk/detail_tabs', 'init');
 
+        // The header's "More" menu is a native <details>; the module adds what
+        // a menu is expected to do on top: close on a click outside, on Escape
+        // and once an item is chosen. Listens on the document, so the drawer's
+        // re-rendered markup needs no second wiring.
+        $page->requires->js_call_amd('local_moodesk/details_menu', 'init');
+
         // Both mounts load it; only the drawer mount acts on it. The module
         // stands down when the composer is not inside a panel, which is what
         // keeps view.php on the plain POST it has always used.
@@ -455,6 +465,7 @@ class ticket_detail {
             \local_moodesk\hook\ticket_detail_sections::SLOT_FIELDS,
             \local_moodesk\hook\ticket_detail_sections::SLOT_ACTIONS,
             \local_moodesk\hook\ticket_detail_sections::SLOT_BADGES,
+            \local_moodesk\hook\ticket_detail_sections::SLOT_MENU,
         ];
         foreach ($slots as $slot) {
             $html = [];
@@ -573,6 +584,12 @@ class ticket_detail {
             'requestername'  => $requestername,
             'hasrequester'   => $requestername !== '',
             'timecreated'    => userdate($this->ticket->timecreated),
+            'openedlabel'    => get_string(
+                'detail_opened',
+                'local_moodesk',
+                userdate($this->ticket->timecreated, get_string('strftimedatetime', 'langconfig'))
+            ),
+            'prioritybars'   => ticket_list_results::priority_bars($currentpriority),
             'isagent'        => $this->isagent,
             'canmanage'      => $this->canmanage,
             'canreply'       => $this->canreply && !$this->isterminal,
@@ -616,6 +633,8 @@ class ticket_detail {
             ? $this->attachments_by_reply(array_map(static fn($r): int => (int) $r->id, $rawthread))
             : [];
 
+        $avatars = $this->author_avatars($rawthread);
+
         foreach ($rawthread as $r) {
             $attachments = [];
             if ($this->attachenabled) {
@@ -655,6 +674,8 @@ class ticket_detail {
                 'issystem'       => (int) $r->type === reply::TYPE_SYSTEM_EVENT,
                 'message'        => thread_message::format((string) $r->message, (int) $r->messageformat, $this->context),
                 'timecreated'    => userdate($r->timecreated),
+                'timeshort'      => userdate($r->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
+                'authoravatar'   => $avatars[(int) ($r->authorid ?? 0)] ?? '',
                 'attachments'    => $attachments,
                 'hasattachments' => !empty($attachments),
             ];
@@ -808,10 +829,45 @@ class ticket_detail {
             'hascategoryoptions'   => !empty($categoryoptions),
             'departmentoptions'    => $departmentoptions,
             'hasdepartmentoptions' => !empty($departmentoptions),
+            'hasdetailsedit'       => !empty($categoryoptions) || !empty($departmentoptions),
             'agentselectoptions'   => $agentselectoptions,
             'hasagents'            => !empty($agentselectoptions),
             'nodeptmembers'        => $nodeptmembers,
         ];
+    }
+
+    /**
+     * Each author's 24px picture, keyed by user id, from one query.
+     *
+     * Moodle draws initials for a user with no picture, which is what the
+     * conversation shows for most people. System entries have no author and get
+     * no picture.
+     *
+     * @param \stdClass[] $rawthread Rows carrying authorid.
+     * @return array<int, string> HTML per author id.
+     */
+    private function author_avatars(array $rawthread): array {
+        global $DB, $OUTPUT;
+
+        $ids = array_values(array_unique(array_filter(array_map(
+            static fn($r): int => (int) ($r->authorid ?? 0),
+            $rawthread
+        ))));
+        if (!$ids) {
+            return [];
+        }
+
+        $users = $DB->get_records_list('user', 'id', $ids, '', user_fields::for_userpic());
+
+        $avatars = [];
+        foreach ($users as $user) {
+            $avatars[(int) $user->id] = $OUTPUT->user_picture($user, [
+                'size' => 24,
+                'link' => false,
+                'alttext' => false,
+            ]);
+        }
+        return $avatars;
     }
 
     /**

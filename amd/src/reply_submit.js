@@ -93,10 +93,12 @@ const BOUND = 'mhdReplyBound';
  *
  * @param {Element} form   The moodleform inside the composer.
  * @param {Element} editor The composer wrapper, which names the function.
+ * @param {Element|null} submitter The button that sent it. "Send and set Pending"
+ *        carries its own name and value, which the plain POST would send too.
  * @return {Promise<void>}
  */
-const send = async(form, editor) => {
-    const args = formDataArgs(form);
+const send = async(form, editor, submitter) => {
+    const args = formDataArgs(form, submitter);
 
     const buttons = form.querySelectorAll(SELECTORS.submits);
     buttons.forEach((button) => {
@@ -198,6 +200,6 @@ export const init = () => {
         }
 
         event.preventDefault();
-        send(form, editor);
+        send(form, editor, event.submitter || null);
     });
 };

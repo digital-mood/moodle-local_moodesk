@@ -53,11 +53,11 @@ Feature: One way out of a ticket, and one thing to do with a reply
     And "Cancel" "button" should not exist in the ".mhd-composer" "css_element"
 
   @javascript
-  Scenario Outline: The composer stays one row at every width, in the drawer
+  Scenario Outline: Send stays in the footer under the box at every width, in the drawer
     Given I change window size to "<width>x800"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    Then the mooDesk composer should keep its send button beside the message box
+    Then the mooDesk composer should keep its send button under the message box
     And the mooDesk message box should have grown to fit what was typed
     And the mooDesk element ".mhd-detail-drawer .mhd-composer" should not scroll sideways
     And the mooDesk element ".mhd-detail-drawer .mhd-detail__composer" should not scroll sideways
@@ -78,7 +78,7 @@ Feature: One way out of a ticket, and one thing to do with a reply
     Given I change window size to "<width>x900"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed" full page
-    Then the mooDesk composer should keep its send button beside the message box
+    Then the mooDesk composer should keep its send button under the message box
     And the mooDesk element ".mhd-composer" should not scroll sideways
 
     Examples:
@@ -92,8 +92,9 @@ Feature: One way out of a ticket, and one thing to do with a reply
     Given I change window size to "1280x900"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    # Icon-only, so the name is the whole of what it says. It has to change with
-    # the mode, because one control sends two different things.
+    # Below the mobile breakpoint the button is its icon alone, so the name is on
+    # aria-label too. It has to change with the mode, because one control sends
+    # two different things.
     Then the "aria-label" attribute of ".mhd-detail-drawer .mhd-composer__send" "css_element" should contain "Send reply"
     When I click on "Internal Note" "button"
     Then the "aria-label" attribute of ".mhd-detail-drawer .mhd-composer__send" "css_element" should contain "Add internal note"
@@ -102,37 +103,33 @@ Feature: One way out of a ticket, and one thing to do with a reply
     Then the "aria-label" attribute of ".mhd-detail-drawer .mhd-composer__send" "css_element" should contain "Send reply"
 
   @javascript
-  Scenario Outline: A one-line composer is one row, box and button the same height
-    Given I change window size to "<width>x800"
+  Scenario: Send and set Pending sends the reply and moves the ticket
+    Given I change window size to "1280x900"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    Then the mooDesk composer should size its message box to its send button
-    And the mooDesk composer should keep its send button beside the message box
-
-    Examples:
-      | width |
-      | 360   |
-      | 390   |
-      | 576   |
-      | 768   |
-      | 1440  |
+    And I set the field "Reply" to "Could you send a photo of the tray?"
+    And I press "Send and set Pending"
+    Then I should see "the ticket is now Pending"
+    And I should see "Could you send a photo of the tray?"
+    # A public reply only: on Internal Note the second send is not offered.
+    When I click on "Internal Note" "button"
+    Then "Send and set Pending" "button" should not be visible
 
   @javascript
   Scenario Outline: A refused reply puts its message under the box, and moves nothing
     Given I change window size to "<width>x800"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    And I note how the mooDesk send button sits against the message box
     # An empty message is refused by the form's own client-side rule, which is
     # the state being measured: the composer stays up, and the message appears.
     And I press "Send reply"
     Then I should see "You must supply a value here."
     And I wait until the page is ready
-    # moodleform packs a field and its error into one wrapper. While that
-    # wrapper was the grid item, the error made the row taller and took the send
-    # button down with it — the bug this guards.
+    # moodleform packs a field and its error into one wrapper. The composer
+    # dissolves it, so the error takes its own row between the box and the
+    # footer instead of overlapping either.
     And the mooDesk validation message should sit below the message box
-    And the mooDesk send button should still sit against the message box
+    And the mooDesk send button should sit under the validation message
     And the mooDesk element ".mhd-detail-drawer .mhd-composer" should not scroll sideways
 
     Examples:
@@ -144,18 +141,18 @@ Feature: One way out of a ticket, and one thing to do with a reply
       | 1440  |
 
   @javascript
-  Scenario: The box grows with the reply, and the button neither grows nor moves off it
+  Scenario: The box grows with the reply, and Send stays in the footer under it
     Given I change window size to "1280x900"
     And I am on the "local_moodesk > Tickets" page logged in as "agent1"
     When I open the mooDesk ticket "Printer is jammed"
-    Then the mooDesk composer should size its message box to its send button
+    Then the mooDesk composer should keep its send button under the message box
     # Several lines. autogrow sizes the box from its content, and the button
-    # stays 44x44 beside it rather than being stretched by the row.
+    # stays the size it is in the footer rather than being stretched.
     #
     # Wrapped text rather than typed newlines: Moodle's multiline step does not
     # carry a newline into a plain textarea, and growth is growth either way.
     When I set the field "Reply" to "The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens."
-    Then the mooDesk composer should keep its send button beside the message box
+    Then the mooDesk composer should keep its send button under the message box
 
   @javascript
   Scenario: The reply box is the shared control, ceiling and all
@@ -173,29 +170,4 @@ Feature: One way out of a ticket, and one thing to do with a reply
     # the composer up over the conversation it belongs to.
     When I set the field "Reply" to "The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens. We have already tried the usual reset, powering it off overnight, and swapping the paper for a fresh ream from the store cupboard. The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens. We have already tried the usual reset, powering it off overnight, and swapping the paper for a fresh ream from the store cupboard. The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens. We have already tried the usual reset, powering it off overnight, and swapping the paper for a fresh ream from the store cupboard. The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens. We have already tried the usual reset, powering it off overnight, and swapping the paper for a fresh ream from the store cupboard. The printer on the second floor has been jamming since Monday morning and every time we clear the middle tray it starts again after two or three pages, which makes it hard to get the intake forms printed before the clinic opens. We have already tried the usual reset, powering it off overnight, and swapping the paper for a fresh ream from the store cupboard. "
     Then the mooDesk message box should have stopped at its ceiling
-    And the mooDesk composer should keep its send button beside the message box
-
-  @javascript
-  Scenario Outline: The box and the send button meet with no seam, at rest and with the box focused
-    Given I change window size to "<width>x800"
-    And I am on the "local_moodesk > Tickets" page logged in as "agent1"
-    When I open the mooDesk ticket "Printer is jammed"
-    # One control in two colours. The frame around both carries the outer
-    # radius; the box is square and the button keeps only its right corners, so
-    # where the box ends and the button begins there is nothing of the frame's
-    # background to see — no white notch cut out of the blue, top or bottom.
-    Then the mooDesk send button should be joined to the message box
-    # Focusing the box draws its ring inside itself, and the join has to hold
-    # under it: no second edge, and nothing opening between the two. Scoped to
-    # the reply composer: the New ticket drawer holds a box with the same
-    # data-region, earlier in the document and closed.
-    When I click on "#mhd-reply-editor textarea[data-region=\"mhd-composer-input\"]" "css_element"
-    Then the mooDesk send button should be joined to the message box while the box has focus
-
-    Examples:
-      | width |
-      | 360   |
-      | 390   |
-      | 576   |
-      | 768   |
-      | 1440  |
+    And the mooDesk composer should keep its send button under the message box

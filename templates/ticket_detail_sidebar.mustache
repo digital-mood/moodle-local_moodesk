@@ -44,6 +44,7 @@
       * statustransitions[]   - Allowed transitions: [{value, label}]
       * statuslabel           - Current status label (shown as the select's placeholder)
       * priorityoptions[]     - [{value, label, selected}]
+      * hasdetailsedit        - True when the Details card renders (category or department)
       * hascategoryoptions    - True when the category row renders
       * categoryoptions[]     - [{value, label, selected}]
       * hasdepartmentoptions  - True when the department row renders
@@ -173,7 +174,7 @@
       <input type="hidden" name="sesskey"  value="{{sesskey}}">
       <div class="mhd-prop__head">
         <label class="mhd-prop__label" for="mhd-prop-status">
-          {{#str}} controls_status, local_moodesk {{/str}}
+          {{#str}} ticket_status, local_moodesk {{/str}}
         </label>
         <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
           {{#str}} detail_saved, local_moodesk {{/str}}
@@ -201,7 +202,7 @@
       <input type="hidden" name="sesskey"  value="{{sesskey}}">
       <div class="mhd-prop__head">
         <label class="mhd-prop__label" for="mhd-prop-priority">
-          {{#str}} controls_priority, local_moodesk {{/str}}
+          {{#str}} ticket_priority, local_moodesk {{/str}}
         </label>
         <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
           {{#str}} detail_saved, local_moodesk {{/str}}
@@ -217,6 +218,78 @@
       </button>
     </form>
 
+    {{! Properties plugins add (hook ticket_detail_sections) }}
+    {{#pluginsectionsproperties}}{{{html}}}{{/pluginsectionsproperties}}
+
+    {{! Assignment }}
+    {{#hasagents}}
+    <form class="mhd-prop" method="post" action="{{replyactionurl}}"
+          data-mhd-method="local_moodesk_set_ticket_assignee"
+          data-mhd-autosave="assign"
+          data-mhd-ticketid="{{ticketid}}">
+      <input type="hidden" name="action"   value="assign">
+      <input type="hidden" name="ticketid" value="{{ticketid}}">
+      <input type="hidden" name="sesskey"  value="{{sesskey}}">
+      <div class="mhd-prop__head">
+        <label class="mhd-prop__label" for="mhd-prop-assignee">
+          {{#str}} ticket_assignee, local_moodesk {{/str}}
+        </label>
+        <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
+          {{#str}} detail_saved, local_moodesk {{/str}}
+        </span>
+      </div>
+      <select class="mhd-prop__select" id="mhd-prop-assignee" name="assigneeid">
+        <option value="0">{{#str}} unassigned, local_moodesk {{/str}}</option>
+        {{#agentselectoptions}}
+        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+        {{/agentselectoptions}}
+      </select>
+      {{#nodeptmembers}}
+      <p class="mhd-prop__hint">{{#str}} department_agent_filtered, local_moodesk {{/str}}</p>
+      {{/nodeptmembers}}
+      <button type="submit" class="mhd-btn mhd-btn--outlined mhd-btn--xsmall mhd-prop__save">
+        {{#str}} controls_assign_save, local_moodesk {{/str}}
+      </button>
+    </form>
+    {{/hasagents}}
+    {{/propseditable}}
+
+  </div>
+</section>
+
+{{! ── Details (redesign 3.2) ──
+    Where the ticket is filed: read as label and value, changed only on
+    purpose. The selects sit behind "Edit" in a native disclosure, so the card
+    works the same with and without JavaScript, and each select still saves
+    on its own the moment it changes (sidebar_actions.js). }}
+{{#propseditable}}
+{{#hasdetailsedit}}
+<section class="mhd-rail-card mhd-details"
+         data-mhd-toast-saved="{{#str}} detail_toast_saved, local_moodesk, {{ticketid}} {{/str}}"
+         data-mhd-toast-failed="{{#str}} detail_save_failed, local_moodesk {{/str}}">
+  <div class="mhd-rail-card__header">
+    <span class="mhd-rail-card__title">{{#str}} detail_details, local_moodesk {{/str}}</span>
+  </div>
+  <div class="mhd-rail-card__body">
+    <dl class="mhd-details__rows">
+      {{#hascategoryoptions}}
+      <div class="mhd-details__row">
+        <dt>{{#str}} ticket_category, local_moodesk {{/str}}</dt>
+        <dd data-region="mhd-details-category">{{#categoryname}}{{categoryname}}{{/categoryname}}{{^categoryname}}&mdash;{{/categoryname}}</dd>
+      </div>
+      {{/hascategoryoptions}}
+      {{#hasdepartmentoptions}}
+      <div class="mhd-details__row">
+        <dt>{{#str}} ticket_department, local_moodesk {{/str}}</dt>
+        <dd data-region="mhd-details-department">{{#departmentname}}{{departmentname}}{{/departmentname}}{{^departmentname}}&mdash;{{/departmentname}}</dd>
+      </div>
+      {{/hasdepartmentoptions}}
+    </dl>
+    <details class="mhd-details__edit">
+      <summary class="mhd-details__toggle">
+        <span class="mhd-details__toggle-edit">{{#str}} detail_edit, local_moodesk {{/str}}</span>
+        <span class="mhd-details__toggle-done">{{#str}} detail_edit_done, local_moodesk {{/str}}</span>
+      </summary>
     {{! Category }}
     {{#hascategoryoptions}}
     <form class="mhd-prop" method="post" action="{{replyactionurl}}"
@@ -228,7 +301,7 @@
       <input type="hidden" name="sesskey"  value="{{sesskey}}">
       <div class="mhd-prop__head">
         <label class="mhd-prop__label" for="mhd-prop-category">
-          {{#str}} controls_category, local_moodesk {{/str}}
+          {{#str}} ticket_category, local_moodesk {{/str}}
         </label>
         <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
           {{#str}} detail_saved, local_moodesk {{/str}}
@@ -256,7 +329,7 @@
       <input type="hidden" name="sesskey"  value="{{sesskey}}">
       <div class="mhd-prop__head">
         <label class="mhd-prop__label" for="mhd-prop-department">
-          {{#str}} controls_department, local_moodesk {{/str}}
+          {{#str}} ticket_department, local_moodesk {{/str}}
         </label>
         <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
           {{#str}} detail_saved, local_moodesk {{/str}}
@@ -273,44 +346,11 @@
     </form>
     {{/hasdepartmentoptions}}
 
-    {{! Properties plugins add (hook ticket_detail_sections) }}
-    {{#pluginsectionsproperties}}{{{html}}}{{/pluginsectionsproperties}}
-
-    {{! Assignment }}
-    {{#hasagents}}
-    <form class="mhd-prop" method="post" action="{{replyactionurl}}"
-          data-mhd-method="local_moodesk_set_ticket_assignee"
-          data-mhd-autosave="assign"
-          data-mhd-ticketid="{{ticketid}}">
-      <input type="hidden" name="action"   value="assign">
-      <input type="hidden" name="ticketid" value="{{ticketid}}">
-      <input type="hidden" name="sesskey"  value="{{sesskey}}">
-      <div class="mhd-prop__head">
-        <label class="mhd-prop__label" for="mhd-prop-assignee">
-          {{#str}} controls_assign, local_moodesk {{/str}}
-        </label>
-        <span class="mhd-prop__saved" data-region="mhd-prop-saved" hidden>
-          {{#str}} detail_saved, local_moodesk {{/str}}
-        </span>
-      </div>
-      <select class="mhd-prop__select" id="mhd-prop-assignee" name="assigneeid">
-        <option value="0">{{#str}} unassigned, local_moodesk {{/str}}</option>
-        {{#agentselectoptions}}
-        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
-        {{/agentselectoptions}}
-      </select>
-      {{#nodeptmembers}}
-      <p class="mhd-prop__hint">{{#str}} department_agent_filtered, local_moodesk {{/str}}</p>
-      {{/nodeptmembers}}
-      <button type="submit" class="mhd-btn mhd-btn--outlined mhd-btn--xsmall mhd-prop__save">
-        {{#str}} controls_assign_save, local_moodesk {{/str}}
-      </button>
-    </form>
-    {{/hasagents}}
-    {{/propseditable}}
-
+    </details>
   </div>
 </section>
+{{/hasdetailsedit}}
+{{/propseditable}}
 
 {{#pluginsectionsactions}}{{{html}}}{{/pluginsectionsactions}}
 

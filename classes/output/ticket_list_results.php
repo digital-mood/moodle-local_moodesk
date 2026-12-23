@@ -192,8 +192,15 @@ final class ticket_list_results {
             }
 
             $assigneename = '';
+            $assigneeavatar = '';
             if (!empty($t->assigneeid) && isset($usermap[$t->assigneeid])) {
                 $assigneename = fullname($usermap[$t->assigneeid]);
+                // Decorative beside the name (redesign 3.1): no link, no alt text.
+                $assigneepic = new \user_picture($usermap[$t->assigneeid]);
+                $assigneepic->size = 24;
+                $assigneepic->link = false;
+                $assigneepic->alttext = false;
+                $assigneeavatar = $OUTPUT->render($assigneepic);
             }
             if ($assigneename === '') {
                 $assigneename = get_string('unassigned', 'local_moodesk');
@@ -206,6 +213,10 @@ final class ticket_list_results {
             // PRO-2: urgency score for sort-by-SLA (breach > warning > rest).
             $slaurgencyscore = sla_service::URGENCY_RANK[$slastatus] ?? 0;
 
+            // The SLA service's get_status() answers 'ok' for a resolved or closed ticket too: its
+            // SLA is over, not on track, so the SLA column shows a dash for it.
+            $slaterminal = in_array((int) $t->status, sla_service::TERMINAL_STATUSES, true);
+
             $rows[] = [
                 'id'                => $t->id,
                 'requesteravatar'   => $requesteravatar,
@@ -215,17 +226,22 @@ final class ticket_list_results {
                 'status'            => (int) $t->status,
                 'prioritylabel'     => $prioritylabels[(int) $t->priority] ?? $t->priority,
                 'priority'          => (int) $t->priority,
+                'prioritybars'      => self::priority_bars((int) $t->priority),
                 'categoryname'      => format_string($t->categoryname ?? '', true, ['escape' => false]),
                 'departmentname'    => format_string($t->departmentname ?? '', true, ['escape' => false]),
                 'hasdepartment'     => !empty($t->departmentname),
                 'assigneename'      => $assigneename,
+                'assigneeavatar'    => $assigneeavatar,
                 'timecreated'       => userdate($t->timecreated),
                 'timeupdated'       => userdate($t->timemodified),
+                'timeupdatedshort'  => userdate($t->timemodified, get_string('strftimedatemonthabbr', 'langconfig')),
                 'isunassigned'      => empty($t->assigneeid),
                 'sla_breach'        => ($slastatus === 'breach'),
                 'sla_warning'       => ($slastatus === 'warning'),
                 'sla_visible'       => ($slastatus === 'breach' || $slastatus === 'warning'),
                 'sla_timelabel'     => $slatimelabel,
+                'sla_ontrack'       => ($slastatus === 'ok' && !$slaterminal),
+                'sla_none'          => ($slastatus === 'none' || $slaterminal),
                 'sla_urgency_score' => $slaurgencyscore,
                 'viewurl'           => (new \moodle_url('/local/moodesk/view.php', ['id' => $t->id]))->out(false),
             ];
@@ -427,6 +443,31 @@ final class ticket_list_results {
     }
 
     /**
+     * The four bars of the priority icon (template local_moodesk/priority_indicator).
+     *
+     * Low lights one bar, Normal two, High three and Urgent four; each bar is
+     * three units taller than the one before it, all standing on the same
+     * baseline of the 14-unit view box.
+     *
+     * @param int $priority One of the ticket::PRIORITY_* values.
+     * @return array[] Four entries, left to right: lit, x, y, height.
+     */
+    public static function priority_bars(int $priority): array {
+        $lit = max(1, min(4, $priority + 1));
+        $bars = [];
+        for ($i = 0; $i < 4; $i++) {
+            $height = 5 + 3 * $i;
+            $bars[] = [
+                'lit'    => $i < $lit,
+                'x'      => 4 * $i,
+                'y'      => 14 - $height,
+                'height' => $height,
+            ];
+        }
+        return $bars;
+    }
+
+    /**
      * The template context for the results region.
      *
      * @return array
@@ -454,9 +495,12 @@ final class ticket_list_results {
         // renders only when it has one of them to show: no rows means nothing to
         // select or sort, and a viewer who cannot bulk-edit a list already
         // sorted by SLA has an empty bar.
-        $showlistcontrols = $isagent
-            && !empty($this->rows)
-            && ($this->canbulk || $this->query->get_sort() !== 'sla');
+        $from = $this->query->get_page() * ticket_service::PAGE_SIZE;
+        $rangelabel = get_string('ticketlist_range', 'local_moodesk', (object) [
+            'from'  => $from + 1,
+            'to'    => $from + count($this->rows),
+            'total' => $this->total,
+        ]);
 
         $paginationbar = '';
         if ($this->total > ticket_service::PAGE_SIZE) {
@@ -488,7 +532,7 @@ final class ticket_list_results {
             'quickstatusoptions' => $quickstatusoptions,
             'isagent'          => $isagent,
             'canbulk'          => $this->canbulk,
-            'showlistcontrols' => $showlistcontrols,
+            'rangelabel'       => $rangelabel,
             'total'            => $this->total,
             'empty'            => empty($this->rows),
             'submiturl'        => (new \moodle_url('/local/moodesk/submit.php'))->out(false),

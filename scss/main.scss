@@ -117,7 +117,6 @@
 // include its mixin.
 @use 'components/avatar';
 @use 'components/entity-cell';
-@use 'components/tabs';
 @use 'components/empty-state';
 // Rendered rich text, read as a document — the body of a knowledge base
 // article. The editor that produced it gets no rules from this plugin; the
@@ -150,6 +149,7 @@
 @use 'components/forms-controls';
 @use 'components/toast';
 @use 'components/datepicker';
+@use 'components/menu';
 // After forms-controls: the drawers restyle the same moodleform markup and must
 // win over the shared rules. drawer-base carries only mixins plus the shared
 // scroll lock, so its position in the cascade does not matter.

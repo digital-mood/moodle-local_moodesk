@@ -6,7 +6,6 @@
 //   - Progress bars in the ticket detail sidebar panel (.mhd-sla-panel)
 //   - Color system: ok (green) → warning (yellow) → danger (orange) → breach (red)
 //   - SLA remaining label colors (.mhd-sla-remaining)
-//   - Sort-by-urgency link (.mhd-sla-sort-link) in the ticket list
 //
 // The SLA state label in the ticket list and in the detail rail is a Pill —
 // see components/_pill.scss. Nothing about its size is decided here.
@@ -48,7 +47,17 @@ html[data-bs-theme='dark'] {
 // rail card replaced the Bootstrap card markup.
 
 .mhd-sla-item {
-    // Each dimension (response / resolve) block.
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+// The dimension on the left, where it stands on the right (redesign 3.2).
+.mhd-sla-item__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .mhd-sla-label {
@@ -117,25 +126,3 @@ html[data-bs-theme='dark'] {
     }
 }
 
-// -----------------------------------------------------------------------------
-// Sort-by-SLA link (ticket list, agents only)
-// -----------------------------------------------------------------------------
-.mhd-sla-sort-link {
-    font-size: 0.78rem;
-    color: var(--mhd-color-text-muted, #{c.$mhd-color-text-subtle});
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    transition: color 0.15s ease;
-
-    &::before {
-        content: '↕';
-        font-size: 0.72rem;
-    }
-
-    &:hover {
-        color: var(--mhd-sla-breach);
-        text-decoration: underline;
-    }
-}

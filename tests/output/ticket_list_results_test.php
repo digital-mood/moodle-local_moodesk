@@ -234,14 +234,62 @@ final class ticket_list_results_test extends \advanced_testcase {
         $this->assertSame($query->get_page(), $roundtripped->get_page());
     }
 
-    public function test_the_list_controls_bar_stays_away_from_an_empty_list(): void {
+    public function test_the_column_header_stays_away_from_an_empty_list(): void {
+        global $OUTPUT;
+
         // No tickets raised at all, so nothing to select and nothing to sort.
         $query = ticket_list_query::from_query_string('', true);
 
         $context = ticket_list_results::create($query, (int) get_admin()->id, true)->get_context();
+        $html = $OUTPUT->render_from_template(ticket_list_results::TEMPLATE, $context);
 
         $this->assertTrue($context['empty']);
-        $this->assertFalse($context['showlistcontrols']);
+        $this->assertStringNotContainsString('mhd-ticket-head', $html);
+        $this->assertStringNotContainsString('mhd-select-all', $html);
+    }
+
+    public function test_the_range_label_counts_the_rows_of_this_page(): void {
+        $this->make_ticket(ticket::STATUS_OPEN);
+        $this->make_ticket(ticket::STATUS_OPEN);
+        $query = ticket_list_query::from_query_string('', true);
+
+        $context = ticket_list_results::create($query, (int) get_admin()->id, true)->get_context();
+
+        $this->assertSame('1 to 2 of 2', $context['rangelabel']);
+    }
+
+    /**
+     * The SLA column: on track only while an SLA runs; a dash once the ticket is closed.
+     */
+    public function test_a_closed_ticket_is_not_on_track(): void {
+        $this->make_ticket(ticket::STATUS_CLOSED);
+        $query = ticket_list_query::from_query_string('', true);
+
+        $row = ticket_list_results::create($query, (int) get_admin()->id, true)->get_context()['tickets'][0];
+
+        $this->assertFalse($row['sla_ontrack']);
+        $this->assertTrue($row['sla_none']);
+        $this->assertFalse($row['sla_visible']);
+    }
+
+    /**
+     * Low lights one bar and Urgent all four; the bars grow left to right on one baseline.
+     */
+    public function test_the_priority_icon_lights_one_bar_per_level(): void {
+        $levels = [
+            ticket::PRIORITY_LOW => 1,
+            ticket::PRIORITY_NORMAL => 2,
+            ticket::PRIORITY_HIGH => 3,
+            ticket::PRIORITY_URGENT => 4,
+        ];
+        foreach ($levels as $priority => $lit) {
+            $bars = ticket_list_results::priority_bars($priority);
+            $this->assertCount(4, $bars);
+            $this->assertSame($lit, count(array_filter(array_column($bars, 'lit'))));
+            foreach ($bars as $bar) {
+                $this->assertSame(14, $bar['y'] + $bar['height']);
+            }
+        }
     }
 
     public function test_the_region_renders_with_the_hooks_the_refresh_depends_on(): void {
@@ -282,8 +330,15 @@ final class ticket_list_results_test extends \advanced_testcase {
         // both places showed "&amp;" on screen.
         $this->assertSame('Billing & Payments', $row['categoryname']);
         $this->assertSame('Fees & refunds', $row['subject']);
-        $this->assertStringContainsString('Billing &amp; Payments', $html);
+        $this->assertStringContainsString('Fees &amp; refunds', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
+
+        // The category is only on the requester's row (agents see requester and
+        // department there), so prove its escaping on that view.
+        $ownquery = ticket_list_query::from_query_string('', false);
+        $ownhtml = ticket_list_results::create($ownquery, (int) $this->requester->id, false)->render($OUTPUT);
+        $this->assertStringContainsString('Billing &amp; Payments', $ownhtml);
+        $this->assertStringNotContainsString('&amp;amp;', $ownhtml);
     }
 
     public function test_the_whole_list_still_renders_around_the_partial(): void {
@@ -334,7 +389,7 @@ final class ticket_list_results_test extends \advanced_testcase {
             'prioritylabel', 'priority', 'categoryname', 'departmentname', 'hasdepartment',
             'assigneename', 'timecreated', 'timeupdated', 'isunassigned', 'sla_breach',
             'sla_warning', 'sla_visible', 'sla_timelabel', 'sla_urgency_score', 'viewurl',
-            'value', 'label',
+            'value', 'label', 'assigneeavatar', 'sla_ontrack', 'sla_none', 'timeupdatedshort',
         ];
 
         $unsatisfied = array_values(array_diff($used, $provided, $rowfields, ['str']));

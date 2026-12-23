@@ -932,6 +932,12 @@ class dashboard_service {
                 'status_css'     => "mhd-pill mhd-pill--status-{$status}",
                 'priority'       => $prioritylabels[$priority] ?? (string) $priority,
                 'priority_css'   => "mhd-pill mhd-pill--priority-{$priority}",
+                // The four-bar indicator of the ticket list (redesign 3.3).
+                'priorityindicator' => [
+                    'priority'      => $priority,
+                    'prioritylabel' => $prioritylabels[$priority] ?? (string) $priority,
+                    'prioritybars'  => \local_moodesk\output\ticket_list_results::priority_bars($priority),
+                ],
                 // Priority earns a badge only when it is worth interrupting for.
                 'show_priority'  => in_array(
                     $priority,

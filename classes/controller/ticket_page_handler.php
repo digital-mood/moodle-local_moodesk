@@ -36,6 +36,7 @@
 namespace local_moodesk\controller;
 
 use local_moodesk\domain\reply;
+use local_moodesk\domain\ticket;
 use local_moodesk\form\reply_form;
 use local_moodesk\service\reply_service;
 use local_moodesk\service\ticket_service;
@@ -266,6 +267,18 @@ class ticket_page_handler {
         $msgdata->message       = $formdata->message ?? '';
         $msgdata->messageformat = FORMAT_PLAIN;
 
+        // Send and set Pending (redesign 3.2): the composer's second submit
+        // names itself, on the plain POST and in the web service's form data
+        // alike. Honoured for a public reply by someone who may manage the
+        // ticket, and only where Pending is a legal move from where it stands.
+        $wantspending = $ajaxformdata !== null
+            ? !empty($ajaxformdata['setpending'])
+            : optional_param('setpending', 0, PARAM_BOOL);
+        $setpending = $wantspending
+            && $replytype === reply::TYPE_PUBLIC_REPLY
+            && $this->canmanage
+            && $this->can_move_to_pending();
+
         // The answer is worked out before the save, so the one recorded for a
         // retried send (below) is exactly the one this send returns.
         //
@@ -275,7 +288,11 @@ class ticket_page_handler {
         // "Reply sent" reads like a leak.
         $confirmation = $replytype === reply::TYPE_INTERNAL_NOTE
             ? get_string('detail_toast_note_added', 'local_moodesk', $this->ticketid)
-            : get_string('detail_toast_reply_sent', 'local_moodesk', $this->ticketid);
+            : get_string(
+                $setpending ? 'detail_toast_reply_sent_pending' : 'detail_toast_reply_sent',
+                'local_moodesk',
+                $this->ticketid
+            );
 
         // A send this session already saved: answer it as it was answered, and
         // save nothing. See reply_form::definition() for where the key comes from.
@@ -333,11 +350,30 @@ class ticket_page_handler {
             $replyid = $this->replyservice->add_public_reply($this->ticketid, $msgdata, $this->actorid, $onpersisted);
         }
 
+        // After the reply, not before: the reply is what the requester is now
+        // expected to answer, and it is saved whatever happens to the status.
+        // Checked again because the reply itself may have moved the ticket.
+        if ($setpending && $this->can_move_to_pending()) {
+            $this->ticketservice->transition_status($this->ticketid, ticket::STATUS_PENDING, $this->actorid);
+        }
+
         return [
             'replyid'   => $replyid,
             'replytype' => $replytype,
             'message'   => $confirmation,
         ];
+    }
+
+    /**
+     * Whether the ticket may move to Pending from the status it has now.
+     *
+     * @return bool
+     */
+    private function can_move_to_pending(): bool {
+        global $DB;
+
+        $status = $DB->get_field('local_moodesk_ticket', 'status', ['id' => $this->ticketid]);
+        return $status !== false && ticket::is_valid_transition((int) $status, ticket::STATUS_PENDING);
     }
 
     /*

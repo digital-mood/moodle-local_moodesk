@@ -1,15 +1,18 @@
 // =============================================================================
 // modules/_ticket-list.scss
-// PRO-1 App-style ticket list.
+// The ticket list (redesign 3.1, Figma "Tickets" frame 261:3).
 //
-// Layout per row — 3 zones:
-//   [bulk]  [main: subject + meta-pills]  [right: SLA + time]
+// One card: the view bar (workspace and saved views as tabs), the filter bar,
+// the active chips, the bulk toolbar, then the results — a column header and
+// 56px rows on one grid, and a footer with the range and the pages.
 //
-// Desktop grid tracks:
-//   Agent : 32px  1fr  auto
-//   User  :        1fr  auto
+// Desktop columns (the header and every row read the same custom property):
+//   Agent with :manage : [check] subject status priority assignee sla updated
+//   Agent              :         subject status priority assignee sla updated
+//   Requester          :         subject status priority                updated
 //
-// Below 992px: card layout (border, shadow, flex-wrap).
+// Below 992px the rows are cards (table-design-pattern.md §2: rows that carry
+// controls become cards), and the header keeps only select-all and the sort.
 // =============================================================================
 
 @use '../abstracts/variables'   as v;
@@ -18,8 +21,22 @@
 @use '../abstracts/zindex'      as z;
 @use '../components/avatar' as av;
 
+// Visually hidden, still read: the clip pattern of .mhd-sr-only, as a mixin
+// for the places where it applies only at some widths.
+@mixin mhd-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 // =============================================================================
-// Page wrapper
+// Page wrapper and card
 // =============================================================================
 
 .mhd-ticket-list {
@@ -34,82 +51,251 @@
   }
 }
 
+// The card is the datatable surface (components/_datatable.scss) with one
+// difference: it does not clip. The status and More filters panels hang out of
+// its filter band, and the bulk toolbar sticks to the top bar while the rows
+// scroll; overflow: hidden would cut the first and break the second.
+.mhd-ticket-list__card {
+  background: c.$mhd-color-surface;
+  border: 1px solid c.$mhd-color-border;
+  border-radius: v.$mhd-radius-lg;
+
+  // Below the desktop step the rows are cards of their own; a card around
+  // cards would draw every border twice, so the outer one recedes to a plain
+  // band of controls on the canvas.
+  @include bp.mhd-respond-to('below-desktop') {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 // =============================================================================
-// Rows container
+// View bar — workspace views, saved views, Save view
+// =============================================================================
+
+.mhd-view-bar {
+  display: flex;
+  align-items: center;
+  gap: v.$mhd-space-sm;
+  padding: 0 v.$mhd-space-md;
+  border-bottom: 1px solid c.$mhd-color-border;
+
+  @include bp.mhd-respond-to('below-desktop') {
+    padding: 0;
+  }
+}
+
+// Tabs scroll sideways rather than wrap: a second line of tabs reads as a
+// second bar. The bar never scrolls the page, only itself.
+.mhd-view-tabs {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.mhd-workspace-tabs {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mhd-view-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+// Scoped to the bar: the shell's own link colour outweighs a single class.
+.mhd-view-tabs .mhd-view-tab__link {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 v.$mhd-space-sm;
+  margin-bottom: -1px; // The active underline sits on the bar's own rule.
+  font-size: v.$mhd-font-size-sm;
+  font-weight: 500;
+  color: c.$mhd-color-text-subtle;
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color v.$mhd-transition-fast, border-color v.$mhd-transition-fast;
+
+  &:hover {
+    color: c.$mhd-tab-active-color;
+    text-decoration: none;
+  }
+
+  &.is-active {
+    color: c.$mhd-tab-active-color;
+    border-bottom-color: c.$mhd-tab-active-color;
+  }
+
+  &:focus-visible {
+    outline: 2px solid c.$mhd-color-accent;
+    outline-offset: -2px;
+  }
+}
+
+// =============================================================================
+// Results — column header, rows, footer
 // =============================================================================
 
 .mhd-ticket-rows {
-  border: 1px solid c.$mhd-color-divider-soft;
-  border-radius: v.$mhd-radius-md;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: c.$mhd-color-surface;
+  --mhd-ticket-cols: minmax(0, 1fr) 132px 112px 104px;
 
-  @include bp.mhd-respond-to('below-desktop') {
-    border: none;
-    background: transparent;
-    border-radius: 0;
-    overflow: visible;
-  }
-}
-
-// =============================================================================
-// List controls — the two controls that act on the whole list
-// =============================================================================
-//
-// Select-all sits on the left, aligned to the row grid's 32px checkbox track so
-// it reads as the head of that column; the SLA sort link keeps the right edge it
-// already had. Below desktop the rows become cards and their checkbox moves to
-// the card's top-right corner, so the alignment claim stops being true and the
-// control simply falls back to reading as a label.
-
-.mhd-list-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: v.$mhd-space-sm;
-  padding: 0.25rem v.$mhd-space-md;
-  // The SLA link is the only child when the viewer cannot bulk-edit; keeping it
-  // pushed right preserves the layout this bar replaced.
-  > :only-child {
-    margin-left: auto;
-  }
-}
-
-.mhd-list-controls-selectall {
-  display: inline-flex;
-  align-items: center;
-  gap: v.$mhd-space-sm;
-  margin-bottom: 0;
-  font-size: v.$mhd-font-size-xs;
-  color: c.$mhd-color-text-muted;
-  cursor: pointer;
-  user-select: none;
-
-  input[type="checkbox"] {
-    // Centre the box on the row grid's 32px track: 32px track, 16px box.
-    margin-inline: calc((32px - 16px) / 2);
+  &.has-agent-columns {
+    --mhd-ticket-cols: minmax(0, 1fr) 132px 112px minmax(140px, 184px) 160px 88px;
   }
 
-  @include bp.mhd-respond-to('below-desktop') {
-    input[type="checkbox"] {
-      margin-inline: 0;
+  &.is-agent {
+    --mhd-ticket-cols: 24px minmax(0, 1fr) 132px 112px 104px;
+  }
+
+  &.is-agent.has-agent-columns {
+    --mhd-ticket-cols: 24px minmax(0, 1fr) 132px 112px minmax(140px, 184px) 160px 88px;
+  }
+
+  // From 992 to 1199 px the content is 690-960 px wide, and the seven columns
+  // above need 750 before the subject gets any. An agent's list drops Updated
+  // (the least of the six for triage), shows priority as its icon alone (the
+  // label stays for assistive technology and in the title), and lets the
+  // assignee's name shrink. The subject keeps at least ~220 px at 992.
+  @media (min-width: #{bp.$mhd-bp-desktop}) and (max-width: calc(#{bp.$mhd-bp-wide} - 1px)) {
+    &.has-agent-columns {
+      --mhd-ticket-cols: minmax(0, 1fr) 112px 24px minmax(0, 140px) 136px;
+
+      .mhd-ticket-head,
+      .mhd-ticket-row {
+        column-gap: v.$mhd-space-sm;
+      }
+
+      .mhd-ticket-head__cell--updated,
+      .mhd-row-cell--updated {
+        display: none;
+      }
+
+      // The header keeps its cell, so the labels after it stay over their
+      // columns; it is already hidden from assistive technology.
+      .mhd-ticket-head__cell--priority {
+        visibility: hidden;
+      }
+
+      .mhd-priority__label {
+        @include mhd-visually-hidden;
+      }
+    }
+
+    &.is-agent.has-agent-columns {
+      --mhd-ticket-cols: 24px minmax(0, 1fr) 112px 24px minmax(0, 140px) 136px;
     }
   }
 }
 
-// =============================================================================
-// Ticket row
-// =============================================================================
+// ── Column header ───────────────────────────────────────────────────────────
+// The datatable header treatment (12/600 uppercase on the muted surface), on
+// the rows' own grid.
+.mhd-ticket-head {
+  display: grid;
+  grid-template-columns: var(--mhd-ticket-cols);
+  align-items: center;
+  column-gap: v.$mhd-space-md;
+  height: v.$mhd-datatable-head-height;
+  padding: 0 v.$mhd-space-md;
+  background: c.$mhd-color-surface-muted;
+  border-bottom: 1px solid c.$mhd-color-border;
+  font-size: v.$mhd-font-size-xs;
+  font-weight: v.$mhd-font-weight-semibold;
+  color: c.$mhd-color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+
+  @include bp.mhd-respond-to('below-desktop') {
+    display: flex;
+    justify-content: space-between;
+    height: auto;
+    padding: v.$mhd-space-xs 0;
+    background: transparent;
+    border-bottom: 0;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+  }
+}
+
+.mhd-ticket-head__cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @include bp.mhd-respond-to('below-desktop') {
+    display: none;
+
+    // The SLA cell carries the sort link, which stays.
+    &--sla {
+      display: inline-flex;
+      margin-left: auto;
+    }
+  }
+
+  &--sla {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$mhd-space-xs;
+  }
+}
+
+.mhd-ticket-head__label {
+  @include bp.mhd-respond-to('below-desktop') {
+    display: none;
+  }
+}
+
+// On a desktop the sort link is the icon beside the SLA label, and its words
+// are for assistive technology; on cards it is the words.
+.mhd-sla-sort-link__text {
+  @include bp.mhd-respond-to('desktop') {
+    @include mhd-visually-hidden;
+  }
+}
+
+.mhd-ticket-head__select {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$mhd-space-sm;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+// "Select all" in words only where the header has no columns to explain it.
+.mhd-ticket-head__select-text {
+  display: none;
+
+  @include bp.mhd-respond-to('below-desktop') {
+    display: inline;
+    font-size: v.$mhd-font-size-xs;
+    color: c.$mhd-color-text-muted;
+  }
+}
+
+// ── Rows ────────────────────────────────────────────────────────────────────
 
 .mhd-ticket-row {
   display: grid;
-  grid-template-columns: 1fr auto; // user: main | right
+  grid-template-columns: var(--mhd-ticket-cols);
   align-items: center;
   column-gap: v.$mhd-space-md;
-  padding: v.$mhd-space-sm v.$mhd-space-md;
-  min-height: v.$mhd-row-min-height;
-  border-bottom: 1px solid c.$mhd-color-divider-faint;
+  min-height: v.$mhd-datatable-row-height;
+  padding: v.$mhd-space-xs v.$mhd-space-md;
+  border-bottom: 1px solid c.$mhd-color-border;
   cursor: pointer;
   transition: background-color v.$mhd-transition-fast;
   position: relative;
@@ -127,62 +313,39 @@
     }
 
     .mhd-row-right {
-      opacity: 0; // hide time/SLA when quick actions are visible
+      opacity: 0; // the quick actions take the place of SLA and Updated
     }
   }
 
-  // SLA state row tints — very subtle left border accent.
-  &.mhd-row-breach {
-    border-left: 3px solid c.$mhd-color-danger;
-    padding-left: calc(#{v.$mhd-space-md} - 3px);
-  }
-
-  &.mhd-row-warning {
-    border-left: 3px solid c.$mhd-color-warning;
-    padding-left: calc(#{v.$mhd-space-md} - 3px);
-  }
-
-  // Agent layout: prepend bulk checkbox column.
-  .is-agent & {
-    grid-template-columns: 32px 1fr auto;
-  }
-
-  // Below desktop: card.
+  // Below desktop: a card. Subject first, across the card; the cells after it
+  // wrap as a line of facts; the checkbox sits in the top-right corner.
   @include bp.mhd-respond-to('below-desktop') {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
+    gap: v.$mhd-space-xs v.$mhd-space-md;
     padding: v.$mhd-space-md;
     margin-bottom: v.$mhd-space-sm;
-    border: 1px solid c.$mhd-color-divider-soft;
-    border-bottom: 1px solid c.$mhd-color-divider-soft;
-    border-radius: v.$mhd-radius-md;
+    border: 1px solid c.$mhd-color-border;
+    border-radius: v.$mhd-radius-lg;
     background: c.$mhd-color-surface;
-    gap: v.$mhd-space-xs v.$mhd-space-sm;
     min-height: 0;
 
     &:last-child {
-      border-bottom: 1px solid c.$mhd-color-divider-soft;
+      border-bottom: 1px solid c.$mhd-color-border;
     }
 
     &:hover {
       background-color: c.$mhd-color-card-hover;
 
       .mhd-row-quick-actions {
-        opacity: 0;       // hide quick actions on touch/tablet
+        opacity: 0; // no hover actions on touch and tablet
         pointer-events: none;
       }
 
       .mhd-row-right {
         opacity: 1;
       }
-    }
-
-    // Remove SLA accent border on cards (cleaner look).
-    &.mhd-row-breach,
-    &.mhd-row-warning {
-      border-left: 1px solid c.$mhd-color-divider-soft;
-      padding-left: v.$mhd-space-md;
     }
   }
 
@@ -207,15 +370,14 @@
 }
 
 // =============================================================================
-// Bulk checkbox column — always visible for agents.
+// Bulk checkboxes — the per-row one and select-all are the same control
 // =============================================================================
 
-// Both bulk checkboxes — the per-row one and the select-all at the head of the
-// column — are the same control, so they are described once.
 .mhd-row-bulk input[type="checkbox"],
-.mhd-list-controls-selectall input[type="checkbox"] {
+.mhd-ticket-head__select input[type="checkbox"] {
   width: 16px;
   height: 16px;
+  margin: 0;
   cursor: pointer;
   accent-color: c.$mhd-status-open;
   flex-shrink: 0;
@@ -224,7 +386,6 @@
 .mhd-row-bulk {
   display: flex;
   align-items: center;
-  justify-content: center;
   position: relative;
   z-index: 1; // above overlay link
 
@@ -232,12 +393,8 @@
     position: absolute;
     top: v.$mhd-space-md;
     right: v.$mhd-space-md;
-    width: auto;
-    height: auto;
   }
 
-  // The card tightens its vertical padding on phones; the box follows it up so
-  // it sits on the same line as the SLA pill rather than below it.
   @include bp.mhd-respond-to('mobile') {
     top: v.$mhd-space-sm;
   }
@@ -245,46 +402,37 @@
 
 // A row whose bulk checkbox is ticked (bulk_actions.js applies the class from
 // the box, never on its own). The tint is a layer over whatever surface the row
-// already has, not a replacement for it: as a background-color it took the
-// below-desktop card's white away and let the grey canvas through, so a chosen
-// card looked sunk rather than selected. A gradient of one colour is the only
-// way to paint a translucent fill over a background-color in one element.
+// already has, not a replacement for it: a translucent fill painted as a
+// one-colour gradient over the background-color.
 .mhd-ticket-row.mhd-bulk-selected {
   background-image: linear-gradient(c.$mhd-color-row-selected, c.$mhd-color-row-selected);
 }
 
 // =============================================================================
-// Main content — subject line + meta-pills.
+// Cells
 // =============================================================================
 
+// Subject, and under it the ticket number, requester and department.
 .mhd-row-main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 
   @include bp.mhd-respond-to('below-desktop') {
     flex: 1 1 100%;
-    order: 2;
+    padding-right: v.$mhd-space-lg; // clear of the corner checkbox
   }
 }
 
-// Subject line: subject text + ticket ID.
-.mhd-row-subject-line {
-  display: flex;
-  align-items: baseline;
-  gap: v.$mhd-space-xs;
-  min-width: 0;
-}
-
 .mhd-ticket-subject {
-  font-size: 0.9375rem; // 15px
+  font-size: v.$mhd-font-size-sm;
   font-weight: 500;
   color: c.$mhd-color-text-strong;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.3;
+  line-height: 1.35;
 
   @include bp.mhd-respond-to('below-desktop') {
     white-space: normal;
@@ -293,94 +441,155 @@
   }
 }
 
-.mhd-ticket-id {
+.mhd-row-sub {
+  display: flex;
+  min-width: 0;
   font-size: v.$mhd-font-size-xs;
-  color: c.$mhd-color-text-faint;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-// Meta-pills row: status, priority, category, department, assignee.
-.mhd-row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-
-  // Requester avatar inside meta (user-facing view). A chip's leading icon
-  // rather than a portrait, so it keeps its own 18px — but it takes the same
-  // frame as every other avatar, so a requester with no photograph gets a
-  // circle of initials the same size as the next requester's face instead of
-  // an unsized span the chip has to grow around.
-  .mhd-row-meta__avatar {
-    @include av.mhd-avatar-frame(18px);
-    display: inline-flex;
-    vertical-align: middle;
-  }
-
-  a {
-    position: relative;
-    z-index: 1;
-    line-height: 0; // collapse anchor around avatar
-  }
-}
-
-// The meta chips (category, department, requester, assignee) are Pills — see
-// components/_pill.scss. Only the one thing the component cannot know is here:
-// an unassigned ticket says so in words, and the words are not a name.
-.mhd-meta-assignee.mhd-assignee-unassigned {
   color: c.$mhd-color-text-muted;
-  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+
+  @include bp.mhd-respond-to('below-desktop') {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
 }
 
-// =============================================================================
-// Right column — SLA badge + updated time.
-// Transitions out on hover so quick actions can take its place.
-// =============================================================================
+.mhd-row-sub__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
-.mhd-row-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  &::before {
+    content: "\00b7"; // middle dot
+    margin: 0 0.35em;
+  }
+}
+
+.mhd-ticket-id {
   flex-shrink: 0;
-  min-width: 0; // let the column shrink instead of pushing the card wider
+  font-variant-numeric: tabular-nums;
+}
+
+.mhd-row-cell {
+  display: flex;
+  align-items: center;
+  gap: v.$mhd-space-xs;
+  min-width: 0;
+  font-size: v.$mhd-font-size-sm;
+}
+
+// Assignee: avatar and name, or "Unassigned" in muted text.
+.mhd-row-assignee__avatar {
+  @include av.mhd-avatar-frame(24px);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.mhd-row-assignee__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: c.$mhd-color-text;
+}
+
+.mhd-assignee-unassigned {
+  color: c.$mhd-color-text-muted;
+}
+
+.mhd-row-sla-text {
+  font-size: v.$mhd-font-size-sm;
+  color: c.$mhd-color-text-muted;
+}
+
+// The SLA and Updated cells give way to the quick actions on hover.
+.mhd-row-right {
   transition: opacity v.$mhd-transition-fast;
 
-  // As a card, the head reads top-down instead of right-to-left: the SLA pill
-  // opens the card on the left, the timestamp sits under it, and the right edge
-  // is left to the bulk checkbox. The checkbox is positioned absolutely, so the
-  // padding is the only thing keeping the two apart — without it the box lands
-  // on top of the timestamp, which is what a right-aligned single row did at
-  // every width from 576 to 991.
   @include bp.mhd-respond-to('below-desktop') {
-    order: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: v.$mhd-space-xs;
-    flex: 1 1 100%;
-    padding-right: v.$mhd-space-lg;
     opacity: 1 !important; // always visible on cards
   }
 }
 
 .mhd-row-updated {
-  font-size: v.$mhd-font-size-xs;
-  color: c.$mhd-color-text-faint;
+  font-size: v.$mhd-font-size-sm;
+  color: c.$mhd-color-text-muted;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
-  // In card mode the timestamp is a full date ("Thursday, 13 August 2026,
-  // 1:31 PM"): ~200px that no phone has to spare on one line. Stacked under the
-  // pill, it reads from the same left edge.
+.mhd-row-cell--updated {
   @include bp.mhd-respond-to('below-desktop') {
-    white-space: normal;
-    text-align: left;
+    margin-left: auto;
   }
 }
 
-// The SLA badge — time remaining, or "OVERDUE" — is a Pill in the danger or
-// warning variant. See components/_pill.scss.
+// =============================================================================
+// Priority indicator (template local_moodesk/priority_indicator)
+// =============================================================================
+
+.mhd-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: v.$mhd-font-size-sm;
+  white-space: nowrap;
+  color: c.$mhd-color-text-muted;
+}
+
+.mhd-priority__icon {
+  flex-shrink: 0;
+}
+
+.mhd-priority__bar {
+  fill: c.$mhd-priority-track;
+}
+
+// Low and Normal keep the muted label and light their bars grey; High and
+// Urgent colour the label as well, because those are the two an agent scans for.
+.mhd-priority--0 .mhd-priority__bar.is-lit { fill: c.$mhd-priority-low; }
+.mhd-priority--1 .mhd-priority__bar.is-lit { fill: c.$mhd-priority-normal; }
+.mhd-priority--2 {
+  color: c.$mhd-priority-high;
+
+  .mhd-priority__bar.is-lit { fill: c.$mhd-priority-high; }
+}
+.mhd-priority--3 {
+  color: c.$mhd-priority-urgent;
+
+  .mhd-priority__bar.is-lit { fill: c.$mhd-priority-urgent; }
+}
+
+// =============================================================================
+// Footer — the range of this page, and the pages
+// =============================================================================
+
+.mhd-ticket-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: v.$mhd-space-sm;
+  padding: v.$mhd-space-sm v.$mhd-space-md;
+  border-top: 1px solid c.$mhd-color-border;
+  font-size: v.$mhd-font-size-sm;
+  color: c.$mhd-color-text-muted;
+
+  // Moodle's paging bar brings its own bottom margin.
+  .pagination {
+    margin: 0;
+  }
+
+  @include bp.mhd-respond-to('below-desktop') {
+    padding: v.$mhd-space-sm 0;
+    border-top: 0;
+  }
+}
+
+.mhd-ticket-list-range {
+  font-variant-numeric: tabular-nums;
+}
 
 // =============================================================================
 // Hover quick actions — agents only.
@@ -452,10 +661,16 @@
   gap: v.$mhd-space-sm;
   padding: v.$mhd-space-sm v.$mhd-space-md;
   background: c.$mhd-color-selection-bg;
-  border: 1px solid c.$mhd-color-selection-border;
-  border-radius: v.$mhd-radius-md;
-  margin-bottom: v.$mhd-space-sm;
+  // A band of the list card between the filters and the rows (redesign 3.1).
+  border-bottom: 1px solid c.$mhd-color-selection-border;
   animation: mhd-toolbar-in 0.15s ease;
+
+  // On the canvas below the desktop step it is a panel of its own again.
+  @include bp.mhd-respond-to('below-desktop') {
+    border: 1px solid c.$mhd-color-selection-border;
+    border-radius: v.$mhd-radius-md;
+    margin-bottom: v.$mhd-space-sm;
+  }
 }
 
 .mhd-bulk-count {

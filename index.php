@@ -396,16 +396,39 @@ if ($isagent && $sort === 'sla') {
 
 // Saved views — stored and shaped by saved_view_service, which save_filter_view also
 // writes through, so a view applies exactly the filters it was saved with.
+// A saved view is the current one when it asks for exactly the filters in
+// force (redesign 3.1: saved views are tabs, so one of them can be the tab the
+// viewer is on). Compared in the one canonical shape saved_view_service stores.
+$canonicalparams = static function (array $params): string {
+    $params = saved_view_service::normalise_params($params);
+    ksort($params);
+    array_walk_recursive($params, static function (&$value): void {
+        $value = (string) $value;
+    });
+    return json_encode($params);
+};
 $savedviews = [];
+$savedviewactive = false;
 if ($isagent) {
+    $currentparams = $canonicalparams($activeparams);
     foreach (saved_view_service::all_for((int) $USER->id) as $viewdata) {
+        $isactive = !$savedviewactive && $canonicalparams($viewdata['params']) === $currentparams;
+        $savedviewactive = $savedviewactive || $isactive;
         $savedviews[] = [
             // Raw: the template's {{name}} escapes it, and s() here made it twice.
-            'name' => (string) $viewdata['name'],
-            'url'  => url_params::to_url('/local/moodesk/index.php', $viewdata['params'])->out(false),
-            'key'  => $viewdata['key'],
+            'name'     => (string) $viewdata['name'],
+            'url'      => url_params::to_url('/local/moodesk/index.php', $viewdata['params'])->out(false),
+            'key'      => $viewdata['key'],
+            'isactive' => $isactive,
         ];
     }
+}
+// The workspace tab stays marked only when no saved view claims the page.
+if ($savedviewactive) {
+    foreach ($tabs as &$tab) {
+        $tab['isactive'] = false;
+    }
+    unset($tab);
 }
 
 // Clear-all URL: resets all filters, keeps only the current tab view.
@@ -477,7 +500,23 @@ $templatectx = [
 // the control is still the plain link to submit.php that ticket_drawer.js
 // upgrades into the drawer trigger — the progressive enhancement is unchanged,
 // only the markup around it moved.
+// "42 tickets · 15 past SLA" under the title (Figma "Tickets" frame): the size
+// of the list in force, and for an agent how much of it has breached its SLA.
+// The breach count reads the hourly sla_breached flag, the same one the "SLA
+// breached" filter uses, so the two always agree.
+$countline = $results->get_total() === 1
+    ? get_string('ticketlist_count_one', 'local_moodesk')
+    : get_string('ticketlist_count', 'local_moodesk', $results->get_total());
+if ($isagent && $results->get_total() > 0 && $query->get_sla() !== 2) {
+    $breachfilters = array_merge($query->to_filters(), ['sla_breach' => 1]);
+    $breached = (int) $service->get_all_tickets_range((int) $USER->id, $breachfilters, 0, 1, $view)['total'];
+    if ($breached > 0) {
+        $countline .= ' · ' . get_string('ticketlist_pastsla', 'local_moodesk', $breached);
+    }
+}
+
 $templatectx['pageheader'] = (new page_header(get_string('page_list_heading', 'local_moodesk')))
+    ->with_description($countline)
     ->with_primary_action(header_action::create_new(
         get_string('ticket_new', 'local_moodesk'),
         new moodle_url('/local/moodesk/submit.php'),

@@ -200,6 +200,10 @@ class reply_form extends \moodleform {
             'label'      => $type === reply::TYPE_INTERNAL_NOTE ? $note : $reply,
             'replylabel' => $reply,
             'notelabel'  => $note,
+            // Send and set Pending (redesign 3.2): offered to whoever may move
+            // the ticket to Pending from where it stands. The server checks both
+            // again when the button is used.
+            'cansetpending' => !empty($this->_customdata['can_set_pending']),
         ]);
     }
 

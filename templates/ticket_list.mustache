@@ -17,9 +17,10 @@
 {{!
     @template local_moodesk/ticket_list
 
-    Ticket list — PRO-2 App-style layout with enhanced filter bar, saved views, bulk action
-    toolbar (agents only), and per-row quick actions. Row structure: subject as primary text,
-    meta-pills on second line; filter chips render above the list for each active filter.
+    Ticket list (redesign 3.1, Figma "Tickets" frame 261:3): one card holding the view
+    tabs (workspace views, then saved views), a one-line filter bar with "More filters",
+    the active filter chips, the bulk toolbar (agents with :manage, only while rows are
+    selected) and the results as a table of 56 px rows, which become cards below 992 px.
 
     What the query returned — the rows, the list controls bar, the empty state
     and the pagination — is the local_moodesk/ticket_list_results partial, and
@@ -50,7 +51,7 @@
       * filtercreatedto      - YYYY-MM-DD created-to filter
       * filterupdatedfrom    - YYYY-MM-DD updated-from filter
       * filterupdatedto      - YYYY-MM-DD updated-to filter
-      * savedviews[]         - Saved views: [{name, url, key}]
+      * savedviews[]         - Saved views: [{name, url, key, isactive}]
       * hassavedviews        - True when savedviews[] is non-empty
       * clearallurl          - URL that clears all active filters
       * activefilterchips[]  - Active filter chips: [{label, dismissurl}]
@@ -89,7 +90,6 @@
       },
       "isagent": true,
       "canbulk": true,
-      "showlistcontrols": true,
       "total": 1,
       "empty": false,
       "submiturl": "/local/moodesk/new.php",
@@ -118,20 +118,83 @@
 
   {{#pageheader}}{{> local_moodesk/page_header }}{{/pageheader}}
 
-  {{! ── Agent workspace tabs ── }}
-  {{#hastabs}}
-  <ul class="nav nav-tabs mhd-workspace-tabs" role="tablist">
-    {{#tabs}}
-    <li class="nav-item" role="presentation">
-      <a class="nav-link{{#isactive}} active{{/isactive}}"
-         href="{{url}}"
-         role="tab">{{label}}</a>
-    </li>
-    {{/tabs}}
-  </ul>
-  {{/hastabs}}
+  {{! ── The list card (redesign 3.1, Figma "Tickets" frame 261:3) ──
+      One card holds everything that reads or narrows the list: the view tabs,
+      the filter bar, the active chips, the bulk toolbar and the results. Its
+      own top band is the tab row, so the views read as the card's headings
+      rather than as page navigation floating above it. Dropdown panels (status,
+      More filters) overflow the card, which is why it does not clip. }}
+  <div class="mhd-ticket-list__card">
 
-  {{! ── Filter bar ── }}
+  {{! ── Views: the four workspace views, then the viewer's saved views ──
+      Both are links to a list URL, so they share one bar and one look. They are
+      navigation, not ARIA tabs: each one loads a page, so the current one says
+      so with aria-current rather than aria-selected. A saved view keeps its
+      delete control as a sibling button (a button inside a link is invalid). }}
+  {{#isagent}}
+  <div class="mhd-view-bar">
+    <nav class="mhd-view-tabs" aria-label="{{#str}} ticketlist_views, local_moodesk {{/str}}">
+      {{#hastabs}}
+      <ul class="mhd-workspace-tabs">
+        {{#tabs}}
+        <li class="mhd-view-tab">
+          <a class="mhd-view-tab__link{{#isactive}} is-active{{/isactive}}"
+             href="{{url}}"{{#isactive}} aria-current="page"{{/isactive}}>{{label}}</a>
+        </li>
+        {{/tabs}}
+      </ul>
+      {{/hastabs}}
+      {{#hassavedviews}}
+      <ul class="mhd-savedviews-list" aria-label="{{#str}} filter_saved_views, local_moodesk {{/str}}">
+        {{#savedviews}}
+        <li class="mhd-view-tab mhd-saved-view-item">
+          <a href="{{url}}"
+             class="mhd-view-tab__link{{#isactive}} is-active{{/isactive}}"{{#isactive}} aria-current="page"{{/isactive}}>{{name}}</a>
+          <button type="button"
+                  class="mhd-saved-view-delete"
+                  data-action="delete-view"
+                  data-key="{{key}}"
+                  aria-label="{{#str}} filter_delete_view, local_moodesk {{/str}} {{name}}">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </li>
+        {{/savedviews}}
+      </ul>
+      {{/hassavedviews}}
+    </nav>
+
+    <div class="mhd-savedviews-panel">
+      <button type="button"
+              id="mhd-save-view-btn"
+              class="mhd-btn mhd-btn--text mhd-btn--xsmall mhd-save-view-btn">
+        {{#str}} filter_save_view, local_moodesk {{/str}}
+      </button>
+
+      <div id="mhd-saveview-inline" class="mhd-saveview-inline" hidden>
+        <input type="text"
+               id="mhd-saveview-name"
+               class="form-control form-control-sm mhd-saveview-name-input"
+               aria-label="{{#str}} filter_saveview_placeholder, local_moodesk {{/str}}"
+               placeholder="{{#str}} filter_saveview_placeholder, local_moodesk {{/str}}"
+               maxlength="100">
+        <button type="button"
+                id="mhd-saveview-confirm"
+                class="mhd-btn mhd-btn--filled mhd-btn--xsmall">
+          {{#str}} filter_saveview_confirm, local_moodesk {{/str}}
+        </button>
+        <button type="button"
+                id="mhd-saveview-cancel"
+                class="mhd-btn mhd-btn--text mhd-btn--xsmall">
+          {{#str}} filter_saveview_cancel, local_moodesk {{/str}}
+        </button>
+      </div>
+    </div>
+  </div>
+  {{/isagent}}
+
+  {{! ── Filter bar: one line — search, Status, Priority, Assignee, More filters ──
+      The three filters an agent reaches for every day stay on the line; the
+      rest sit behind "More filters". }}
   <form class="mhd-filter-bar" method="get" action="{{filterformurl}}">
 
     {{#hastabs}}
@@ -141,13 +204,14 @@
     {{! Search }}
     <div class="mhd-filter-search">
       <svg class="mhd-filter-search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-        <circle cx="5.5" cy="5.5" r="4" stroke="#adb5bd" stroke-width="1.5"/>
-        <path d="M9 9L12 12" stroke="#adb5bd" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M9 9L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
       <input type="text"
              name="search"
              class="mhd-filter-search-input"
              value="{{filtersearch}}"
+             aria-label="{{#str}} filter_search_placeholder, local_moodesk {{/str}}"
              placeholder="{{#str}} filter_search_placeholder, local_moodesk {{/str}}">
     </div>
 
@@ -188,16 +252,31 @@
         {{/filterpriorities}}
       </select>
     </div>
+
+    {{#hasfilterassignees}}
+    {{! Assignee — auto-submitted by filters.js initAutoSubmitSelects }}
+    <div class="mhd-filter-select">
+      <select name="assigneeid"
+              aria-label="{{#str}} filter_assignee_label, local_moodesk {{/str}}">
+        <option value="-1">{{#str}} filter_all_assignees, local_moodesk {{/str}}</option>
+        {{#filterassignees}}
+        <option value="{{id}}"{{#isselected}} selected{{/isselected}}>{{fullname}}</option>
+        {{/filterassignees}}
+      </select>
+    </div>
+    {{/hasfilterassignees}}
     {{/isagent}}
 
     {{! ── Secondary filters ────────────────────────────────────────────────
-        Six controls that answer a narrower question than status or priority
-        and cost 264px of a phone screen when they are all on show. Open by
-        default so a viewer without JavaScript keeps every filter reachable;
-        filters.js folds it on phones, where the list matters more than the
-        controls. The count on the summary is what stops a collapsed filter
-        from silently narrowing the list with nothing on screen to say so. }}
-    <details class="mhd-filter-more" data-region="mhd-filter-more" open>
+        Department, SLA, category, the add-on's filters and the date range: a
+        narrower question than status, priority or assignee. Folded at every
+        width, so the bar stays one line; a native <details>, so a viewer
+        without JavaScript can still open it. From 576 px up the body opens as
+        a panel under the bar's right end (filters.js closes it on Escape or a
+        click elsewhere); on a phone it opens in place. A filter in there that
+        carries a value is still on screen twice while folded: as the count on
+        the summary and as its chip below the bar. }}
+    <details class="mhd-filter-more" data-region="mhd-filter-more">
       <summary class="mhd-filter-more-summary">
         <span class="mhd-filter-more-text">{{#str}} filter_more, local_moodesk {{/str}}</span>
         {{#hasmorefiltersactive}}
@@ -214,19 +293,6 @@
       <div class="mhd-filter-more-body">
 
     {{#isagent}}
-    {{#hasfilterassignees}}
-    {{! Assignee — auto-submitted by filters.js initAutoSubmitSelects }}
-    <div class="mhd-filter-select">
-      <select name="assigneeid"
-              aria-label="{{#str}} filter_assignee_label, local_moodesk {{/str}}">
-        <option value="-1">{{#str}} filter_all_assignees, local_moodesk {{/str}}</option>
-        {{#filterassignees}}
-        <option value="{{id}}"{{#isselected}} selected{{/isselected}}>{{fullname}}</option>
-        {{/filterassignees}}
-      </select>
-    </div>
-    {{/hasfilterassignees}}
-
     {{#hasfilterdepartments}}
     {{! Department }}
     <div class="mhd-filter-select">
@@ -337,9 +403,11 @@
     </details>
 
     <div class="mhd-filter-apply">
-      {{! Filtering is not the primary action on this page — opening a ticket
-          is — so this is outlined, and Clear all stays the quieter link. }}
-      <button type="submit" class="mhd-btn mhd-btn--outlined mhd-btn--xsmall">
+      {{! Selects submit on change; Apply is what the search box, the status
+          checkboxes and the dates need, and what a viewer without JavaScript
+          needs for everything. A quiet text button: filtering is not the
+          primary action on this page, opening a ticket is. }}
+      <button type="submit" class="mhd-btn mhd-btn--text mhd-btn--xsmall">
         {{#str}} filter_apply, local_moodesk {{/str}}
       </button>
     </div>
@@ -351,59 +419,6 @@
     {{/hasactivefilters}}
 
   </form>
-
-  {{! ── Saved views panel (agents only, requires :viewall) ── }}
-  {{#isagent}}
-  <div class="mhd-savedviews-panel">
-
-    <button type="button"
-            id="mhd-save-view-btn"
-            class="mhd-btn mhd-btn--outlined mhd-btn--xsmall mhd-save-view-btn">
-      {{#str}} filter_save_view, local_moodesk {{/str}}
-    </button>
-
-    <div id="mhd-saveview-inline" class="mhd-saveview-inline" hidden>
-      <input type="text"
-             id="mhd-saveview-name"
-             class="form-control form-control-sm mhd-saveview-name-input"
-             placeholder="{{#str}} filter_saveview_placeholder, local_moodesk {{/str}}"
-             maxlength="100">
-      <button type="button"
-              id="mhd-saveview-confirm"
-              class="mhd-btn mhd-btn--filled mhd-btn--xsmall">
-        {{#str}} filter_saveview_confirm, local_moodesk {{/str}}
-      </button>
-      <button type="button"
-              id="mhd-saveview-cancel"
-              class="mhd-btn mhd-btn--outlined mhd-btn--xsmall">
-        {{#str}} filter_saveview_cancel, local_moodesk {{/str}}
-      </button>
-    </div>
-
-    {{#hassavedviews}}
-    <ul class="mhd-savedviews-list" aria-label="{{#str}} filter_saved_views, local_moodesk {{/str}}">
-      {{#savedviews}}
-      <li class="mhd-saved-view-item">
-        {{! Actionable — it navigates to the saved view — so it is an
-            interactive chip. Its delete control is the sibling button, not a
-            nested one: a button inside a link is invalid and unreachable. }}
-        <a href="{{url}}" class="mhd-pill mhd-pill--input mhd-pill--interactive">
-          <span class="mhd-pill__label">{{name}}</span>
-        </a>
-        <button type="button"
-                class="mhd-saved-view-delete"
-                data-action="delete-view"
-                data-key="{{key}}"
-                aria-label="{{#str}} filter_delete_view, local_moodesk {{/str}} {{name}}">
-          &times;
-        </button>
-      </li>
-      {{/savedviews}}
-    </ul>
-    {{/hassavedviews}}
-
-  </div>
-  {{/isagent}}
 
   {{! ── Active filter chips ── }}
   {{#hasactivefilters}}
@@ -423,8 +438,10 @@
   {{/hasactivefilters}}
 
   {{! ── Bulk action toolbar (needs :manage, hidden until selections made) ──
-      data-returnurl carries the list URL the viewer is standing on, so
-      bulk_action.php can send them back to the same filters, page and view. }}
+      It takes the place of nothing: it appears between the filters and the
+      rows only while rows are selected. data-returnurl carries the list URL
+      the viewer is standing on, so bulk_action.php can send them back to the
+      same filters, page and view. }}
   {{#canbulk}}
   <div class="mhd-bulk-toolbar"
        id="mhd-bulk-toolbar"
@@ -477,16 +494,12 @@
 
   {{! ── Results: everything that depends on what the query returned ──
       One region, one partial, and one PHP implementation behind it
-      (\local_moodesk\output\ticket_list_results). The list controls, the
-      empty state, the rows and the pagination are rebuilt together after a
-      mutation, because the server is what decides which tickets still match
-      the filters in force — never the client.
-
-      The chips and the bulk toolbar sit above it rather than among it: the
-      chips are a reading of the URL and the toolbar is a reading of the
-      viewer's capabilities, so neither changes when the result does. That
-      is also why the list controls bar moved down here — it is governed by
-      whether there are rows, and it belongs against the rows it heads. }}
+      (\local_moodesk\output\ticket_list_results). The column header, the empty
+      state, the rows and the footer are rebuilt together after a mutation,
+      because the server is what decides which tickets still match the filters
+      in force — never the client. }}
   {{> local_moodesk/ticket_list_results }}
+
+  </div>
 
 </div>

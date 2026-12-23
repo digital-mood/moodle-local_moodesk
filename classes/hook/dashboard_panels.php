@@ -30,10 +30,16 @@ namespace local_moodesk\hook;
 #[\core\attribute\label('Allows plugins to add panels to the mooDesk dashboard.')]
 #[\core\attribute\tags('local_moodesk')]
 final class dashboard_panels extends section_collection {
-    /** After Tickets by priority, the second half of that row. */
+    /**
+     * After Tickets by status, opening the row Tickets by department closes
+     * (redesign 3.3: SLA performance sits there in the Figma frame).
+     */
+    const SLOT_AFTER_STATUS = 'afterstatus';
+
+    /** After Tickets by priority, in the row it shares with Ticket aging. */
     const SLOT_AFTER_PRIORITY = 'afterpriority';
 
-    /** Before Ticket aging, the first half of that row. */
+    /** Before Ticket aging, in the row it shares with Tickets by priority. */
     const SLOT_BEFORE_AGING = 'beforeaging';
 
     /** Before Recent activity. */
@@ -41,6 +47,7 @@ final class dashboard_panels extends section_collection {
 
     /** @var array<string, array<int, array{template: string, context: array}>> Panels placed among the base's. */
     private array $panels = [
+        self::SLOT_AFTER_STATUS => [],
         self::SLOT_AFTER_PRIORITY => [],
         self::SLOT_BEFORE_AGING => [],
         self::SLOT_BEFORE_ACTIVITY => [],

@@ -281,6 +281,7 @@ $templatectx['pluginpanels'] = $panelshook->dispatch_and_render($OUTPUT);
 $templatectx['haspluginpanels'] = !empty($templatectx['pluginpanels']);
 foreach (
     [
+        \local_moodesk\hook\dashboard_panels::SLOT_AFTER_STATUS,
         \local_moodesk\hook\dashboard_panels::SLOT_AFTER_PRIORITY,
         \local_moodesk\hook\dashboard_panels::SLOT_BEFORE_AGING,
         \local_moodesk\hook\dashboard_panels::SLOT_BEFORE_ACTIVITY,

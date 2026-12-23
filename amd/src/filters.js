@@ -15,7 +15,7 @@
 
 /**
  * Filter bar behaviour: status dropdown, daterange toggle, save/delete views,
- * and folding the secondary filters away on phones.
+ * and closing the "More filters" panel.
  *
  * @module     local_moodesk/filters
  * @copyright  2026 Digital Mood LLC.
@@ -200,6 +200,8 @@ const initSaveView = () => {
 
     const close = () => {
         inline.hidden = true;
+        openBtn.hidden = false;
+        openBtn.focus();
     };
 
     const save = async () => {
@@ -222,6 +224,7 @@ const initSaveView = () => {
 
     openBtn.addEventListener('click', () => {
         inline.hidden = false;
+        openBtn.hidden = true;
         nameInput.value = '';
         nameInput.focus();
     });
@@ -258,50 +261,35 @@ const initDeleteView = () => {
 };
 
 /**
- * Fold the secondary filters on phones, leave them open everywhere else.
+ * Close the "More filters" panel the way a menu closes.
  *
- * The <details> ships open, which is the state that degrades safely: with no
- * JavaScript every filter stays reachable. Folding is the enhancement, and it
- * only applies below the mobile breakpoint — that width comes from the
- * stylesheet through local_moodesk/breakpoints, so this and the CSS that hides
- * the summary above the same width cannot drift apart.
- *
- * A viewer who opens the group by hand keeps it open: once they have said what
- * they want, resizing is not a reason to overrule them.
+ * The <details> is folded at every width unless one of its filters carries a
+ * value (redesign 3.1), and a native <details> opens and closes on its own, so
+ * there is nothing to fold here. From the mobile breakpoint up the open body is
+ * a panel floating over the list; a panel left open over the rows is in the
+ * way, so Escape and a click outside it close it, as they close the status
+ * dropdown. On a phone the body opens in the page's flow and stays until its
+ * summary is used again.
  */
 const initMoreFilters = () => {
     const details = document.querySelector('[data-region="mhd-filter-more"]');
     const mq = upToMobileQuery();
-    if (!details || mq === null) {
+    if (!details) {
         return;
     }
+    const isPanel = () => details.open && !(mq && mq.matches);
 
-    // Intent is read from the summary, not from the 'toggle' event: toggle also
-    // fires for the changes made below, and it fires asynchronously, so a flag
-    // around the assignment would not reliably tell the two apart. Activating
-    // the summary — by pointer or by keyboard, both of which raise click — is
-    // the only way a person opens a <details>.
-    let touched = false;
-    const summary = details.querySelector('summary');
-    if (summary) {
-        summary.addEventListener('click', () => {
-            touched = true;
-        });
-    }
-
-    const apply = () => {
-        if (!touched) {
-            details.open = !mq.matches;
+    document.addEventListener('click', (event) => {
+        if (isPanel() && !details.contains(event.target)) {
+            details.open = false;
         }
-    };
-
-    apply();
-
-    if (typeof mq.addEventListener === 'function') {
-        mq.addEventListener('change', apply);
-    } else if (typeof mq.addListener === 'function') {
-        mq.addListener(apply);
-    }
+    });
+    details.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isPanel()) {
+            details.open = false;
+            details.querySelector('summary')?.focus();
+        }
+    });
 };
 
 const initAutoSubmit = () => {

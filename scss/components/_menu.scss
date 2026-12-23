@@ -1,0 +1,102 @@
+// =============================================================================
+// Menu — a native <details> disclosure with a floating list (redesign 3.2)
+//
+// First used by the "More" control in the ticket detail's header. The toggle is
+// the Button component on the <summary>; the list floats under it, aligned to
+// its right edge, and holds links or buttons with `.mhd-menu__item`.
+// local_moodesk/details_menu closes it on a click outside, on Escape and after
+// a choice.
+// =============================================================================
+
+@use '../abstracts/variables' as v;
+@use '../abstracts/colors'    as c;
+@use '../abstracts/zindex'    as z;
+@use '../abstracts/breakpoints' as bp;
+
+.mhd-menu {
+  position: relative;
+  flex: 0 0 auto;
+
+  &__toggle {
+    gap: 6px;
+    list-style: none;
+    cursor: pointer;
+
+    // The disclosure triangle, in the engines that still draw one.
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::marker {
+      content: "";
+    }
+  }
+
+  &__toggle-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &__list {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: z.$mhd-z-dropdown;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 4px;
+    border: 1px solid c.$mhd-color-border;
+    border-radius: var(--mhd-radius-md, 8px);
+    background: c.$mhd-color-surface;
+    box-shadow: v.$mhd-shadow-card-hover;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--mhd-radius-sm, 6px);
+    background: transparent;
+    color: c.$mhd-color-text;
+    font-size: var(--mhd-font-size-sm, 0.8125rem);
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: c.$mhd-color-surface-muted;
+      color: c.$mhd-color-text;
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid c.$mhd-color-primary;
+      outline-offset: -2px;
+    }
+
+    // An item that starts something hard to take back says so in its colour;
+    // the page it opens is where the confirmation is.
+  }
+}
+
+// Doubled class: the shell's link colour (`.moodesk-app a`) would otherwise win.
+.mhd-menu .mhd-menu__item--danger.mhd-menu__item {
+  &,
+  &:hover,
+  &:focus-visible {
+    color: c.$mhd-color-danger-text;
+  }
+}
+
+// On a phone the label goes and the dots stay; the name is on aria-label.
+@include bp.mhd-respond-to('mobile') {
+  .mhd-menu__toggle-label {
+    display: none;
+  }
+}

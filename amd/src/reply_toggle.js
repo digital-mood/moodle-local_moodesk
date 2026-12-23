@@ -49,6 +49,10 @@ const nameSend = (send, replytype) => {
     // an icon-only control owes an answer to each.
     send.setAttribute('aria-label', label);
     send.setAttribute('title', label);
+    const text = send.querySelector('.mhd-composer__send-label');
+    if (text) {
+        text.textContent = label;
+    }
 };
 
 export const init = () => {

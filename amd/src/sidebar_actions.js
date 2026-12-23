@@ -120,10 +120,16 @@ const formArgs = (form) => {
  * The reply composer (reply_submit.js) sends its form the same way.
  *
  * @param {HTMLFormElement} form
+ * @param {Element|null} [submitter] The button that submitted the form, when it is named.
  * @return {object}
  */
-export const formDataArgs = (form) => {
+export const formDataArgs = (form, submitter = null) => {
     const data = new FormData(form);
+    // A named submit button is part of what the browser would post, and only
+    // the one that was pressed: "Send and set Pending" in the composer.
+    if (submitter && submitter.name) {
+        data.set(submitter.name, submitter.value);
+    }
     data.delete('action');
     data.delete('sesskey');
     return {
@@ -194,12 +200,14 @@ const markLegacy = (form) => {
 };
 
 /**
- * Reflect a saved value in the header, so the screen never contradicts itself.
+ * Reflect a saved value in the header and the Details card, so the screen never
+ * contradicts itself.
  *
  * @param {Element} root Detail root the form belongs to.
  * @param {object}  data The answer, as send() shapes it.
+ * @param {Element} form The property form that was saved.
  */
-const applyResponse = (root, data) => {
+const applyResponse = (root, data, form) => {
     const badge = (id) => root.querySelector('#' + id) || document.getElementById(id);
 
     switch (data.action) {
@@ -212,13 +220,33 @@ const applyResponse = (root, data) => {
             break;
         }
         case 'priority': {
-            const el = badge('mhd-priority-badge');
-            if (el) {
-                el.className = el.className.replace(
-                    /mhd-pill--priority-\d+/,
-                    'mhd-pill--priority-' + data.newpriority
-                );
-                el.textContent = data.prioritylabel;
+            // The priority icon (local_moodesk/priority_indicator): Low lights one
+            // bar, Urgent all four, as ticket_list_results::priority_bars() draws it.
+            const holder = badge('mhd-priority-badge');
+            const icon = holder ? holder.querySelector('.mhd-priority') : null;
+            if (icon) {
+                const level = parseInt(data.newpriority, 10);
+                icon.className = icon.className.replace(/mhd-priority--\d+/, 'mhd-priority--' + level);
+                icon.title = data.prioritylabel;
+                const label = icon.querySelector('.mhd-priority__label');
+                if (label) {
+                    label.textContent = data.prioritylabel;
+                }
+                const lit = Math.max(1, Math.min(4, level + 1));
+                icon.querySelectorAll('.mhd-priority__bar').forEach((bar, i) => {
+                    bar.classList.toggle('is-lit', i < lit);
+                });
+            }
+            break;
+        }
+        case 'updatecategory':
+        case 'department': {
+            // The read-only row shows what the select now holds.
+            const region = data.action === 'department' ? 'mhd-details-department' : 'mhd-details-category';
+            const cell = root.querySelector(`[data-region="${region}"]`);
+            const select = form ? form.querySelector(SELECTORS.select) : null;
+            if (cell && select && select.selectedOptions.length) {
+                cell.textContent = select.selectedOptions[0].textContent.trim();
             }
             break;
         }
@@ -310,7 +338,7 @@ const save = async(form) => {
     try {
         const data = await send(form);
 
-        applyResponse(root, data);
+        applyResponse(root, data, form);
         if (data.action === 'status') {
             refreshStatusOptions(form, data);
         }

@@ -31,11 +31,11 @@
     that names their slices. Every other panel is CSS by design and stays that
     way.
 
-    Layout follows the reading order an administrator needs: what demands
+    Layout follows the Figma "Dashboard" frame (redesign 3.3): what demands
     attention now (KPIs), whether the backlog is growing (trend + status), how
-    urgent and how well-served it is (priority + SLA), where the load sits
-    (departments), who is carrying it (workload + aging), what causes it
-    (categories), and what just happened (activity).
+    well it is served and where the load sits (SLA + departments), how urgent
+    and how old it is and what causes it (priority, aging, categories), who is
+    carrying it (workload), and what just happened (activity).
 
     Context variables:
       * range_days, range_label - Active window
@@ -48,7 +48,8 @@
       * rangeoptions[]          - {value, label, isselected}
       * departmentoptions[]     - {id, name, isselected}   (+ hasdepartmentoptions)
       * pluginpanels[]          - {html} panels plugins add (+ haspluginpanels), hook dashboard_panels
-      * pluginpanelsafterpriority[], pluginpanelsbeforeaging[], pluginpanelsbeforeactivity[]
+      * pluginpanelsafterstatus[], pluginpanelsafterpriority[], pluginpanelsbeforeaging[],
+        pluginpanelsbeforeactivity[]
                                 - {html} plugin panels among the base's own
       * pluginfilterselects[]   - {name, label, options[{value, label, isselected}]}
                                   (+ haspluginfilterselects), hook dashboard_filters
@@ -359,40 +360,11 @@
     {{/status.has_data}}
   </section>
 
-  {{! ══ Level 3 — Tickets by priority, then plugin panels ════════════════════ }}
+  {{! ══ Level 3 — Plugin panels, then Tickets by department ═════════════════
+      Redesign 3.3: in the Figma frame, SLA performance (the add-on) opens the
+      row Tickets by department closes. }}
+  {{#pluginpanelsafterstatus}}{{{html}}}{{/pluginpanelsafterstatus}}
 
-  <section class="mhd-panel mhd-dash-cell mhd-dash-cell--priority" aria-labelledby="mhd-title-priority">
-    <header class="mhd-panel-head">
-      <h3 class="mhd-panel-title" id="mhd-title-priority">{{#str}} dashboard_section_priority, local_moodesk {{/str}}</h3>
-    </header>
-
-    {{! Unlike the other three charts, this one does not hide the markup it
-        replaces: dashboard_charts.js moves the list in beside the pie and
-        restyles it as the legend. A pie shows shares but not counts, and its
-        slices need naming. }}
-    {{#priority.has_data}}
-    <ul class="mhd-bd-list" data-mhd-chart="priority" data-chart-data="{{priority.chart}}">
-      {{#priority.rows}}
-      <li class="mhd-bd-row">
-        <span class="mhd-bd-label">{{label}}</span>
-        <span class="mhd-bd-bar" aria-hidden="true">
-          <span class="mhd-bd-bar-fill {{css}}" style="width: {{pct}}%;"></span>
-        </span>
-        <span class="mhd-bd-count">{{count}}</span>
-        <span class="mhd-bd-pct">{{pct_display}}</span>
-      </li>
-      {{/priority.rows}}
-    </ul>
-    {{/priority.has_data}}
-
-    {{^priority.has_data}}
-    <p class="mhd-panel-empty">{{priority.no_data_label}}</p>
-    {{/priority.has_data}}
-  </section>
-
-  {{#pluginpanelsafterpriority}}{{{html}}}{{/pluginpanelsafterpriority}}
-
-  {{! ══ Level 4 — Tickets by department ═════════════════════════════════════ }}
   <section class="mhd-panel mhd-dash-cell mhd-dash-cell--dept" aria-labelledby="mhd-title-departments">
     <header class="mhd-panel-head">
       <h3 class="mhd-panel-title" id="mhd-title-departments">{{#str}} dashboard_section_departments, local_moodesk {{/str}}</h3>
@@ -426,7 +398,38 @@
     {{/departments.has_data}}
   </section>
 
-  {{! ══ Level 5 — Plugin panels, then Ticket aging ══════════════════════════ }}
+  {{! ══ Level 4 — Tickets by priority, Ticket aging and their plugin panels ═ }}
+  <section class="mhd-panel mhd-dash-cell mhd-dash-cell--priority" aria-labelledby="mhd-title-priority">
+    <header class="mhd-panel-head">
+      <h3 class="mhd-panel-title" id="mhd-title-priority">{{#str}} dashboard_section_priority, local_moodesk {{/str}}</h3>
+    </header>
+
+    {{! Unlike the other three charts, this one does not hide the markup it
+        replaces: dashboard_charts.js moves the list in beside the pie and
+        restyles it as the legend. A pie shows shares but not counts, and its
+        slices need naming. }}
+    {{#priority.has_data}}
+    <ul class="mhd-bd-list" data-mhd-chart="priority" data-chart-data="{{priority.chart}}">
+      {{#priority.rows}}
+      <li class="mhd-bd-row">
+        <span class="mhd-bd-label">{{label}}</span>
+        <span class="mhd-bd-bar" aria-hidden="true">
+          <span class="mhd-bd-bar-fill {{css}}" style="width: {{pct}}%;"></span>
+        </span>
+        <span class="mhd-bd-count">{{count}}</span>
+        <span class="mhd-bd-pct">{{pct_display}}</span>
+      </li>
+      {{/priority.rows}}
+    </ul>
+    {{/priority.has_data}}
+
+    {{^priority.has_data}}
+    <p class="mhd-panel-empty">{{priority.no_data_label}}</p>
+    {{/priority.has_data}}
+  </section>
+
+  {{#pluginpanelsafterpriority}}{{{html}}}{{/pluginpanelsafterpriority}}
+
 
   {{#pluginpanelsbeforeaging}}{{{html}}}{{/pluginpanelsbeforeaging}}
 
@@ -458,10 +461,10 @@
     {{/aging.has_data}}
   </section>
 
-  {{! ══ Level 6 — Plugin panels ════════════════════════════════════════════ }}
+  {{! ══ Level 5 — Plugin panels (Top categories, Agent workload) ═══════════ }}
   {{#pluginpanelsbeforeactivity}}{{{html}}}{{/pluginpanelsbeforeactivity}}
 
-  {{! ══ Level 7 — Recent activity ═══════════════════════════════════════════ }}
+  {{! ══ Level 6 — Recent activity ═══════════════════════════════════════════ }}
   <section class="mhd-panel mhd-dash-cell mhd-dash-cell--activity" aria-labelledby="mhd-title-activity">
     <header class="mhd-panel-head">
       <h3 class="mhd-panel-title" id="mhd-title-activity">{{#str}} dashboard_section_activity, local_moodesk {{/str}}</h3>
@@ -476,7 +479,7 @@
           <span class="mhd-activity-subject">{{subject}}</span>
         </a>
         <span class="mhd-activity-meta">
-          {{#show_priority}}<span class="{{priority_css}}">{{priority}}</span>{{/show_priority}}
+          {{#show_priority}}{{#priorityindicator}}{{> local_moodesk/priority_indicator }}{{/priorityindicator}}{{/show_priority}}
           <span class="{{status_css}}">{{status}}</span>
           <span class="mhd-activity-time">{{timeago}}</span>
         </span>

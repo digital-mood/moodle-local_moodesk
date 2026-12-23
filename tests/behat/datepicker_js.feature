@@ -19,6 +19,8 @@ Feature: Date fields open mooDesk's own calendar
 
   Scenario: The calendar opens, closes with Escape and fills the field
     Given I am on the "local_moodesk > Tickets" page logged in as "agent1"
+    # The date range sits behind "More filters" since redesign 3.1.
+    And I click on ".mhd-filter-more-summary" "css_element"
     And I click on "Date range" "button"
     When I click on "Choose date" "button" in the "#mhd-daterange-block" "css_element"
     Then ".mhd-datepicker__panel[role=\"dialog\"]" "css_element" should be visible

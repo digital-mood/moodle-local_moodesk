@@ -17,8 +17,8 @@
 {{!
     @template local_moodesk/ticket_list_results
 
-    The part of the ticket list that answers the query: the list controls bar,
-    the empty state, the rows and the pagination.
+    The part of the ticket list that answers the query: the column header, the
+    empty state, the rows and the footer with the pagination.
 
     One template, two callers, and that is the whole point of it existing.
     local_moodesk/ticket_list includes it as a partial for the initial paint, and
@@ -39,8 +39,8 @@
 
     Context variables:
       * listurl          - The list URL these results answer, filters and page included
-      * showlistcontrols - True when the list controls bar has something to show
-      * canbulk          - Viewer holds :manage
+      * isagent          - Viewer holds :viewall (Assignee and SLA columns)
+      * canbulk          - Viewer holds :manage (checkbox column, quick actions)
       * issortingbysla   - The list is already sorted by SLA urgency
       * sortslaurl       - URL that applies the SLA sort
       * empty            - True when the query matched nothing
@@ -50,12 +50,13 @@
       * tickets          - Row data
       * quickstatusoptions - Options for a row's inline status change: [{value, label}]
       * paginationbar    - Rendered pagination HTML
+      * rangelabel       - "1 to 30 of 42", the rows of this page within the total
       * total            - Total matching tickets, before pagination
 
     Example context (json):
     {
       "listurl": "/local/moodesk/index.php?view=all",
-      "showlistcontrols": true,
+      "isagent": true,
       "canbulk": true,
       "issortingbysla": false,
       "sortslaurl": "/local/moodesk/index.php?view=all&sort=sla",
@@ -65,6 +66,7 @@
       "submiturl": "/local/moodesk/submit.php",
       "total": 1,
       "paginationbar": "",
+      "rangelabel": "1 to 1 of 1",
       "quickstatusoptions": [{"value": 1, "label": "Pending"}],
       "tickets": [
         {
@@ -74,19 +76,29 @@
           "statuslabel": "Open",
           "priority": 2,
           "prioritylabel": "High",
+          "prioritybars": [
+            {"lit": true, "x": 0, "y": 9, "height": 5},
+            {"lit": true, "x": 4, "y": 6, "height": 8},
+            {"lit": true, "x": 8, "y": 3, "height": 11},
+            {"lit": false, "x": 12, "y": 0, "height": 14}
+          ],
           "categoryname": "Access",
           "hasdepartment": false,
           "departmentname": "",
           "requesterfullname": "Ada Lovelace",
           "requesteravatar": "",
           "assigneename": "Unassigned",
+          "assigneeavatar": "",
           "isunassigned": true,
           "sla_breach": false,
           "sla_warning": false,
           "sla_visible": false,
           "sla_timelabel": "",
+          "sla_ontrack": true,
+          "sla_none": false,
           "timecreated": "1 Jan 2026",
-          "timeupdated": "2h ago",
+          "timeupdated": "Thursday, 1 January 2026, 9:00 AM",
+          "timeupdatedshort": "1 Jan 2026",
           "viewurl": "/local/moodesk/view.php?id=42"
         }
       ]
@@ -96,39 +108,13 @@
      data-region="mhd-ticket-list-results"
      data-listurl="{{listurl}}">
 
-  {{! ── List controls: select-all on the left, SLA sort on the right ──
-      One bar, because these are the two controls that act on the list as a
-      whole rather than on any one ticket. The select-all cannot live in the
-      bulk toolbar: that toolbar is hidden until something is selected, and
-      selecting is what this control is for. }}
-  {{#showlistcontrols}}
-  <div class="mhd-list-controls">
-
-    {{#canbulk}}
-    <label class="mhd-list-controls-selectall">
-      <input type="checkbox"
-             id="mhd-select-all"
-             aria-label="{{#str}} bulk_select_all, local_moodesk {{/str}}">
-      <span>{{#str}} bulk_select_all_short, local_moodesk {{/str}}</span>
-    </label>
-    {{/canbulk}}
-
-    {{^issortingbysla}}
-    <a href="{{sortslaurl}}" class="mhd-sla-sort-link">
-      {{#str}} sort_by_sla_urgency, local_moodesk {{/str}}
-    </a>
-    {{/issortingbysla}}
-
-  </div>
-  {{/showlistcontrols}}
-
   {{! ── Empty state ── }}
   {{#empty}}
   <div class="mhd-empty-state">
     <svg class="mhd-empty-state-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="6" y="8" width="36" height="32" rx="4" stroke="#6c757d" stroke-width="2.5"/>
-      <path d="M6 18h36" stroke="#6c757d" stroke-width="2.5"/>
-      <path d="M16 27h16M16 33h10" stroke="#6c757d" stroke-width="2" stroke-linecap="round"/>
+      <rect x="6" y="8" width="36" height="32" rx="4" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M6 18h36" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M16 27h16M16 33h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <p class="mhd-empty-state-title">{{emptystatetitle}}</p>
     <p class="mhd-empty-state-desc">{{emptystatedesc}}</p>
@@ -143,12 +129,50 @@
   </div>
   {{/empty}}
 
-  {{! ── Ticket rows ── }}
   {{^empty}}
-  {{! is-agent adds the 32px checkbox column to the row grid, so it
-      follows the checkbox itself: an agent without :manage renders no
-      checkbox and must not get an empty column where one would be. }}
-  <div class="mhd-ticket-rows{{#canbulk}} is-agent{{/canbulk}}">
+  {{! is-agent adds the checkbox column to the row grid, so it follows the
+      checkbox itself: an agent without :manage renders no checkbox and must not
+      get an empty column where one would be. has-agent-columns adds Assignee
+      and SLA, which only an agent's list carries. }}
+  <div class="mhd-ticket-rows{{#canbulk}} is-agent{{/canbulk}}{{#isagent}} has-agent-columns{{/isagent}}">
+
+    {{! ── Column header ──
+        The header shares the rows' grid, so each label sits over its column.
+        The labels are for the eye: every cell of a row already says what it is
+        (a status pill, a priority label, a name), so they are hidden from
+        assistive technology. The two controls in it are not: select-all, which
+        acts on every row on the page and cannot live in the bulk toolbar (that
+        toolbar only appears once something is selected), and the SLA sort.
+        Below 992 px the rows are cards and the labels go; the two controls stay
+        and say in words what they do. }}
+    <div class="mhd-ticket-head">
+      {{#canbulk}}
+      <label class="mhd-ticket-head__select">
+        <input type="checkbox"
+               id="mhd-select-all"
+               aria-label="{{#str}} bulk_select_all, local_moodesk {{/str}}">
+        <span class="mhd-ticket-head__select-text" aria-hidden="true">{{#str}} bulk_select_all_short, local_moodesk {{/str}}</span>
+      </label>
+      {{/canbulk}}
+      <span class="mhd-ticket-head__cell mhd-ticket-head__cell--subject" aria-hidden="true">{{#str}} ticket_subject, local_moodesk {{/str}}</span>
+      <span class="mhd-ticket-head__cell" aria-hidden="true">{{#str}} ticket_status, local_moodesk {{/str}}</span>
+      <span class="mhd-ticket-head__cell mhd-ticket-head__cell--priority" aria-hidden="true">{{#str}} ticket_priority, local_moodesk {{/str}}</span>
+      {{#isagent}}
+      <span class="mhd-ticket-head__cell" aria-hidden="true">{{#str}} ticket_assignee, local_moodesk {{/str}}</span>
+      <span class="mhd-ticket-head__cell mhd-ticket-head__cell--sla">
+        <span class="mhd-ticket-head__label" aria-hidden="true">{{#str}} sla_panel_heading, local_moodesk {{/str}}</span>
+        {{^issortingbysla}}
+        <a href="{{sortslaurl}}" class="mhd-sla-sort-link" title="{{#str}} sort_by_sla_urgency, local_moodesk {{/str}}">
+          <svg class="mhd-sla-sort-link__icon" width="10" height="12" viewBox="0 0 10 12" fill="none" aria-hidden="true" focusable="false">
+            <path d="M5 1v10M1.5 4.5 5 1l3.5 3.5M1.5 7.5 5 11l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="mhd-sla-sort-link__text">{{#str}} sort_by_sla_urgency, local_moodesk {{/str}}</span>
+        </a>
+        {{/issortingbysla}}
+      </span>
+      {{/isagent}}
+      <span class="mhd-ticket-head__cell mhd-ticket-head__cell--updated" aria-hidden="true">{{#str}} ticketlist_updated, local_moodesk {{/str}}</span>
+    </div>
 
     {{#tickets}}
     <div class="mhd-ticket-row{{#sla_breach}} mhd-row-breach{{/sla_breach}}{{#sla_warning}} mhd-row-warning{{/sla_warning}}">
@@ -173,50 +197,71 @@
       </div>
       {{/canbulk}}
 
-      {{! Main content: subject line + meta-pills }}
+      {{! Subject, then who and where in one quiet line: the ticket number, the
+          requester and the department for an agent; the number and the
+          category for a requester, who knows who they are. }}
       <div class="mhd-row-main">
-
-        <div class="mhd-row-subject-line">
-          <span class="mhd-ticket-subject">{{subject}}</span>
+        <span class="mhd-ticket-subject">{{subject}}</span>
+        <span class="mhd-row-sub">
           <span class="mhd-ticket-id">#{{id}}</span>
-        </div>
-
-        <div class="mhd-row-meta">
-          <span class="mhd-pill mhd-pill--status-{{status}}">{{statuslabel}}</span>
-          <span class="mhd-pill mhd-pill--priority-{{priority}}">{{prioritylabel}}</span>
-          {{#categoryname}}<span class="mhd-pill mhd-pill--muted"><span class="mhd-pill__label">{{categoryname}}</span></span>{{/categoryname}}
           {{#isagent}}
-          {{#hasdepartment}}<span class="mhd-pill mhd-pill--dept"><span class="mhd-pill__label">{{departmentname}}</span></span>{{/hasdepartment}}
-          <span class="mhd-pill mhd-pill--muted"><span class="mhd-pill__label">{{#str}}ticketlist_from, local_moodesk{{/str}}: {{requesterfullname}}</span></span>
-          <span class="mhd-pill mhd-pill--muted mhd-meta-assignee{{#isunassigned}} mhd-assignee-unassigned{{/isunassigned}}"><span class="mhd-pill__label">{{#str}}ticketlist_to, local_moodesk{{/str}}: {{assigneename}}</span></span>
+          {{#requesterfullname}}<span class="mhd-row-sub__item">{{requesterfullname}}</span>{{/requesterfullname}}
+          {{#hasdepartment}}<span class="mhd-row-sub__item">{{departmentname}}</span>{{/hasdepartment}}
           {{/isagent}}
           {{^isagent}}
-          {{! The avatar is the chip's leading icon, so the left padding
-              tightens to M3's icon-side spacing. }}
-          <span class="mhd-pill mhd-pill--muted mhd-pill--leading-icon">
-            {{! Wrapped so the avatar frame has something to sit on: core sends
-                either an `<img>` or a `.userinitials` span, and the frame is
-                what makes those two the same size. See components/_avatar.scss. }}
-            <span class="mhd-row-meta__avatar">{{{requesteravatar}}}</span>
-            <span class="mhd-pill__label">{{requesterfullname}}</span>
-          </span>
+          {{#categoryname}}<span class="mhd-row-sub__item">{{categoryname}}</span>{{/categoryname}}
           {{/isagent}}
-        </div>
-
+        </span>
       </div>
 
-      {{! Right column: SLA badge + updated time }}
-      <div class="mhd-row-right">
+      <div class="mhd-row-cell mhd-row-cell--status">
+        <span class="mhd-pill mhd-pill--status-{{status}}">{{statuslabel}}</span>
+      </div>
+
+      <div class="mhd-row-cell mhd-row-cell--priority">
+        {{> local_moodesk/priority_indicator }}
+      </div>
+
+      {{#isagent}}
+      <div class="mhd-row-cell mhd-row-cell--assignee">
+        {{^isunassigned}}
+        {{! Wrapped so the avatar frame has something to sit on: core sends
+            either an `<img>` or a `.userinitials` span, and the frame is what
+            makes those two the same size. See components/_avatar.scss. }}
+        <span class="mhd-row-assignee__avatar" aria-hidden="true">{{{assigneeavatar}}}</span>
+        <span class="mhd-row-assignee__name">{{assigneename}}</span>
+        {{/isunassigned}}
+        {{#isunassigned}}
+        <span class="mhd-row-assignee__name mhd-assignee-unassigned">{{assigneename}}</span>
+        {{/isunassigned}}
+      </div>
+
+      {{! SLA: a pill only when it needs attention (breached, at risk); "On
+          track" in plain text while it runs; a dash with no SLA to run (none
+          configured, or the ticket is resolved or closed). }}
+      <div class="mhd-row-cell mhd-row-cell--sla mhd-row-right">
         {{#sla_visible}}
         <span class="mhd-pill{{#sla_breach}} mhd-pill--danger{{/sla_breach}}{{#sla_warning}} mhd-pill--warning{{/sla_warning}}">
           {{sla_timelabel}}
         </span>
         {{/sla_visible}}
-        <span class="mhd-row-updated">{{timeupdated}}</span>
+        {{#sla_ontrack}}
+        <span class="mhd-row-sla-text">{{#str}} ticketlist_sla_ontrack, local_moodesk {{/str}}</span>
+        {{/sla_ontrack}}
+        {{#sla_none}}
+        <span class="mhd-row-sla-text" aria-hidden="true">&mdash;</span>
+        <span class="mhd-sr-only">{{#str}} ticketlist_sla_none, local_moodesk {{/str}}</span>
+        {{/sla_none}}
+      </div>
+      {{/isagent}}
+
+      <div class="mhd-row-cell mhd-row-cell--updated mhd-row-right">
+        <span class="mhd-row-updated" title="{{timeupdated}}">{{timeupdatedshort}}</span>
       </div>
 
-      {{! Quick actions — shown on row hover. These post to bulk_action.php
-          with a single id, so they need :manage exactly as the toolbar does. }}
+      {{! Quick actions — shown on row hover, over the SLA and Updated cells.
+          These post to bulk_action.php with a single id, so they need :manage
+          exactly as the toolbar does. }}
       {{#canbulk}}
       <div class="mhd-row-quick-actions" role="toolbar" aria-label="{{#str}} quickaction_set_status, local_moodesk {{/str}}">
 
@@ -238,10 +283,8 @@
                 data-action="set_status"
                 aria-label="{{#str}} quickaction_set_status, local_moodesk {{/str}}">
           <option value="">{{#str}} quickaction_set_status, local_moodesk {{/str}}</option>
-          {{! Its own list, not the filter bar's. The two happened to share
-              `filterstatuses` while both were built in index.php; the filter bar
-              is outside this region and does not travel with a refresh, so the
-              row would have rendered an empty dropdown after one. }}
+          {{! Its own list, not the filter bar's: the filter bar is outside this
+              region and does not travel with a refresh. }}
           {{#quickstatusoptions}}
           <option value="{{value}}">{{label}}</option>
           {{/quickstatusoptions}}
@@ -255,7 +298,11 @@
 
   </div>
 
-  {{{paginationbar}}}
+  {{! ── Footer: where this page sits in the result, and the pages ── }}
+  <div class="mhd-ticket-list-footer">
+    <span class="mhd-ticket-list-range">{{rangelabel}}</span>
+    {{{paginationbar}}}
+  </div>
   {{/empty}}
 
 </div>
